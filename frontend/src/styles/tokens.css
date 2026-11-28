@@ -1,44 +1,74 @@
 /*
- * Fluid Signal tokens, from docs/context/17_DESIGN.md section 2.
- * Every other stylesheet reads from these; no hardcoded colours elsewhere.
+ * Neumorphic (Soft UI) tokens.
+ *
+ * One cool-grey surface, and depth comes from two opposing shadows: a white light
+ * source top-left and a cool blue-grey shade bottom-right. No borders anywhere.
+ *
+ * Contrast: --ink on --surface is 7.5:1, --ink-muted is 4.6:1 (WCAG AA).
+ * The filled accent is darkened to --accent-strong so white label text clears AA;
+ * --accent itself is still the ring/accent colour.
  */
 
 :root {
-  /* brand */
-  --shout: #fde047; /* Cyber Yellow: hero, primary pills, mic button */
-  --void: #0a0a0a; /* Deep Onyx: app background */
-  --surface: #171717; /* Charcoal: panels */
-  --line: #262626; /* Deep Gray: dividers, inner UI */
-  --white: #ffffff;
-  --on-shout: #000000; /* text on yellow is always black */
+  /* the single surface everything is moulded from */
+  --surface: #e0e5ec;
+  --surface-soft: #e6eaf0;
 
-  /* semantic status. Never yellow, and never the only signal: each state also
-     carries an icon and a word. */
-  --status-green: #4ade80; /* sure */
-  --status-orange: #fb923c; /* check this */ /* design doc says "amber" */
-  --status-red: #f87171; /* probably wrong */
-  --danger-bg: #b91c1c; /* danger banner, white text */
+  /* text */
+  --ink: #3d4852;
+  --ink-muted: #5b6473;
+  --ink-placeholder: #939cae; /* placeholder only, never body copy */
+  --on-accent: #ffffff;
 
-  /* glass */
-  --glass-bg: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-fallback: rgba(23, 23, 23, 0.94);
+  /* accent */
+  --accent: #6c63ff;
+  --accent-strong: #5750d8;
+  --accent-soft: #e9e7ff;
+
+  /* semantic status: darkened so the words pass AA on the surface */
+  --status-green: #176b50;
+  --status-green-tint: #dcebe4;
+  --status-amber: #8a5a00;
+  --status-amber-tint: #f3e8d3;
+  --status-red: #b23b3b;
+  --status-red-tint: #f4dede;
+
+  /* danger surface */
+  --danger-ink: #8f2f2f;
+  --danger-tint: #f0dcdc;
+
+  /* shadow colours: RGBA, never opaque hex */
+  --light: rgba(255, 255, 255, 0.55);
+  --light-strong: rgba(255, 255, 255, 0.7);
+  --shade: rgba(163, 177, 198, 0.6);
+  --shade-strong: rgba(163, 177, 198, 0.72);
+
+  /* the physics */
+  --lift: 9px 9px 16px var(--shade), -9px -9px 16px var(--light);
+  --lift-hover: 12px 12px 20px var(--shade-strong), -12px -12px 20px var(--light-strong);
+  --lift-sm: 5px 5px 10px var(--shade), -5px -5px 10px var(--light);
+  --press: inset 6px 6px 10px var(--shade), inset -6px -6px 10px var(--light);
+  --press-sm: inset 3px 3px 6px var(--shade), inset -3px -3px 6px var(--light);
+  --press-deep: inset 10px 10px 20px var(--shade-strong), inset -10px -10px 20px var(--light-strong);
 
   /* shape */
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius: 16px;
+  --radius-sm: 12px;
   --radius-pill: 999px;
-  --radius-glass: 32px;
-  --radius-hero-bl: 40px;
-  --radius-hero-br: 120px;
-  --radius-hero-bl-sm: 28px;
-  --radius-hero-br-sm: 72px;
 
   /* type */
+  --font-display:
+    "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
   --font-ui:
-    "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --fs-hero: clamp(44px, 12vw, 96px);
-  --fs-sub: 20px;
+    "DM Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-hero: clamp(36px, 8vw, 60px);
+  --fs-title: clamp(26px, 5vw, 34px);
+  --fs-sub: 18px;
   --fs-body: 16px;
-  --fs-label: 12px;
+  --fs-label: 13px;
   --tap-min: 56px;
 
   /* spacing */
@@ -48,11 +78,7 @@
   --space-4: 32px;
   --space-5: 48px;
 
-  /* focus rings: black on yellow, white on void */
-  --focus-on-shout: #000000;
-  --focus-on-void: #ffffff;
-
   /* motion */
-  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-enter: 400ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 300ms;
 }

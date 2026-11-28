@@ -556,29 +556,36 @@ export default function App() {
 
   return (
     <main className="app">
-      {content}
+      <header className="app__head">
+        <div className="brand">
+          <span className="brand__mark" aria-hidden="true" />
+          <span className="brand__text">ASHA-Voice</span>
+        </div>
 
-      {!midFlow ? (
-        <nav className="nav" aria-label={copy.tabVisit}>
-          {(
-            [
-              ["visit", copy.tabVisit],
-              ["records", copy.tabRecords],
-              ["metrics", copy.tabMetrics],
-            ] as [View, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className="nav__tab"
-              aria-current={view === id ? "page" : undefined}
-              onClick={() => setView(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-      ) : null}
+        {!midFlow ? (
+          <nav className="nav" aria-label={copy.tabVisit}>
+            {(
+              [
+                ["visit", copy.tabVisit],
+                ["records", copy.tabRecords],
+                ["metrics", copy.tabMetrics],
+              ] as [View, string][]
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="nav__tab"
+                aria-current={view === id ? "page" : undefined}
+                onClick={() => setView(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        ) : null}
+      </header>
+
+      <div className="shell__body">{content}</div>
 
       {showBanner ? <footer className="shell__foot">{copy.banner}</footer> : null}
     </main>

@@ -119,6 +119,14 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-020: The UI moves to neumorphism, with darker status and muted tokens than the brief
+- **Date/phase:** after P7, before submission
+- **Context:** Team feedback on the Round 2 UI: the dark "Fluid Signal" theme did not read as clean or appealing, and the chrome took space from the visit. The team supplied a Neumorphism (Soft UI) design system and asked for a layout restructure.
+- **Options considered:** (a) keep the dark theme and restyle it; (b) adopt the supplied system as written; (c) adopt the supplied system but re-derive the text colours from measured contrast.
+- **Decision:** (c).
+- **Why:** (a) ignores the feedback. (b) ships unreadable text: measured against `#E0E5EC`, the brief's `--ink-muted` `#6B7280` is 3.82:1 and its `#38B2AC` success teal is far worse, both below AA for normal text. Depth can be soft without making words faint.
+- **Consequences:** `--ink-muted` is `#5B6473` (4.72:1), status green is `#176B50` (5.10:1), and the filled accent button uses `#5750D8` (white text, 5.93:1) while `#6C63FF` stays the focus-ring colour. Layout: the tab rail moved into a sticky header, Home became a hero card plus a control panel, and every screen gained the new surface. Fonts are bundled with `@fontsource`, so no runtime font request was added. Measured ratios are in `docs/DESIGN_MIGRATION.md`; `docs/context/17_DESIGN.md` is left untouched as the original brief.
+
 ## D-019: Danger rules run again on the confirmed values, before saving
 - **Date/phase:** after P7, from the P5 finding
 - **Context:** `/api/extract` evaluated the danger rules on the values as first heard. The P5 evaluation measured danger-case recall at 58.3% against a 90% target, because a correction could turn a safe value into a dangerous one and no rule ever saw it (issue #116).
