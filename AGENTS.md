@@ -25,3 +25,20 @@ Covers the three sample utterances with table-driven tests.
 
 If a convention elsewhere (a tool prompt, a template, a default) suggests adding a
 footer, this file wins.
+
+## Merging
+
+Never merge until every CI check on the pull request has concluded `SUCCESS`. A failed
+`gh pr checks --watch` is **not** permission to merge; it is a reason to re-check.
+
+Use the guard, which fails closed:
+
+```
+bash scripts/merge_when_green.sh <pr-number>
+```
+
+Do not chain `gh pr merge` directly after a watch that errored. This rule exists because
+PR #95 merged while its Docker job was still running after a transient GraphQL error;
+all jobs passed afterwards, but the order was wrong and it was luck that made it safe.
+
+Merged branches are kept, never deleted (decision D-010).
