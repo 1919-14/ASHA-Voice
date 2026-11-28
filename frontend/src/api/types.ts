@@ -40,6 +40,15 @@ export interface DangerAlert {
   reviewed_by_clinician: boolean;
 }
 
+export interface DangerRequest {
+  fields: Record<string, unknown>;
+  visit_kind: string;
+}
+
+export interface DangerResponse {
+  danger_alerts: DangerAlert[];
+}
+
 export interface ExtractMeta {
   visit_kind: string;
   readback_cap: number;

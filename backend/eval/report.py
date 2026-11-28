@@ -109,12 +109,15 @@ def render(
     add(f"- Danger recall at least 90%: **{pct(gate['danger_recall'])}** on "
         f"{gate['danger_cases']} scripted danger cases.")
     add("")
-    add("Two caveats on those numbers:")
+    add("Caveats on those numbers:")
     add("")
-    add("- The danger target is missed. Rules run on the values as extracted, before the")
-    add("  worker corrects anything, so a blood pressure that becomes dangerous only after")
-    add("  a correction never raises an alert in this simulation. That is a real gap,")
-    add("  tracked as issue #116, not a measurement artefact.")
+    if gate["danger_recall"] >= 0.9:
+        add("- Danger rules are judged on the values the visit is saved with, after any")
+        add("  correction. That is what the app does: it re-runs the rules on the confirmed")
+        add("  values before saving (#116).")
+    else:
+        add("- The danger target is missed. The numbers above use the confirmed values, so")
+        add("  this is the product's own behaviour, not a measurement artefact.")
     add("- System B's 0% over the cap is a property of the planner, which enforces four,")
     add("  not a finding about the gate.")
     add("- Read-back counts and seconds are simulated, not observed.")

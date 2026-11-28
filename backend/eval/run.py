@@ -22,6 +22,7 @@ from typing import Any
 
 from app.api.extract import post_extract
 from app.engine import config
+from app.engine.rules import evaluate_danger
 from app.schemas import ExtractRequest
 from eval.build_dataset import SEED, Example, build, by_split
 from eval.perturb import NOISE_LEVELS, perturb
@@ -108,7 +109,11 @@ def _extract(
 
     result = VisitResult(system=system, noise=noise, kind=example.kind)
     result.danger_expected = example.danger_expected
-    result.danger_raised = len(response.danger_alerts) > 0
+    # The rules are judged on the values the visit would be saved with, after any
+    # correction, not on the values as first heard (#116).
+    confirmed = {name: final.get(name, MISSING) for name in example.truth}
+    confirmed = {name: value for name, value in confirmed.items() if value is not MISSING}
+    result.danger_raised = bool(evaluate_danger(confirmed, response.meta.visit_kind))
 
     for name, truth_value in example.truth.items():
         result.fields += 1

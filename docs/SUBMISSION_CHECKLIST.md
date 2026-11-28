@@ -26,7 +26,5 @@ Target: submit in the afternoon, not at night.
 
 ## Known open items at submission time
 
-- **#116** — danger rules are not re-evaluated after a correction; measured danger recall
-  58.3% against a 90% target. Stated in the README, the deck appendix and the eval report.
 - **Human tasks H-1..H-4** — real Chrome transcripts, Hindi lexicon review, clinician
   glance at the danger wording, a real microphone run. None is claimed as done.

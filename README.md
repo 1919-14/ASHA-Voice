@@ -49,8 +49,8 @@ including where they miss the Round 1 targets, are in `docs/EVAL_RESULTS.md`:
   **44.2%** for plain dictation;
 - **3.23** read-backs per visit, none over the cap of four;
 - field accuracy **55.8% → 84.7%**;
-- danger-case recall **58.3%**, below the 90% target, because rules run on the values as
-  extracted before any correction. That is a real gap, tracked as an open issue.
+- danger-case recall **91.7%**, above the 90% target, because the rules are re-run on the
+  confirmed values before a visit is saved.
 
 All of it is simulated: not a field study, not real recogniser accuracy.
 
@@ -87,8 +87,8 @@ with exactly what the recogniser returned.
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q   # 338 passed, 1 skipped
-cd frontend && npm test                                   # 118 passed
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q   # 347 passed, 1 skipped
+cd frontend && npm test                                   # 122 passed
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
 

@@ -47,6 +47,9 @@ field, and it stays inside the cap of four on every visit, which read-all does n
 | silent error at most half of plain | **met**: 11.8% against 44.2% |
 | four or fewer read-backs per visit | **met**: mean 3.23, no visit over the cap |
 | danger-case recall at least 90% | **missed**: 58.3% on 24 scripted danger cases |
+
+> After this gate, #116 was fixed (D-019): the rules now run on the confirmed values.
+> Re-running the same command gives **91.7%**. The 58.3% above is what P5 measured.
 | median time per visit | not measured here; measured in the app (A4.2) |
 
 The danger miss is real, not a measurement artefact: rules run on the extracted values
@@ -66,7 +69,7 @@ in the same paragraph as the number.
 
 ## Verification run
 
-- `pytest -q` in `backend/`: **338 passed, 1 skipped** (324 before, plus 14 eval tests).
+- `pytest -q` in `backend/`: **338 passed, 1 skipped** at this gate (324 before, plus 14 eval tests).
 - `ruff check .`: clean.
 - Local `python -m eval.run` twice: byte-identical output.
 - `docker compose run --rm api python -m eval.run` twice: identical tables; the only

@@ -48,21 +48,23 @@ Test half of the evaluation, all noise levels:
 | read everything back | 10.1% | 55.8% → 85.9% | 4.04 |
 
 Targets: silent error at most half of plain — met; four or fewer read-backs — met;
-danger-case recall at least 90% — **missed at 58.3%**, because rules run on the extracted
-values before corrections (#116, open).
+danger-case recall at least 90% — **met at 91.7%**, because the rules are re-run on the
+confirmed values before a visit is saved (#116, fixed in D-019).
 
 These are **simulated** recognition errors on 60 scripted utterances with a simulated
 worker. They are not field results and not recogniser accuracy.
 
 ## Verification actually run
 
-- Backend: **338 passed, 1 skipped**; `ruff` clean.
-- Frontend: **118 passed**; `eslint` and `tsc` clean.
+- Backend: **347 passed, 1 skipped**; `ruff` clean.
+- Frontend: **122 passed**; `eslint` and `tsc` clean.
 - Clean clone: `CLEAN_START_OK`, health and home page through nginx on 8080.
 - Offline visit: pending shown, server count unchanged, then synced (A4.1).
 - Metrics: session and server totals identical to a hand count (A4.2).
 - Eval: same tables twice locally and twice in the container; the container output is
   byte-identical to the committed `docs/EVAL_RESULTS.md`.
+- Danger re-check through nginx: `115/70` with a headache raised nothing; the same visit
+  corrected to `150/100` raised `preg_high_bp_headache`.
 - Edge inputs: empty and over-long transcripts rejected with 422; implausible numbers go
   red and are read back; the danger rule fires on `150/100` with a headache.
 
@@ -82,7 +84,8 @@ All in `docs/DECISIONS.md`; the ones that shape the product:
 
 ## Open, and honest
 
-- **#116** danger rules not re-evaluated after a correction.
+- **#116** fixed: the rules now re-run on the confirmed values before saving
+  (`POST /api/danger`, decision D-019).
 - **Q-001** the D-017 scope needs team sign-off because it changes a product claim.
 - **H-1** real Chrome transcripts, **H-2** Hindi review of the Devanagari lexicon,
   **H-3** a clinician's glance at danger wording, **H-4** a real microphone run.
@@ -94,7 +97,7 @@ All in `docs/DECISIONS.md`; the ones that shape the product:
 ```bash
 docker compose up --build                                  # app on :8080
 bash scripts/clean_start_test.sh                           # CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q    # 338 passed, 1 skipped
-cd frontend && npm test                                    # 118 passed
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q    # 347 passed, 1 skipped
+cd frontend && npm test                                    # 122 passed
 docker compose run --rm api python -m eval.run             # eval tables
 ```

@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
-import { classifyAnswer, extractVisit, fetchHealth, fetchMetrics, postSync } from "./api/client";
+import {
+  checkDanger,
+  classifyAnswer,
+  extractVisit,
+  fetchHealth,
+  fetchMetrics,
+  postSync,
+} from "./api/client";
 import {
   isoToday,
   type AnswerRequest,
@@ -272,6 +279,37 @@ export default function App() {
     dispatch({ type: "PROMPT_SPOKEN" });
   }, [state.phase, state.mode, readback, question, voiceAvailable, speak]);
 
+  /* ---------- danger re-check on the confirmed values ---------- */
+
+  useEffect(() => {
+    if (state.phase !== "checking") return;
+
+    const confirmed: Record<string, unknown> = {};
+    for (const entry of state.fields) confirmed[entry.field.name] = entry.value;
+    const visitKind = state.visitKind;
+
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const result = await checkDanger({ fields: confirmed, visit_kind: visitKind });
+        if (!cancelled) {
+          dispatch({ type: "DANGER_RECHECKED", alerts: result.danger_alerts });
+        }
+      } catch {
+        // The re-check is an addition, not a gate: if it cannot run, keep the alerts
+        // from extraction rather than holding the visit hostage to the network.
+        if (!cancelled) {
+          dispatch({ type: "DANGER_RECHECKED", alerts: stateRef.current.alerts });
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [state.phase, state.fields, state.visitKind]);
+
   /* ---------- saving ---------- */
 
   useEffect(() => {
@@ -444,6 +482,10 @@ export default function App() {
           }}
         />
       );
+      break;
+
+    case "checking":
+      screen = <Working label={copy.processing} />;
       break;
 
     case "saving":
