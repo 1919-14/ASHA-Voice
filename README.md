@@ -61,7 +61,7 @@ with exactly what the recogniser returned.
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
 cd backend  && ../.venv/Scripts/python.exe -m pytest -q   # 309 passed, 1 skipped
-cd frontend && npm test                                   # 100 passed
+cd frontend && npm test                                   # 101 passed
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
 
