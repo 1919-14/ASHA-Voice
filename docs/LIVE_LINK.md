@@ -1,0 +1,78 @@
+# Live demo (Hugging Face Space)
+
+**Direct URL:** <https://vssksn-asha-voice.hf.space>
+**Space page:** <https://huggingface.co/spaces/vssksn/asha-voice>
+**SDK:** Docker · **Port:** 7860 · **Hardware:** `cpu-basic` · **Visibility:** public
+
+This is a convenience copy. The submission is the GitHub repo, which runs with
+`docker compose up --build`.
+
+Open the **direct** `*.hf.space` link, not the huggingface.co wrapper page: inside that
+wrapper the page is in an iframe, and Chrome may refuse the microphone there.
+
+## What it is
+
+The same backend and the same built frontend as this repo, in one container. FastAPI
+serves `/api/*` and, because `ASHA_STATIC_DIR` is set, also serves the built app from
+`/`. In `docker compose` that variable is unset and nginx keeps serving the frontend.
+
+## Known limits
+
+- **Free CPU sleeps when idle.** The first load after a quiet period can take up to a
+  minute while the container starts. Reload once if the first request times out.
+- **Server-side records reset on restart.** SQLite lives at `/tmp/asha.db`, the only
+  writable path on the platform. Records saved in the browser stay on that device and
+  can be synced again.
+- **Speech recognition is the browser's, not the server's.** Chrome on desktop or
+  Android is what has been tested. It is not claimed to work on every device.
+- **No keys, no paid services.** Nothing to configure, nothing to leak.
+- The old `vssksn/sre-memory-agent` URL stopped working when the Space was renamed.
+
+## Redeploy
+
+```bash
+bash scripts/build_space.sh                 # assembles build/space (gitignored)
+docker build -t asha-space build/space      # optional local check
+docker run --rm -p 7860:7860 asha-space     # http://localhost:7860
+
+python -c "
+from huggingface_hub import HfApi
+HfApi().upload_folder(repo_id='vssksn/asha-voice', folder_path='build/space',
+                      repo_type='space', commit_message='Deploy ASHA-Voice live demo',
+                      delete_patterns='*')
+"
+```
+
+`delete_patterns="*"` removes files from the previous app that are not in
+`build/space`, in the same commit. Deploy once; do not deploy on every merge.
+
+## Verification recorded at deploy time
+
+Measured against the live URL, not locally:
+
+```
+GET  /api/health  200  {"status":"ok","version":"0.1.0"}
+GET  /            200  contains "ASHA-Voice"
+GET  /assets/index-*.css  200
+POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
+                           asked=[bp] danger=[preg_high_bp_headache]
+POST /api/extract  b → 200 fields=[name, baby_age_days, symptoms]
+                           asked=[baby_age_days] danger=[newborn_not_feeding_fever]
+POST /api/extract  c → 200 fields=[name, pregnancy_months, bp, weight_kg]
+                           asked=[bp, weight_kg] danger=[]
+```
+
+## Backup of the previous Space
+
+Before the rename, the old repository was downloaded with
+`hf download vssksn/sre-memory-agent --repo-type space --local-dir ../space-backup`
+(170 files, 2.3 MB). It is outside this repo and must not be committed. The old Space's
+settings, secrets and variables were left untouched; a human should review them.
+
+## What a human still has to check
+
+- The microphone on the direct URL, on an Android phone in Chrome and on a laptop.
+- That the page comes back after the Space has slept.
+- Any public links that still point at `sre-memory-agent` (résumé, GitHub profile,
+  LinkedIn).
+- Whether to put this URL in the optional live-link field of the submission form.

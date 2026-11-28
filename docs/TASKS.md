@@ -29,6 +29,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] **P5** Evaluation harness, threshold tuning on dev only, `docs/EVAL_RESULTS.md`
 - [x] **P6** Hardening, lint, README, clean clone start (`docs/PHASE_6_REPORT.md`)
 - [x] **P7** Demo script, deck outline, submission checklist, final report (`docs/FINAL_REPORT.md`)
+- [x] **LIVE** Optional live demo on a Hugging Face Space (`docs/LIVE_LINK.md`, `docs/PHASE_LIVE_REPORT.md`)
 
 ## 2. Tests (minimums)
 
@@ -86,7 +87,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] `docs/CONTRACT.md` (byte-identical copy of the contract, verified with `cmp`)
 - [x] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/QUESTIONS.md`, `docs/HUMAN_TASKS.md`
 - [x] `docs/PHASE_0..6_REPORT.md`, `docs/FINAL_REPORT.md` → P0-P6 reports and the final report exist
-- [x] `docs/DEMO_SCRIPT.md`, `docs/DECK_OUTLINE.md`, `docs/SUBMISSION_CHECKLIST.md`
+- [x] `docs/DEMO_SCRIPT.md`, `docs/DECK_OUTLINE.md`, `docs/SUBMISSION_CHECKLIST.md`, `docs/LIVE_LINK.md`
 - [x] LICENSE (MIT), `.env.example`
 
 ## 6. Hackathon deliverables (humans finish; agent prepares)
