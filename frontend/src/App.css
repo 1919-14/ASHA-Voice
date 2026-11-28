@@ -1,0 +1,88 @@
+/* Skeleton styles only. The design tokens and components land in T0.3b. */
+
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0a0a0a;
+  color: #ffffff;
+}
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.app__banner {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.app__title {
+  margin: 0;
+  font-size: clamp(40px, 12vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.app__tagline {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+/* Minimum 56px target, as required. */
+.app__mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 28px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #000000;
+  background: #fde047;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.app__mic:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.app__mic:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.app__hint,
+.app__health {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+.app__health {
+  margin-top: auto;
+  font-size: 14px;
+}
