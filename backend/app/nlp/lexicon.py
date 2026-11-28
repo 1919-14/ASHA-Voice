@@ -17,6 +17,8 @@ from pathlib import Path
 
 from rapidfuzz import fuzz, process
 
+from app.nlp.patterns import END, START
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 # 0.8 as required by the engine spec, expressed on rapidfuzz's 0-100 scale.
@@ -89,7 +91,7 @@ def replace_symptom_phrases(text: str) -> tuple[str, list[str]]:
     """
     changes: list[str] = []
     for phrase, code in symptom_phrases().items():
-        pattern = r"(?<!\w)" + re.escape(phrase) + r"(?!\w)"
+        pattern = START + re.escape(phrase) + END
         text, count = re.subn(pattern, code, text)
         if count and phrase != code:
             changes.append(f"{phrase}->{code}")
