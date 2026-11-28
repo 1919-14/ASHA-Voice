@@ -119,6 +119,14 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-018: No service worker in the first submission
+- **Date/phase:** P4
+- **Context:** T4.3 offers an optional minimal service worker caching the app shell.
+- **Options considered:** (a) ship one; (b) skip it and keep the IndexedDB queue, which works without it.
+- **Decision:** (b), cut.
+- **Why:** the worker buys nothing the demo needs. Records already survive a reload through IndexedDB, and the queue flushes on reconnect. A stale cached shell, however, is a real failure to explain in a three-minute video: a judge could load an old build after a fix and see the wrong thing.
+- **Consequences:** after a fresh `docker compose up`, the browser always gets the current build. The app needs network for the first load and for extraction, which the README states.
+
 ## D-016: `proxy_pass` without a URI part
 - **Date/phase:** P0
 - **Decision:** `proxy_pass http://api:8000;` with no trailing slash or path.

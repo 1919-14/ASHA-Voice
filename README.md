@@ -35,10 +35,13 @@ What works right now:
   keypad after two unclear answers, and a rule that a red field can never be saved
   unconfirmed;
 - danger alerts on the four seeded rules, always with "assists, never diagnoses";
-- records saved in the browser and a Saved screen that says so.
+- records saved in the browser (IndexedDB) with an offline queue, a **Sync now** that
+  really syncs, and a Records tab showing synced/pending per visit;
+- a Metrics tab whose every number is computed from the stored records, shown next to
+  the server's own totals from `GET /api/metrics`.
 
-Still to come: IndexedDB plus a sync queue (P4), records and metrics screens (P5), the
-evaluation run (P5), and the deck and video (P6). Nothing below is claimed before it runs.
+Still to come: the evaluation run and threshold tuning (P5), then hardening, the deck
+and the demo video (P6-P7). Nothing below is claimed before it runs.
 
 ## Run it
 
@@ -60,8 +63,8 @@ with exactly what the recogniser returned.
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q   # 309 passed, 1 skipped
-cd frontend && npm test                                   # 101 passed
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q   # 324 passed, 1 skipped
+cd frontend && npm test                                   # 118 passed
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
 
@@ -73,6 +76,8 @@ The browser flow is checked by driving Chrome, not by eye:
 # with the stack running and Chrome started with --remote-debugging-port=9222
 node scripts/browser_check.mjs layout    # measures the 360px layout, no horizontal overflow
 node scripts/browser_check.mjs samples   # runs samples a, b and c through the real UI
+node scripts/browser_check.mjs offline   # blocks only the sync endpoint, checks pending then sync
+node scripts/browser_check.mjs library   # screenshots of the Records and Metrics tabs
 ```
 
 ## How it works
@@ -125,7 +130,7 @@ docker-compose.yml
 - All data is demo data. No real patient information is committed or collected.
 - Metrics shown in the app are computed from records actually stored, never typed in.
 - Thresholds are the specification's defaults and have not been tuned; tuning is P5, on a dev split.
-- Records are saved in `localStorage` today. P4 replaces that with IndexedDB and a real sync queue; the "will sync later" pill only appears if storing fails.
+- Records are saved in IndexedDB and queued. The "pending" pill only clears when the server has actually answered for that record.
 - The Hindi strings in `backend/app/data/devanagari.json` were written by a non-native speaker and are awaiting review (H-2).
 - The 300-line and test-count claims are checked against the repository, not asserted.
 

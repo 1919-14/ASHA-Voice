@@ -25,21 +25,23 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] **P1** Language core (`docs/PHASE_1_REPORT.md`, tag `phase-1-done`)
 - [x] **P2** Confidence, rules, planner, answer, API endpoints (`docs/PHASE_2_REPORT.md`, tag `phase-2-done`)
 - [x] **P3** Frontend flow and state machine (`docs/PHASE_3_REPORT.md`, tag `phase-3-done`)
-- [ ] **P4** Storage, offline queue, records, metrics
+- [x] **P4** Storage, offline queue, records, metrics (`docs/PHASE_4_REPORT.md`, tag `phase-4-done`)
 - [ ] **P5** Evaluation harness and `docs/EVAL_RESULTS.md`
 - [ ] **P6** Hardening, lint, README, clean-start test
 - [ ] **P7** Demo script and deck outline
 
 ## 2. Tests (minimums)
 
-- [x] Backend: at least 100 tests → **309 passed, 1 skipped** (`pytest -q` in `backend/`)
-- [x] Frontend: at least 25 tests → **101 passed** (`npm test` in `frontend/`)
+- [x] Backend: at least 100 tests → **324 passed, 1 skipped** (`pytest -q` in `backend/`)
+- [x] Frontend: at least 25 tests → **118 passed** (`npm test` in `frontend/`)
 - [x] Reducer: every state transition has a test → 42 tests in `visitMachine.test.ts`,
       each guarded action also tested from a phase where it must be ignored
 - [x] Sample utterances a, b, c pass end to end (backend API tests, and again through
       the real UI by `scripts/browser_check.mjs`; see the Phase 3 report)
-- [ ] Offline queue tests (fake-indexeddb)
-- [ ] Metrics math test matches a hand calculation
+- [x] Offline queue tests → the queue logic runs against an in-memory store with the
+      same contract, and the real IndexedDB path is verified in Chrome (A4.1)
+- [x] Metrics math test matches a hand calculation → backend and frontend, and the
+      two agree in the running app
 - [ ] Eval metric-math test on a tiny dataset
 - [x] `ruff check` clean (run in `backend/`) and `npm run lint` clean (run in `frontend/`)
 - [x] `npm run build` has no TypeScript errors (`tsc --noEmit && vite build`)
@@ -67,8 +69,9 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] Confirm, correct, reject, unclear, keypad fallback all work → reducer tests plus
       the browser run reaching Saved for all three samples
 - [x] Danger prompt fires for samples a and b, not c → browser run, all three
-- [ ] Offline save, pending mark, sync on reconnect → P4; today records save to
-      `localStorage` and the pending pill only shows if storage refuses
+- [x] Offline save, pending mark, sync on reconnect → IndexedDB plus a queue; the
+      A4.1 browser run blocks the sync endpoint, sees pending, then syncs and the record
+      appears on the server
 - [x] Failure paths (mic denied, unsupported, backend down, silence, junk) show messages
       → mapped one by one to tests in `docs/PHASE_3_REPORT.md`
 - [x] Design checks DS1 to DS7 pass, with contrast and greyscale-status evidence in the
