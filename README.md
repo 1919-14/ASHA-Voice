@@ -11,16 +11,34 @@ Built by Team TALQ for the Scaler x Wispr Flow *India Runs on Voice* hackathon, 
 
 ## Status
 
-**Phase 0: scaffold complete, Phase 1 onward in progress.** What exists and is verified
-right now:
+**The whole voice loop works end to end against the real backend.** Verified on
+2026-11-29 by driving Chrome against `docker compose up`:
 
-- a two-container stack that starts with one command and no configuration;
-- `GET /api/health` returning `{"status":"ok","version":"0.1.0"}`;
-- a React screen with the demo banner, a disabled mic button, and a live health chip;
-- a clean-start script that proves the above on a clean stack.
+| Sample | Fields extracted | Asked back | Danger sign | Saved |
+|---|---|---|---|---|
+| a. Sunita, BP 150/100 | 5 | BP only | yes | yes |
+| b. Meena, newborn | 3 | baby age only | yes | yes |
+| c. Kavita, BP 120/80 | 4 | BP and weight | no | yes |
 
-Field extraction, confidence, the voice loop, storage and metrics are **not built yet**.
-This README is updated as they land; nothing here is claimed before it runs.
+Both a and b raise a danger alert, c does not; only the amber fields are read back, and
+four is the hard cap on questions.
+
+What works right now:
+
+- one command starts the stack: **no keys, no environment variables, no accounts**;
+- speech in, with the browser's own recogniser, plus typed input and three samples for
+  every situation where the microphone is unavailable;
+- extraction into name, village, pregnancy months, blood pressure, weight, baby age and
+  symptoms, in Devanagari and romanised Hinglish;
+- a confidence status per field (green / check / wrong), shown as icon, word and colour;
+- spoken read-back of the uncertain fields only, with yes / no / correction by voice, a
+  keypad after two unclear answers, and a rule that a red field can never be saved
+  unconfirmed;
+- danger alerts on the four seeded rules, always with "assists, never diagnoses";
+- records saved in the browser and a Saved screen that says so.
+
+Still to come: IndexedDB plus a sync queue (P4), records and metrics screens (P5), the
+evaluation run (P5), and the deck and video (P6). Nothing below is claimed before it runs.
 
 ## Run it
 
@@ -34,30 +52,44 @@ Chrome is recommended: speech recognition and speech synthesis use the browser's
 engines. The app also works with typed input, and every failure path keeps the sample
 buttons usable.
 
+To see the microphone export used for real-transcript fixtures, open
+<http://localhost:8080/?debug=1> and speak; a **Copy transcript JSON** control appears
+with exactly what the recogniser returned.
+
 ## Verify it
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest      # api tests
-cd frontend && npm test                                   # ui tests
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q   # 309 passed, 1 skipped
+cd frontend && npm test                                   # 100 passed
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
 
 On Linux or macOS the backend interpreter is `.venv/bin/python`.
 
+The browser flow is checked by driving Chrome, not by eye:
+
+```bash
+# with the stack running and Chrome started with --remote-debugging-port=9222
+node scripts/browser_check.mjs layout    # measures the 360px layout, no horizontal overflow
+node scripts/browser_check.mjs samples   # runs samples a, b and c through the real UI
+```
+
 ## How it works
 
 ```
-Browser  ── SpeechRecognition / speechSynthesis / IndexedDB
+Browser  ── SpeechRecognition / speechSynthesis / localStorage
    │
    ▼
 nginx (port 8080)  ── serves the React build, proxies /api/ unchanged
    │
    ▼
-FastAPI (port 8000)  ── language core, confidence, rules, planner, SQLite on a volume
+FastAPI (port 8000)  ── language core, confidence, rules, read-back planner
 ```
 
 The core is a rule engine, not a model: deterministic, testable, no key, no download.
+The dialogue is a pure reducer in `frontend/src/state/visitMachine.ts`; screens render
+`state.phase` and never decide the next step themselves.
 
 ### What the browser does and does not tell us
 
@@ -75,14 +107,15 @@ demo, and on the deck rather than left for a judge to discover.
 ## Repository map
 
 ```
-backend/          FastAPI: language core, confidence, rules, planner, storage
+backend/          FastAPI: language core, confidence, rules, planner
   app/  eval/  tests/
 frontend/         React + TypeScript build, served by nginx
-  src/  Dockerfile  nginx.conf
+  src/            screens, hooks, state machine, api client, styles
+  Dockerfile  nginx.conf
 docs/             CONTRACT.md, ARCHITECTURE.md, DECISIONS.md, QUESTIONS.md,
-                  HUMAN_TASKS.md, TASKS.md, phase reports
+                  HUMAN_TASKS.md, TASKS.md, phase reports, screenshots
   context/        the specification this project is built against
-scripts/          clean_start_test.sh
+scripts/          clean_start_test.sh, merge_when_green.sh, browser_check.mjs
 docker-compose.yml
 ```
 
@@ -91,6 +124,9 @@ docker-compose.yml
 - Danger-sign rules are illustrative and every alert carries `reviewed_by_clinician: false`. They say "consider referral as per protocol" and never diagnose.
 - All data is demo data. No real patient information is committed or collected.
 - Metrics shown in the app are computed from records actually stored, never typed in.
+- Thresholds are the specification's defaults and have not been tuned; tuning is P5, on a dev split.
+- Records are saved in `localStorage` today. P4 replaces that with IndexedDB and a real sync queue; the "will sync later" pill only appears if storing fails.
+- The Hindi strings in `backend/app/data/devanagari.json` were written by a non-native speaker and are awaiting review (H-2).
 - The 300-line and test-count claims are checked against the repository, not asserted.
 
 ## Licence

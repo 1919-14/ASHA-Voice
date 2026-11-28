@@ -34,3 +34,7 @@ asha-voice-context/
 Thumbs.db
 playwright-report/
 test-results/
+
+# local testing scratch
+flow.tmp.*
+/screenshots/
