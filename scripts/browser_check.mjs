@@ -28,12 +28,19 @@ async function connect() {
 
   let nextId = 0;
   const pending = new Map();
+  const listeners = new Map();
+
+  const on = (method, handler) => listeners.set(method, handler);
 
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data);
     if (message.id && pending.has(message.id)) {
       pending.get(message.id)(message);
       pending.delete(message.id);
+      return;
+    }
+    if (message.method && listeners.has(message.method)) {
+      listeners.get(message.method)(message.params, send);
       return;
     }
     if (message.method === "Runtime.consoleAPICalled" && message.params?.type === "error") {
@@ -58,7 +65,7 @@ async function connect() {
       socket.send(JSON.stringify({ id, method, params }));
     });
 
-  return { send, close: () => socket.close() };
+  return { send, on, close: () => socket.close() };
 }
 
 async function evaluate(send, expression) {
@@ -233,9 +240,69 @@ async function capture(send, file) {
   return file;
 }
 
+async function runOffline(send, on) {
+  const report = {};
+  await send("Page.navigate", { url: APP });
+  await sleep(1200);
+  await setViewport(send, 390, 900);
+  await sleep(700);
+
+  report.serverRecordsBefore = await evaluate(
+    send,
+    'fetch("/api/records").then((r) => r.json()).then((d) => d.count)',
+  );
+
+  // Break only the sync endpoint. Extraction still works, which is the honest
+  // shape of "the server is unreachable when it is time to sync".
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*/api/records/sync*" }] });
+  on("Fetch.requestPaused", (params, sendFn) => {
+    void sendFn("Fetch.failRequest", {
+      requestId: params.requestId,
+      errorReason: "InternetDisconnected",
+    });
+  });
+
+  await clickByText(send, "Sunita");
+  await waitForText(send, "Aapne kya kaha");
+  await clickByText(send, "Aage badhein");
+  await waitForText(send, "Haan");
+  await clickByText(send, "Haan");
+  await waitForText(send, "Dhyan dein");
+  await clickByText(send, "Aage badhein");
+  await waitForText(send, "Record save ho gaya");
+  await sleep(500);
+
+  const savedText = await bodyText(send);
+  report.pendingShown = savedText.toLowerCase().includes("will sync later");
+  report.savedScreen = savedText.replace(/\s+/g, " ").slice(0, 220);
+  report.serverRecordsWhileBlocked = await evaluate(
+    send,
+    'fetch("/api/records").then((r) => r.json()).then((d) => d.count)',
+  );
+
+  await send("Fetch.disable");
+  // The button relabels itself after a failure, so match the part that is always there.
+  report.syncButtonClicked = await clickByText(send, "Sync");
+  report.syncedShown = await waitForText(send, "Server par pahunch gaya", 8000);
+
+  report.serverRecordsAfterSync = await evaluate(
+    send,
+    'fetch("/api/records").then((r) => r.json()).then((d) => d.count)',
+  );
+
+  report.recordsTabShowsIt = await (async () => {
+    await clickByText(send, "Records");
+    await sleep(600);
+    const text = await bodyText(send);
+    return text.toLowerCase().includes("sunita") && text.toLowerCase().includes("synced");
+  })();
+
+  return report;
+}
+
 async function main() {
   const mode = process.argv[2] ?? "all";
-  const { send, close } = await connect();
+  const { send, on, close } = await connect();
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Page.navigate", { url: APP });
@@ -296,6 +363,10 @@ async function main() {
     for (const label of ["Sunita", "Meena", "Kavita"]) {
       report.samples.push(await runSample(send, label));
     }
+  }
+
+  if (mode === "offline") {
+    report.offline = await runOffline(send, on);
   }
 
   if (mode === "screens") {
