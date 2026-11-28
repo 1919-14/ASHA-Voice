@@ -61,7 +61,8 @@ export interface VisitState {
   noise: NoiseLevel;
   transcript: string;
   alternatives: AlternativeInput[];
-  asrConfidence?: number;
+  /** Explicitly `undefined` when the value did not come from the microphone. */
+  asrConfidence: number | undefined;
   interim: string;
   fields: FieldState[];
   plan: ReadbackOut[];
