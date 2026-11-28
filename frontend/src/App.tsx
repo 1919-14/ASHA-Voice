@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
-import { classifyAnswer, extractVisit, fetchHealth, postSync } from "./api/client";
-import { isoToday, type AnswerRequest, type Lang, type NoiseLevel } from "./api/types";
+import { classifyAnswer, extractVisit, fetchHealth, fetchMetrics, postSync } from "./api/client";
+import {
+  isoToday,
+  type AnswerRequest,
+  type Lang,
+  type MetricsResponse,
+  type NoiseLevel,
+  type VisitRecord,
+} from "./api/types";
 import DebugTranscript from "./components/DebugTranscript";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
@@ -9,12 +16,15 @@ import { copyFor } from "./i18n";
 import type { RecognitionResult, SpeechFailure } from "./lib/speech";
 import { getStore } from "./lib/db";
 import { buildVisitRecord, isDebugEnabled, setDebugEnabled, transcriptExport } from "./lib/storage";
+import { sessionMetrics } from "./lib/metrics";
 import { syncQueue } from "./lib/sync";
 import type { TranscriptExport } from "./lib/storage";
 import DangerScreen from "./screens/DangerScreen";
 import Home, { type HealthState } from "./screens/Home";
 import KeypadScreen from "./screens/KeypadScreen";
 import Listening from "./screens/Listening";
+import Metrics from "./screens/Metrics";
+import Records from "./screens/Records";
 import Review from "./screens/Review";
 import Saved from "./screens/Saved";
 import Verify from "./screens/Verify";
@@ -27,6 +37,9 @@ import {
 
 /** Which capture the microphone result belongs to. */
 type CaptureTarget = "visit" | "answer";
+
+/** The three top-level views. A visit in progress always wins over the library. */
+type View = "visit" | "records" | "metrics";
 
 function Working({ label }: { label: string }) {
   return (
@@ -52,6 +65,11 @@ export default function App() {
   const store = useMemo(() => getStore(), []);
   /** When the visit began, for the median time per record. */
   const visitStartedAt = useRef<number | null>(null);
+
+  const [view, setView] = useState<View>("visit");
+  const [localRecords, setLocalRecords] = useState<VisitRecord[]>([]);
+  const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
+  const [serverMetricsError, setServerMetricsError] = useState(false);
 
   const copy = copyFor(state.lang);
 
@@ -88,6 +106,42 @@ export default function App() {
     setSyncState(outcome.ok ? "ok" : "failed");
     return outcome;
   }, [store]);
+
+  const refreshLocal = useCallback(async () => {
+    try {
+      setLocalRecords(await store.all());
+    } catch {
+      setLocalRecords([]);
+    }
+  }, [store]);
+
+  // Reload the list whenever the screens or the flow could have changed it.
+  useEffect(() => {
+    void refreshLocal();
+  }, [refreshLocal, view, state.phase]);
+
+  useEffect(() => {
+    if (view !== "metrics") return;
+
+    let cancelled = false;
+    fetchMetrics()
+      .then((metrics) => {
+        if (!cancelled) {
+          setServerMetrics(metrics);
+          setServerMetricsError(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setServerMetrics(null);
+          setServerMetricsError(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [view, syncState, state.phase]);
 
   useEffect(() => {
     const goOnline = () => {
@@ -408,11 +462,72 @@ export default function App() {
       break;
   }
 
-  const showBanner = state.phase !== "idle" && state.phase !== "error" && state.phase !== "saved";
+  const midFlow = state.phase !== "idle" && state.phase !== "error" && state.phase !== "saved";
+  const browsingLibrary = !midFlow && view !== "visit";
+
+  let content = screen;
+  if (!midFlow && view === "records") {
+    content = (
+      <Records
+        records={localRecords}
+        copy={copy}
+        syncState={syncState}
+        onSyncNow={() => {
+          void syncNow().then(refreshLocal);
+        }}
+        onRefresh={() => void refreshLocal()}
+      />
+    );
+  }
+  if (!midFlow && view === "metrics") {
+    content = (
+      <Metrics
+        session={sessionMetrics(localRecords)}
+        server={serverMetrics}
+        serverError={serverMetricsError}
+        copy={copy}
+        onRefresh={() => {
+          void refreshLocal();
+          setServerMetricsError(false);
+          fetchMetrics()
+            .then((metrics) => {
+              setServerMetrics(metrics);
+              setServerMetricsError(false);
+            })
+            .catch(() => setServerMetricsError(true));
+        }}
+      />
+    );
+  }
+
+  const showBanner = midFlow || browsingLibrary;
 
   return (
     <main className="app">
-      {screen}
+      {content}
+
+      {!midFlow ? (
+        <nav className="nav" aria-label={copy.tabVisit}>
+          {(
+            [
+              ["visit", copy.tabVisit],
+              ["records", copy.tabRecords],
+              ["metrics", copy.tabMetrics],
+            ] as [View, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className="nav__tab"
+              aria-current={view === id ? "page" : undefined}
+              onClick={() => setView(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
       {showBanner ? <footer className="shell__foot">{copy.banner}</footer> : null}
     </main>
   );

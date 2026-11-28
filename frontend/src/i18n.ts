@@ -77,6 +77,26 @@ export interface Copy {
   debug: string;
   copyJson: string;
   copied: string;
+  tabVisit: string;
+  tabRecords: string;
+  tabMetrics: string;
+  recordsTitle: string;
+  recordsCount: string;
+  recordsEmpty: string;
+  pendingLabel: string;
+  syncedLabel: string;
+  fieldsLabel: string;
+  readbackLabel: string;
+  correctedLabel: string;
+  refresh: string;
+  metricsTitle: string;
+  metricsHint: string;
+  sessionLabel: string;
+  serverLabel: string;
+  recordsLabel: string;
+  autoAcceptedLabel: string;
+  medianLabel: string;
+  serverMetricsDown: string;
 }
 
 const HINGLISH: Copy = {
@@ -149,6 +169,26 @@ const HINGLISH: Copy = {
   debug: "Debug",
   copyJson: "Copy transcript JSON",
   copied: "Copy ho gaya",
+  tabVisit: "Visit",
+  tabRecords: "Records",
+  tabMetrics: "Metrics",
+  recordsTitle: "Records",
+  recordsCount: "record",
+  recordsEmpty: "Abhi koi record nahi. Ek visit bolein.",
+  pendingLabel: "pending",
+  syncedLabel: "synced",
+  fieldsLabel: "fields",
+  readbackLabel: "poochha",
+  correctedLabel: "badla",
+  refresh: "Refresh",
+  metricsTitle: "Metrics",
+  metricsHint: "Har number stored records se bana hai, kisi counter se nahi.",
+  sessionLabel: "Is device par",
+  serverLabel: "Server par",
+  recordsLabel: "records",
+  autoAcceptedLabel: "apne aap sahi",
+  medianLabel: "median time",
+  serverMetricsDown: "Server totals nahi mile.",
 };
 
 const ENGLISH: Copy = {
@@ -221,6 +261,26 @@ const ENGLISH: Copy = {
   debug: "Debug",
   copyJson: "Copy transcript JSON",
   copied: "Copied",
+  tabVisit: "Visit",
+  tabRecords: "Records",
+  tabMetrics: "Metrics",
+  recordsTitle: "Records",
+  recordsCount: "records",
+  recordsEmpty: "No records yet. Record a visit.",
+  pendingLabel: "pending",
+  syncedLabel: "synced",
+  fieldsLabel: "fields",
+  readbackLabel: "read back",
+  correctedLabel: "corrected",
+  refresh: "Refresh",
+  metricsTitle: "Metrics",
+  metricsHint: "Every number is computed from stored records, never from a counter.",
+  sessionLabel: "On this device",
+  serverLabel: "On the server",
+  recordsLabel: "records",
+  autoAcceptedLabel: "auto accepted",
+  medianLabel: "median time",
+  serverMetricsDown: "Server totals unavailable.",
 };
 
 const HINDI: Copy = {
