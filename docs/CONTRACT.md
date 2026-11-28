@@ -1,0 +1,93 @@
+# 06. API contract (source of truth; copy to `docs/CONTRACT.md`)
+
+All JSON. Same-origin via nginx at `/api/*`. Bad user input returns **422** with `{"detail": [...]}`; never 500 for bad input.
+
+## GET /api/health
+`200 {"status":"ok","version":"0.1.0"}`
+
+## POST /api/extract
+Request:
+```json
+{
+  "transcript": "Sunita, saat mahine, BP ek sau pachaas by ek sau, sar dard hai, gaon Rampur",
+  "alternatives": [{"text": "...", "confidence": 0.74}],
+  "asr_confidence": 0.81,
+  "lang": "hinglish",
+  "noise_level": "low",
+  "today": "2026-11-28"
+}
+```
+- `alternatives` optional, at most 3. `asr_confidence` optional, 0..1 (default 0.8 when missing).
+- `lang`: `"hi" | "en" | "hinglish"`. `noise_level`: `"low" | "high"`. `today`: ISO date for relative dates.
+
+Response 200:
+```json
+{
+  "normalized_transcript": "sunita 7 mahine bp 150 by 100 sar dard gaon rampur",
+  "fields": [
+    {
+      "name": "bp",
+      "value": {"sys": 150, "dia": 100},
+      "display": "150/100",
+      "confidence": 0.72,
+      "status": "amber",
+      "reasons": ["numeral_penalty", "single_asr_alternative"],
+      "needs_readback": true
+    }
+  ],
+  "readback_plan": [
+    {"field": "bp", "prompt_hinglish": "BP 150 by 100, sahi hai?", "prompt_en": "Was the blood pressure 150 over 100?", "priority": 1}
+  ],
+  "danger_alerts": [
+    {
+      "rule_id": "preg_high_bp_headache",
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "matched_fields": ["bp", "symptoms"],
+      "reviewed_by_clinician": false
+    }
+  ],
+  "meta": {"visit_kind": "antenatal", "readback_cap": 4, "thresholds": {"green": 0.85, "amber": 0.60}}
+}
+```
+Field names: `name`, `village`, `visit_type`, `pregnancy_months`, `pregnancy_weeks`, `baby_age_days`, `bp`, `weight_kg`, `symptoms`, `next_visit`.
+Value types: `name`/`village`/`visit_type`: string; `pregnancy_*`/`baby_age_days`: integer; `bp`: `{"sys":int,"dia":int}`; `weight_kg`: number; `symptoms`: list of canonical codes (`headache`, `fever`, `not_feeding`, `bleeding`, `fast_breathing`, `vomiting`, `swelling`, `dizziness`); `next_visit`: ISO date string.
+`status`: `green | amber | red`. `reasons` is a list of machine-readable strings.
+
+## POST /api/answer
+Request: `{"field":"bp","current_value":{"sys":150,"dia":100},"utterance":"nahi ek sau bees by assi","lang":"hinglish"}`
+Response 200: `{"intent":"correct","value":{"sys":120,"dia":80},"display":"120/80"}`
+`intent`: `confirm | reject | correct | unclear`. For `confirm` and `reject` and `unclear`, `value` and `display` are null.
+
+## POST /api/records
+Request:
+```json
+{
+  "id": "uuid-from-client",
+  "created_at": "2026-11-28T10:15:00Z",
+  "record": {"name": "Sunita", "village": "Rampur", "pregnancy_months": 7, "bp": {"sys": 150, "dia": 100}, "symptoms": ["headache"]},
+  "stats": {"fields_total": 5, "auto_accepted": 4, "readbacks": 1, "corrections": 0, "duration_ms": 41000}
+}
+```
+Response 201: `{"id":"uuid-from-client","synced":true}`. Idempotent by `id` (same id twice returns 200 with `synced:true` and does not duplicate).
+
+## POST /api/records/sync
+Request: `{"records": [ <same shape as POST /api/records body> ]}`
+Response 200: `{"accepted": ["uuid"], "rejected": [{"id": "uuid", "reason": "..."}]}`
+
+## GET /api/records
+`200 {"records": [ {...}, ... ]}` newest first.
+
+## GET /api/metrics
+`200 {"records": 12, "fields_total": 84, "auto_accepted": 60, "readbacks": 18, "corrections": 6, "median_duration_ms": 43000}` (all computed from stored records; never invented).
+
+## Read-back templates (Hinglish)
+- bp: `BP {sys} by {dia}, sahi hai?`
+- weight_kg: `Vajan {kg} kilo, sahi hai?`
+- name: `Naam {name}, sahi hai?`
+- village: `Gaon {village}, sahi hai?`
+- pregnancy_months: `{n} mahine, sahi hai?`
+- pregnancy_weeks: `{n} hafte, sahi hai?`
+- baby_age_days: `{n} din ka bachcha, sahi hai?`
+- next_visit: `Agli visit {date}, sahi hai?`
+English equivalents: `Was the blood pressure {sys} over {dia}?`, `Was the weight {kg} kilos?`, `Is the name {name}?`, `Is the village {village}?`, `Is she {n} months pregnant?`, `Is the baby {n} days old?`, `Is the next visit {date}?`.
