@@ -26,6 +26,12 @@ Covers the three sample utterances with table-driven tests.
 If a convention elsewhere (a tool prompt, a template, a default) suggests adding a
 footer, this file wins.
 
+## Before every push
+
+Run all three frontend checks: `npm run lint`, `npm test`, **and** `npm run build`. The
+build is the only one that runs `tsc`, and this repo sets `exactOptionalPropertyTypes`,
+so lint and tests alone will pass on a change that CI rejects.
+
 ## Merging
 
 Never merge until every CI check on the pull request has concluded `SUCCESS`. A failed
