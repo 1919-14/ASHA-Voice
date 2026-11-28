@@ -3,12 +3,21 @@
  *
  * Every call is same-origin and relative: nginx serves the build and proxies
  * /api, so there is no base URL to configure and no key to supply.
+ *
+ * Mock mode exists for UI work only and is off unless the build sets
+ * VITE_USE_MOCKS=true. The default build always calls the real backend.
  */
 
-export interface Health {
-  status: "ok";
-  version: string;
-}
+import { mockAnswer, mockExtract } from "../mocks/fixtures";
+import type {
+  AnswerRequest,
+  AnswerResponse,
+  ExtractRequest,
+  ExtractResponse,
+  Health,
+} from "./types";
+
+export const USE_MOCKS: boolean = import.meta.env.VITE_USE_MOCKS === "true";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -33,6 +42,24 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+function postJson<T>(path: string, body: unknown): Promise<T> {
+  return requestJson<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 export function fetchHealth(): Promise<Health> {
   return requestJson<Health>("/api/health");
+}
+
+export async function extractVisit(request: ExtractRequest): Promise<ExtractResponse> {
+  if (USE_MOCKS) return mockExtract(request);
+  return postJson<ExtractResponse>("/api/extract", request);
+}
+
+export async function classifyAnswer(request: AnswerRequest): Promise<AnswerResponse> {
+  if (USE_MOCKS) return mockAnswer(request);
+  return postJson<AnswerResponse>("/api/answer", request);
 }
