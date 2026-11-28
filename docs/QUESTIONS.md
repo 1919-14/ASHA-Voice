@@ -61,9 +61,16 @@ than letting a judge discover it.
 saying they are out of scope. Chrome on Android with `hi-IN` frequently returns
 Devanagari, so this is a real coverage gap, not a hypothetical one.
 
-**Assumption:** T1.3 adds a transliteration data file covering Devanagari digits
-(० to ९) and the common number words, and logs every uncertain mapping. A native
+**Assumption:** T1.3 adds a transliteration data file covering Devanagari digits (० to ९) and the common number words, and logs every uncertain mapping. A native
 speaker must review it; recorded in `HUMAN_TASKS.md`.
+
+**Done:** `backend/app/data/devanagari.json` now exists with digits, the number
+words 1 to 20, the tens, `सौ`, the four fractions, the units (`महीने`, `हफ्ते`, `दिन`,
+`किलो`, `गाँव`, `बीपी`), symptom phrases and the yes/no words. Every value in it is a
+plausible mapping written by someone who is not a native speaker, so it is the highest
+priority item for the Hindi review in H-2. The parser accepts Devanagari digits, words
+and mixed script, and a wrong entry would silently produce the wrong number rather
+than failing loudly.
 
 ---
 

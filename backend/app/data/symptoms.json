@@ -1,0 +1,49 @@
+{
+  "headache": [
+    "sar dard",
+    "sir dard",
+    "sardard",
+    "headache",
+    "head ache"
+  ],
+  "fever": [
+    "bukhar",
+    "fever",
+    "tez bukhar"
+  ],
+  "not_feeding": [
+    "doodh nahi pee raha",
+    "doodh nahi pi raha",
+    "not feeding",
+    "doodh nahi leta",
+    "doodh nahi leti"
+  ],
+  "bleeding": [
+    "khoon",
+    "bleeding",
+    "blood loss",
+    "khoon aa raha"
+  ],
+  "fast_breathing": [
+    "saans tez",
+    "fast breathing",
+    "tez saans",
+    "saans phool"
+  ],
+  "vomiting": [
+    "ulti",
+    "vomiting",
+    "ulti ho rahi"
+  ],
+  "swelling": [
+    "sujan",
+    "swelling",
+    "soojan"
+  ],
+  "dizziness": [
+    "chakkar",
+    "dizziness",
+    "chakkar aa raha"
+  ],
+  "_note": "Devanagari synonyms to be added and reviewed by a Hindi speaker."
+}
