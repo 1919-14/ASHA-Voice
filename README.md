@@ -40,8 +40,30 @@ What works right now:
 - a Metrics tab whose every number is computed from the stored records, shown next to
   the server's own totals from `GET /api/metrics`.
 
-Still to come: the evaluation run and threshold tuning (P5), then hardening, the deck
-and the demo video (P6-P7). Nothing below is claimed before it runs.
+The evaluation harness lives in `backend/eval/`: 60 scripted utterances, simulated
+recognition errors at three noise levels, three systems side by side, thresholds tuned on
+a development half and then frozen before the test half was run once. The numbers,
+including where they miss the Round 1 targets, are in `docs/EVAL_RESULTS.md`:
+
+- silent error — a wrong field never read back — **11.8%** with the gate against
+  **44.2%** for plain dictation;
+- **3.23** read-backs per visit, none over the cap of four;
+- field accuracy **55.8% → 84.7%**;
+- danger-case recall **58.3%**, below the 90% target, because rules run on the values as
+  extracted before any correction. That is a real gap, tracked as an open issue.
+
+All of it is simulated: not a field study, not real recogniser accuracy.
+
+Still to come: hardening and the clean-start run (P6), then the deck and demo video (P7).
+
+## Evaluation
+
+```bash
+docker compose run --rm api python -m eval.run
+```
+
+Prints the tables and rewrites `docs/EVAL_RESULTS.md`; the same command twice gives the
+same numbers.
 
 ## Run it
 

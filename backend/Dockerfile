@@ -13,6 +13,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
+# The evaluation harness, so `docker compose run --rm api python -m eval.run` works.
+COPY eval ./eval
+
 # Run as a non-root user; /data is the mounted volume for SQLite.
 RUN useradd --create-home --shell /usr/sbin/nologin appuser \
     && mkdir -p /data \
