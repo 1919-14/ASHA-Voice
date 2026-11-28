@@ -376,6 +376,22 @@ async function main() {
     report.library.push(await capture(send, "docs/screenshots/metrics-390.png"));
   }
 
+  if (mode === "hindi") {
+    // Hindi mode used to inherit English strings from the English copy object.
+    // Read what the page actually shows after switching, not the source.
+    await setViewport(send, 1280, 900);
+    await clickByText(send, "हिंदी");
+    await sleep(600);
+    const text = await bodyText(send);
+    const leaked = ["Language", "Sound", "Samples", "Visit", "Records", "Metrics", "Online", "Offline", "Demo only"].filter(
+      (word) => new RegExp(`(^|\s)${word}($|\s|·)`).test(text),
+    );
+    report.hindi = { leaks: leaked, devanagari: /[ऀ-ॿ]/.test(text) };
+    if (leaked.length > 0 || !report.hindi.devanagari) {
+      process.exitCode = 1;
+    }
+  }
+
   if (mode === "offline") {
     report.offline = await runOffline(send, on);
   }
