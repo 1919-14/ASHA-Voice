@@ -1,28 +1,13 @@
 /**
- * Persistence.
+ * Turning a finished visit into a durable record, plus the dev-only transcript export.
  *
- * Phase 3 stores finished visits in localStorage so the Saved screen tells the
- * truth. Phase 4 replaces this module with IndexedDB and a sync queue; the rest of
- * the app only calls `saveVisit`.
+ * Persistence itself lives in `lib/db.ts`; this module only shapes data, so it can be
+ * tested without a browser.
  */
 
-import type { AnswerResponse, ExtractResponse } from "../api/types";
+import type { VisitRecord } from "../api/types";
 import type { VisitState } from "../state/visitMachine";
 
-export interface StoredVisit {
-  id: string;
-  saved_at: string;
-  visit_kind: string;
-  transcript: string;
-  lang: string;
-  noise_level: string;
-  asr_confidence: number | null;
-  fields: { name: string; value: unknown; display: string; status: string }[];
-  corrections: number;
-  alerts: string[];
-}
-
-const VISITS_KEY = "asha:visits";
 const DEBUG_KEY = "asha:debug";
 
 function readString(key: string): string | null {
@@ -33,10 +18,26 @@ function readString(key: string): string | null {
   }
 }
 
-export function buildStoredVisit(state: VisitState): StoredVisit {
+/** A record id that is unique per device without a server round trip. */
+export function newRecordId(now: number = Date.now()): string {
+  const random = Math.random().toString(36).slice(2, 8);
+  return `visit_${now.toString(36)}_${random}`;
+}
+
+/**
+ * Build the record the queue will carry.
+ *
+ * `pending` starts true: the record is stored on the device first and only leaves the
+ * queue when the server has answered for it.
+ */
+export function buildVisitRecord(
+  state: VisitState,
+  durationMs: number | null,
+  now: number = Date.now(),
+): VisitRecord {
   return {
-    id: `visit_${Date.now().toString(36)}`,
-    saved_at: new Date().toISOString(),
+    id: newRecordId(now),
+    saved_at: new Date(now).toISOString(),
     visit_kind: state.visitKind,
     transcript: state.transcript,
     lang: state.lang,
@@ -47,34 +48,16 @@ export function buildStoredVisit(state: VisitState): StoredVisit {
       value: entry.value,
       display: entry.display,
       status: entry.status,
+      corrected: entry.corrected,
     })),
     corrections: state.corrections,
+    // The whole plan is asked before a record can be saved.
+    readbacks: state.plan.length,
     alerts: state.alerts.map((alert) => alert.rule_id),
+    duration_ms: durationMs,
+    pending: true,
+    sync_error: null,
   };
-}
-
-/** Stores the visit. Returns false when the browser refuses to store it. */
-export function saveVisit(state: VisitState): boolean {
-  try {
-    const existing = readString(VISITS_KEY);
-    const visits: StoredVisit[] = existing ? (JSON.parse(existing) as StoredVisit[]) : [];
-    visits.push(buildStoredVisit(state));
-    window.localStorage.setItem(VISITS_KEY, JSON.stringify(visits));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function loadVisits(): StoredVisit[] {
-  try {
-    const raw = readString(VISITS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as StoredVisit[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
 }
 
 /* Debug control: a dev-only export of what the microphone actually said. */
@@ -120,5 +103,3 @@ export function transcriptExport(input: TranscriptExportInput): TranscriptExport
     lang: input.lang,
   };
 }
-
-export type { AnswerResponse, ExtractResponse };

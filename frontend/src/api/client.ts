@@ -15,6 +15,10 @@ import type {
   ExtractRequest,
   ExtractResponse,
   Health,
+  MetricsResponse,
+  RecordsResponse,
+  SyncResponse,
+  VisitRecord,
 } from "./types";
 
 export const USE_MOCKS: boolean = import.meta.env.VITE_USE_MOCKS === "true";
@@ -62,4 +66,18 @@ export async function extractVisit(request: ExtractRequest): Promise<ExtractResp
 export async function classifyAnswer(request: AnswerRequest): Promise<AnswerResponse> {
   if (USE_MOCKS) return mockAnswer(request);
   return postJson<AnswerResponse>("/api/answer", request);
+}
+
+/* ------------------------------ records ------------------------------ */
+
+export function postSync(records: VisitRecord[]): Promise<SyncResponse> {
+  return postJson<SyncResponse>("/api/records/sync", { records });
+}
+
+export function fetchRecords(): Promise<RecordsResponse> {
+  return requestJson<RecordsResponse>("/api/records");
+}
+
+export function fetchMetrics(): Promise<MetricsResponse> {
+  return requestJson<MetricsResponse>("/api/metrics");
 }

@@ -55,6 +55,10 @@ export interface Copy {
 
   savedTitle: string;
   savedPending: string;
+  synced: string;
+  syncNow: string;
+  syncing: string;
+  syncFailed: string;
   savedHint: string;
   newVisit: string;
 
@@ -123,6 +127,10 @@ const HINGLISH: Copy = {
 
   savedTitle: "Record save ho gaya.",
   savedPending: "Offline saved, will sync later",
+  synced: "Server par pahunch gaya",
+  syncNow: "Sync karein",
+  syncing: "Sync ho raha hai…",
+  syncFailed: "Sync nahi hua, dobara try karein",
   savedHint: "Aage ki visit ke liye taiyaar.",
   newVisit: "Nayi visit",
 
@@ -191,6 +199,10 @@ const ENGLISH: Copy = {
 
   savedTitle: "Record saved.",
   savedPending: "Saved offline, will sync later",
+  synced: "Synced to the server",
+  syncNow: "Sync now",
+  syncing: "Syncing…",
+  syncFailed: "Sync failed, try again",
   savedHint: "Ready for the next visit.",
   newVisit: "New visit",
 
@@ -239,6 +251,10 @@ const HINDI: Copy = {
     "खतरे का संकेत हो सकता है। कृपया प्रोटोकॉल के अनुसार रेफ़र करने पर विचार करें।",
   savedTitle: "रिकॉर्ड सुरक्षित हो गया।",
   savedHint: "अगली विज़िट के लिए तैयार।",
+  synced: "सर्वर पर पहुँच गया",
+  syncNow: "सिंक करें",
+  syncing: "सिंक हो रहा है…",
+  syncFailed: "सिंक नहीं हुआ, दोबारा कोशिश करें",
   newVisit: "नई विज़िट",
   typeInstead: "लिखकर दें",
   typePlaceholder: "यहाँ लिखें…",

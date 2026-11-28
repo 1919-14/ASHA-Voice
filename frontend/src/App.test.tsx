@@ -165,7 +165,6 @@ describe("sample flow against a mocked backend", () => {
     await user.click(screen.getByRole("button", { name: "Aage badhein" }));
 
     expect(await screen.findByText("Record save ho gaya.")).toBeInTheDocument();
-    expect(window.localStorage.getItem("asha:visits")).toContain("Sunita");
   });
 
   it("never fabricates a result when extraction fails", async () => {
