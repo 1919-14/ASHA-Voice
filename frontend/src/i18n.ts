@@ -1,0 +1,282 @@
+/**
+ * All user-facing copy, in the three languages the app offers.
+ *
+ * Wording follows `07_ENGINE_SPEC.md` section 8 and `17_DESIGN.md` section 8:
+ * calm, short, never blaming the person speaking.
+ */
+
+import type { Lang } from "./api/types";
+
+export interface Copy {
+  headline: string;
+  subheadline: string;
+  mic: string;
+  banner: string;
+  trust: string;
+
+  language: string;
+  langHindi: string;
+  langEnglish: string;
+  langHinglish: string;
+
+  noise: string;
+  quiet: string;
+  noisy: string;
+
+  samples: string;
+  sampleLabel: string;
+
+  listening: string;
+  listeningHint: string;
+  cancel: string;
+
+  reviewTitle: string;
+  reviewHint: string;
+  continueLabel: string;
+  confidence: string;
+  needsCheck: string;
+
+  hearAgain: string;
+  yes: string;
+  no: string;
+  answerByVoice: string;
+  questionLabel: string;
+  askCorrect: string;
+
+  keypadTitle: string;
+  keypadHint: string;
+  submit: string;
+  back: string;
+
+  dangerTitle: string;
+  dangerSub: string;
+  assists: string;
+
+  savedTitle: string;
+  savedPending: string;
+  savedHint: string;
+  newVisit: string;
+
+  typeInstead: string;
+  typePlaceholder: string;
+  send: string;
+
+  online: string;
+  offline: string;
+  retry: string;
+  micUnsupported: string;
+  micDenied: string;
+  serverDown: string;
+  processing: string;
+
+  debug: string;
+  copyJson: string;
+  copied: string;
+}
+
+const HINGLISH: Copy = {
+  headline: "Bolo. Hum sunenge.",
+  subheadline: "Visit ki baat bolein, hum sirf zaroori cheezein poochhenge.",
+  mic: "Bolo / Speak",
+  banner: "Demo only. Not medical advice.",
+  trust: "Saving offline · Hindi · English · Hinglish · Assists, never diagnoses",
+
+  language: "Bhasha",
+  langHindi: "हिंदी",
+  langEnglish: "English",
+  langHinglish: "Hinglish",
+
+  noise: "Awaaz",
+  quiet: "Shaant",
+  noisy: "Shor",
+
+  samples: "Samples",
+  sampleLabel: "Sample bolein",
+
+  listening: "Sun raha hoon",
+  listeningHint: "Bolein, hum sun rahe hain.",
+  cancel: "Rukein",
+
+  reviewTitle: "Aapne kya kaha",
+  reviewHint: "Sirf uncertain cheezein verify hongi.",
+  continueLabel: "Aage badhein",
+  confidence: "Bharosa",
+  needsCheck: "Check karna hai",
+
+  hearAgain: "Dobara sunein",
+  yes: "Haan",
+  no: "Nahi",
+  answerByVoice: "Bolkar batao",
+  questionLabel: "Sawaal",
+  askCorrect: "Sahi value bolein.",
+
+  keypadTitle: "Number likhein",
+  keypadHint: "Bade button dabayein.",
+  submit: "Theek hai",
+  back: "Wapas",
+
+  dangerTitle: "Dhyan dein",
+  dangerSub: "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+  assists: "This assists and does not diagnose.",
+
+  savedTitle: "Record save ho gaya.",
+  savedPending: "Offline saved, will sync later",
+  savedHint: "Aage ki visit ke liye taiyaar.",
+  newVisit: "Nayi visit",
+
+  typeInstead: "Likhkar dein",
+  typePlaceholder: "Yahan likhein…",
+  send: "Bhejein",
+
+  online: "Online",
+  offline: "Offline",
+  retry: "Dobara",
+  micUnsupported: "Is browser mein awaaz support nahi hai. Sample ya typing use karein.",
+  micDenied: "Microphone band hai. Browser settings mein allow karein.",
+  serverDown: "Server se connection nahi bana. Sample ya typing se try karein.",
+  processing: "Samajh rahe hain…",
+
+  debug: "Debug",
+  copyJson: "Copy transcript JSON",
+  copied: "Copy ho gaya",
+};
+
+const ENGLISH: Copy = {
+  headline: "Speak. We listen.",
+  subheadline: "Tell me about the visit. I will only ask about what I am unsure of.",
+  mic: "Speak",
+  banner: "Demo only. Not medical advice.",
+  trust: "Saving offline · Hindi · English · Hinglish · Assists, never diagnoses",
+
+  language: "Language",
+  langHindi: "हिंदी",
+  langEnglish: "English",
+  langHinglish: "Hinglish",
+
+  noise: "Sound",
+  quiet: "Quiet",
+  noisy: "Noisy",
+
+  samples: "Samples",
+  sampleLabel: "Try a sample",
+
+  listening: "Listening",
+  listeningHint: "Speak now.",
+  cancel: "Stop",
+
+  reviewTitle: "What I heard",
+  reviewHint: "Only the uncertain fields will be checked.",
+  continueLabel: "Continue",
+  confidence: "Confidence",
+  needsCheck: "Needs a check",
+
+  hearAgain: "Hear it again",
+  yes: "Yes",
+  no: "No",
+  answerByVoice: "Answer by voice",
+  questionLabel: "Question",
+  askCorrect: "Please say the correct value.",
+
+  keypadTitle: "Type the number",
+  keypadHint: "Large keys, no small targets.",
+  submit: "Done",
+  back: "Back",
+
+  dangerTitle: "Please note",
+  dangerSub: "Possible danger sign. Please consider referral as per protocol.",
+  assists: "This assists and does not diagnose.",
+
+  savedTitle: "Record saved.",
+  savedPending: "Saved offline, will sync later",
+  savedHint: "Ready for the next visit.",
+  newVisit: "New visit",
+
+  typeInstead: "Type instead",
+  typePlaceholder: "Type here…",
+  send: "Send",
+
+  online: "Online",
+  offline: "Offline",
+  retry: "Try again",
+  micUnsupported: "This browser has no voice support. Use a sample or type instead.",
+  micDenied: "The microphone is blocked. Allow it in the browser settings.",
+  serverDown: "The server did not answer. Try a sample or type instead.",
+  processing: "Understanding…",
+
+  debug: "Debug",
+  copyJson: "Copy transcript JSON",
+  copied: "Copied",
+};
+
+const HINDI: Copy = {
+  ...ENGLISH,
+  headline: "बोलें। हम सुनेंगे।",
+  subheadline: "विज़िट के बारे में बोलें, हम सिर्फ़ ज़रूरी बात पूछेंगे।",
+  mic: "बोलें",
+  listening: "सुन रहे हैं",
+  listeningHint: "बोलिए, हम सुन रहे हैं।",
+  cancel: "रुकें",
+  reviewTitle: "आपने क्या कहा",
+  reviewHint: "सिर्फ़ अनिश्चित बातें जाँची जाएँगी।",
+  continueLabel: "आगे बढ़ें",
+  confidence: "भरोसा",
+  needsCheck: "जाँचना है",
+  hearAgain: "दोबारा सुनें",
+  yes: "हाँ",
+  no: "नहीं",
+  answerByVoice: "बोलकर बताएँ",
+  askCorrect: "सही मान बोलिए।",
+  keypadTitle: "संख्या लिखें",
+  keypadHint: "बड़े बटन दबाएँ।",
+  submit: "ठीक है",
+  back: "वापस",
+  dangerTitle: "ध्यान दें",
+  dangerSub:
+    "खतरे का संकेत हो सकता है। कृपया प्रोटोकॉल के अनुसार रेफ़र करने पर विचार करें।",
+  savedTitle: "रिकॉर्ड सुरक्षित हो गया।",
+  savedHint: "अगली विज़िट के लिए तैयार।",
+  newVisit: "नई विज़िट",
+  typeInstead: "लिखकर दें",
+  typePlaceholder: "यहाँ लिखें…",
+  send: "भेजें",
+  retry: "दोबारा",
+  micUnsupported: "इस ब्राउज़र में आवाज़ समर्थित नहीं है। सैंपल या टाइपिंग इस्तेमाल करें।",
+  micDenied: "माइक्रोफ़ोन बंद है। ब्राउज़र सेटिंग में अनुमति दें।",
+  serverDown: "सर्वर से संपर्क नहीं हुआ। सैंपल या टाइपिंग आज़माएँ।",
+  processing: "समझ रहे हैं…",
+};
+
+const COPY: Record<Lang, Copy> = {
+  hinglish: HINGLISH,
+  en: ENGLISH,
+  hi: HINDI,
+};
+
+export function copyFor(lang: Lang): Copy {
+  return COPY[lang] ?? HINGLISH;
+}
+
+const FIELD_LABELS: Record<string, { hinglish: string; en: string }> = {
+  name: { hinglish: "Naam", en: "Name" },
+  village: { hinglish: "Gaon", en: "Village" },
+  pregnancy_months: { hinglish: "Mahine", en: "Pregnancy (months)" },
+  pregnancy_weeks: { hinglish: "Hafte", en: "Pregnancy (weeks)" },
+  bp: { hinglish: "BP", en: "Blood pressure" },
+  weight_kg: { hinglish: "Vajan (kilo)", en: "Weight (kg)" },
+  baby_age_days: { hinglish: "Bachche ki umar (din)", en: "Baby age (days)" },
+  symptoms: { hinglish: "Lakshan", en: "Symptoms" },
+  next_visit: { hinglish: "Agli visit", en: "Next visit" },
+  temp_c: { hinglish: "Bukhar (°C)", en: "Temperature (°C)" },
+};
+
+/** Human name for a field, falling back to the raw key rather than hiding it. */
+export function fieldLabel(name: string, lang: Lang): string {
+  const entry = FIELD_LABELS[name];
+  if (!entry) return name;
+  return lang === "en" ? entry.en : entry.hinglish;
+}
+
+/** Field labels don't need a third translation; Hindi uses the Hinglish word. */
+export function isDevanagari(lang: Lang): boolean {
+  return lang === "hi";
+}

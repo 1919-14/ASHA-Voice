@@ -1,22 +1,66 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
-import { fetchHealth } from "./api/client";
-import MicIcon from "./components/MicIcon";
+import { classifyAnswer, extractVisit, fetchHealth } from "./api/client";
+import { isoToday, type AnswerRequest, type Lang, type NoiseLevel } from "./api/types";
+import DebugTranscript from "./components/DebugTranscript";
+import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
+import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
+import { copyFor } from "./i18n";
+import type { RecognitionResult, SpeechFailure } from "./lib/speech";
+import { isDebugEnabled, saveVisit, setDebugEnabled, transcriptExport } from "./lib/storage";
+import type { TranscriptExport } from "./lib/storage";
+import DangerScreen from "./screens/DangerScreen";
+import Home, { type HealthState } from "./screens/Home";
+import KeypadScreen from "./screens/KeypadScreen";
+import Listening from "./screens/Listening";
+import Review from "./screens/Review";
+import Saved from "./screens/Saved";
+import Verify from "./screens/Verify";
+import {
+  currentReadback,
+  initialState,
+  visitReducer,
+  type VisitState,
+} from "./state/visitMachine";
 
-type HealthState = "checking" | "connected" | "unreachable";
+/** Which capture the microphone result belongs to. */
+type CaptureTarget = "visit" | "answer";
 
-const HEALTH_LABEL: Record<HealthState, string> = {
-  checking: "Checking server...",
-  connected: "Server connected",
-  unreachable: "Server not reachable",
-};
+function Working({ label }: { label: string }) {
+  return (
+    <div className="screen screen--working">
+      <p className="working" role="status" aria-live="polite">
+        <span className="working__dot" aria-hidden="true" />
+        {label}
+      </p>
+    </div>
+  );
+}
 
 export default function App() {
+  const [state, dispatch] = useReducer(visitReducer, undefined, () => initialState());
   const [health, setHealth] = useState<HealthState>("checking");
+  const [online, setOnline] = useState<boolean>(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+  const [capture, setCapture] = useState<TranscriptExport | null>(null);
+  const [debugOn, setDebugOn] = useState<boolean>(() => isDebugEnabled());
 
+  const copy = copyFor(state.lang);
+
+  // The reducer's state is what async callbacks must read, not the render closure.
+  const stateRef = useRef<VisitState>(state);
   useEffect(() => {
-    let cancelled = false;
+    stateRef.current = state;
+  }, [state]);
 
+  const targetRef = useRef<CaptureTarget>("visit");
+
+  /* ---------- health and connectivity ---------- */
+
+  const checkHealth = useCallback(() => {
+    let cancelled = false;
+    setHealth("checking");
     fetchHealth()
       .then(() => {
         if (!cancelled) setHealth("connected");
@@ -24,37 +68,293 @@ export default function App() {
       .catch(() => {
         if (!cancelled) setHealth("unreachable");
       });
-
     return () => {
       cancelled = true;
     };
   }, []);
 
+  useEffect(() => checkHealth(), [checkHealth]);
+
+  useEffect(() => {
+    const set = () => setOnline(true);
+    const unset = () => setOnline(false);
+    window.addEventListener("online", set);
+    window.addEventListener("offline", unset);
+    return () => {
+      window.removeEventListener("online", set);
+      window.removeEventListener("offline", unset);
+    };
+  }, []);
+
+  /* ---------- speech ---------- */
+
+  const handleResult = useCallback((result: RecognitionResult) => {
+    const current = stateRef.current;
+
+    setCapture(
+      transcriptExport({
+        text: result.transcript,
+        alternatives: result.alternatives,
+        confidence: result.confidence,
+        lang: current.lang,
+      }),
+    );
+
+    if (targetRef.current === "answer") {
+      const readback = current.plan[current.index];
+      if (!readback) return;
+      const field = current.fields.find((entry) => entry.field.name === readback.field);
+      const request: AnswerRequest = {
+        field: readback.field,
+        current_value: field?.value ?? null,
+        utterance: result.transcript,
+        lang: current.lang,
+      };
+      classifyAnswer(request)
+        .then((answer) =>
+          dispatch({
+            type: "ANSWER",
+            intent: answer.intent,
+            value: answer.value ?? undefined,
+            display: answer.display ?? undefined,
+          }),
+        )
+        .catch(() => dispatch({ type: "ANSWER", intent: "unclear" }));
+      return;
+    }
+
+    dispatch({
+      type: "TRANSCRIPT",
+      transcript: result.transcript,
+      alternatives: result.alternatives,
+      confidence: result.confidence,
+    });
+  }, []);
+
+  const handleFailure = useCallback((reason: SpeechFailure) => {
+    dispatch({ type: "SPEECH_FAILED", reason });
+  }, []);
+
+  const recognition = useSpeechRecognition({
+    lang: state.lang,
+    onResult: handleResult,
+    onFailure: handleFailure,
+  });
+
+  const speech = useSpeechSynthesis(state.lang);
+
+  /* ---------- extraction ---------- */
+
+  const { phase, transcript, alternatives, asrConfidence, lang, noise } = state;
+
+  useEffect(() => {
+    if (phase !== "processing") return;
+
+    let cancelled = false;
+    extractVisit({
+      transcript,
+      alternatives,
+      asr_confidence: asrConfidence,
+      lang,
+      noise_level: noise,
+      today: isoToday(),
+    })
+      .then((response) => {
+        if (!cancelled) dispatch({ type: "EXTRACT_SUCCEEDED", response });
+      })
+      .catch(() => {
+        if (!cancelled) dispatch({ type: "EXTRACT_FAILED", message: "request failed" });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [phase, transcript, alternatives, asrConfidence, lang, noise]);
+
+  /* ---------- spoken read-back ---------- */
+
+  const readback = currentReadback(state);
+  const question = readback
+    ? state.lang === "en"
+      ? readback.prompt_en
+      : readback.prompt_hinglish
+    : "";
+  const { available: voiceAvailable, speak } = speech;
+
+  useEffect(() => {
+    if (state.phase !== "verifying" || state.mode !== "speaking" || !readback) return;
+
+    // If the machine has no voice for this language, the question is already large
+    // on screen; the flow must still continue rather than wait for audio.
+    if (voiceAvailable) speak(question);
+    dispatch({ type: "PROMPT_SPOKEN" });
+  }, [state.phase, state.mode, readback, question, voiceAvailable, speak]);
+
+  /* ---------- saving ---------- */
+
+  useEffect(() => {
+    if (state.phase !== "saving") return;
+    const stored = saveVisit(stateRef.current);
+    dispatch({ type: "SAVE_DONE", pendingSync: !stored });
+  }, [state.phase]);
+
+  /* ---------- actions ---------- */
+
+  const startListening = () => {
+    targetRef.current = "visit";
+    dispatch({ type: "START_LISTENING" });
+    recognition.start();
+  };
+
+  const answerByVoice = () => {
+    targetRef.current = "answer";
+    recognition.start();
+  };
+
+  const cancel = () => {
+    recognition.stop();
+    speech.cancel();
+    targetRef.current = "visit";
+    dispatch({ type: "CANCEL" });
+  };
+
+  const onLang = (next: Lang) => dispatch({ type: "SET_LANG", lang: next });
+  const onNoise = (next: NoiseLevel) => dispatch({ type: "SET_NOISE", noise: next });
+
+  const toggleDebug = () => {
+    const next = !debugOn;
+    setDebugOn(next);
+    setDebugEnabled(next);
+  };
+
+  const debugPanel =
+    debugOn && (state.phase === "idle" || state.phase === "error") ? (
+      <div className="debugwrap">
+        <DebugTranscript
+          capture={capture}
+          label="Last capture"
+          copyLabel={copy.copyJson}
+          copiedLabel={copy.copied}
+        />
+        <button type="button" className="linkbtn" onClick={toggleDebug}>
+          {copy.debug}: off
+        </button>
+      </div>
+    ) : null;
+
+  const homeProps = {
+    state,
+    copy,
+    health,
+    online,
+    micSupported: recognition.supported,
+    onStart: startListening,
+    onSample: (text: string) => dispatch({ type: "SUBMIT_TEXT", transcript: text }),
+    onSubmitText: (text: string) => dispatch({ type: "SUBMIT_TEXT", transcript: text }),
+    onLang,
+    onNoise,
+    debug: debugPanel,
+  };
+
+  let screen: JSX.Element;
+  switch (state.phase) {
+    case "listening":
+      screen = (
+        <Listening copy={copy} interim={recognition.interim} onCancel={cancel} />
+      );
+      break;
+
+    case "processing":
+      screen = <Working label={copy.processing} />;
+      break;
+
+    case "review":
+      screen = (
+        <Review
+          state={state}
+          copy={copy}
+          onContinue={() => dispatch({ type: "CONTINUE_REVIEW" })}
+          onCancel={cancel}
+        />
+      );
+      break;
+
+    case "verifying":
+      screen = (
+        <Verify
+          state={state}
+          copy={copy}
+          micSupported={recognition.supported}
+          onSpeakAgain={() => (voiceAvailable ? speak(question) : undefined)}
+          onYes={() => dispatch({ type: "ANSWER", intent: "confirm" })}
+          onNo={() => dispatch({ type: "ANSWER", intent: "reject" })}
+          onAnswerVoice={answerByVoice}
+          onKeypad={() =>
+            readback ? dispatch({ type: "OPEN_KEYPAD", field: readback.field }) : undefined
+          }
+          onCancel={cancel}
+        />
+      );
+      break;
+
+    case "keypad":
+      screen = (
+        <KeypadScreen
+          key={state.keypadField ?? "keypad"}
+          state={state}
+          copy={copy}
+          onSubmit={(field, value, display) =>
+            dispatch({ type: "KEYPAD_SUBMIT", field, value, display })
+          }
+          onBack={() => dispatch({ type: "CLOSE_KEYPAD" })}
+          onCancel={cancel}
+        />
+      );
+      break;
+
+    case "danger":
+      screen = (
+        <DangerScreen
+          state={state}
+          copy={copy}
+          onContinue={() => {
+            speech.cancel();
+            dispatch({ type: "DANGER_CONTINUE" });
+          }}
+        />
+      );
+      break;
+
+    case "saving":
+      screen = <Working label={copy.savedTitle} />;
+      break;
+
+    case "saved":
+      screen = (
+        <Saved
+          state={state}
+          copy={copy}
+          onNewVisit={() => {
+            speech.cancel();
+            dispatch({ type: "RESET" });
+          }}
+        />
+      );
+      break;
+
+    case "idle":
+    case "error":
+    default:
+      screen = <Home {...homeProps} />;
+      break;
+  }
+
+  const showBanner = state.phase !== "idle" && state.phase !== "error" && state.phase !== "saved";
+
   return (
     <main className="app">
-      <section className="hero">
-        <p className="banner pill pill--outline">Demo only. Not medical advice.</p>
-
-        <h1 className="hero__title">ASHA-Voice</h1>
-        <p className="hero__tagline" lang="hi">
-          Bolo. Hum sunenge.
-        </p>
-
-        <button className="mic" type="button" disabled aria-describedby="mic-hint">
-          <MicIcon />
-          <span className="mic__label">Bolo / Speak</span>
-        </button>
-      </section>
-
-      <section className="void">
-        <p id="mic-hint" className="hint">
-          Voice capture arrives in the next phase. Until then this button is disabled.
-        </p>
-
-        <p className="chip glass" role="status" aria-live="polite">
-          {HEALTH_LABEL[health]}
-        </p>
-      </section>
+      {screen}
+      {showBanner ? <footer className="shell__foot">{copy.banner}</footer> : null}
     </main>
   );
 }
