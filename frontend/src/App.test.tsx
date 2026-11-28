@@ -187,6 +187,25 @@ describe("sample flow against a mocked backend", () => {
     expect(screen.getByRole("button", { name: /Kavita/ })).toBeEnabled();
   });
 
+  it("explains an empty result instead of showing a blank review", async () => {
+    mockApi({
+      normalized_transcript: "",
+      fields: [],
+      readback_plan: [],
+      danger_alerts: [],
+      meta: { visit_kind: "general", readback_cap: 4, thresholds: { green: 0.85, amber: 0.6 } },
+    });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Sunita/ }));
+
+    expect(
+      await screen.findByText(/koi field samajh nahi aaya/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Aage badhein" })).toBeNull();
+  });
+
   it("offers the keypad after two unclear answers", async () => {
     mockApi();
     const user = userEvent.setup();

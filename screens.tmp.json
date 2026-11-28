@@ -1,0 +1,15 @@
+{
+  "screens": [
+    "docs/screenshots/review-390.png",
+    "docs/screenshots/review-greyscale.png",
+    "docs/screenshots/verify-390.png",
+    "docs/screenshots/danger-390.png",
+    "docs/screenshots/saved-390.png"
+  ],
+  "blur": {
+    "review": 0,
+    "verify": 0,
+    "danger": 0,
+    "saved": 0
+  }
+}

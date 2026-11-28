@@ -424,11 +424,22 @@
   list-style: none;
 }
 
+/*
+ * Solid, not glass: DS6 allows at most three blurred elements per screen, and a
+ * review lists five or more fields. The shadow keeps the card feel without the
+ * per-element backdrop-filter cost on a mid-range phone.
+ */
 .fieldcard {
-  padding: var(--space-2) var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-glass);
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 
 .fieldcard__top {
