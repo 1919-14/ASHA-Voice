@@ -19,8 +19,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 
 ## 1. Phase completion
 
-- [ ] **P0** Scaffold, Docker skeleton, docs copied
-      → T0.1 to T0.7 merged; the `[GATE-P0]` report and tag are the remaining step.
+- [x] **P0** Scaffold, Docker skeleton, docs copied (`docs/PHASE_0_REPORT.md`, tag `phase-0-done`)
 - [ ] **P1** Language core
 - [ ] **P2** Confidence, rules, planner, answer, API endpoints
 - [ ] **P3** Frontend flow and state machine
@@ -43,12 +42,12 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 
 ## 3. Docker and infra
 
-- [ ] `docker-compose.yml` at root; `docker compose up --build` works from a fresh clone
-      → verified from a clean stack in this checkout (`down -v` then `up --build`).
-        A literal `git clone` of the public repo is still to be run in P6.
-- [ ] Main screen loads at `http://localhost:8080` with "Server connected"
-      → the page and the health call are verified; the rendered chip text is asserted
-        by the frontend tests with a stubbed `fetch`, not yet seen in a browser.
+- [x] `docker-compose.yml` at root; `docker compose up --build` works from a fresh clone
+      → literal `git clone` into an empty directory: 103 tracked files, no `.env`,
+        `up --build` exit 0, health `{"status":"ok","version":"0.1.0"}`.
+- [x] Main screen loads at `http://localhost:8080` with "Server connected"
+      → headless Chrome `--dump-dom` after JavaScript ran: the DOM contains
+        "Server connected", the demo banner and the disabled "Bolo / Speak" button.
 - [x] `curl http://localhost:8080/api/health` returns status ok (`{"status":"ok","version":"0.1.0"}`, checked through nginx)
 - [x] Works with zero environment variables and no keys (clean-start run had no `.env`)
 - [x] `.dockerignore`, lockfiles committed; images build without secrets
