@@ -92,3 +92,64 @@ export function isoToday(now: Date = new Date()): string {
   const day = `${now.getDate()}`.padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/* ------------------------------------------------------------------ */
+/* Records: an extension beyond the supplied contract.                 */
+/* See docs/RECORDS_API.md; the backend enforces the same shapes.       */
+/* ------------------------------------------------------------------ */
+
+export interface RecordField {
+  name: string;
+  value: unknown;
+  display: string;
+  status: string;
+  corrected: boolean;
+}
+
+export interface VisitRecord {
+  id: string;
+  saved_at: string;
+  visit_kind: string;
+  transcript: string;
+  lang: string;
+  noise_level: string;
+  asr_confidence: number | null;
+  fields: RecordField[];
+  corrections: number;
+  readbacks: number;
+  alerts: string[];
+  duration_ms: number | null;
+  /** Still needs to reach the server. */
+  pending: boolean;
+  /** Why the server refused it, when it did. */
+  sync_error: string | null;
+}
+
+export interface RecordSaved {
+  id: string;
+  created: boolean;
+}
+
+export interface SyncResponse {
+  accepted: string[];
+  rejected: { id: string; reasons: string[] }[];
+}
+
+export interface StoredRecord extends Omit<VisitRecord, "pending" | "sync_error"> {
+  received_at: string;
+}
+
+export interface RecordsResponse {
+  records: StoredRecord[];
+  count: number;
+}
+
+export interface MetricsResponse {
+  records: number;
+  fields: number;
+  fields_auto_accepted: number;
+  fields_readback: number;
+  corrections: number;
+  visits_with_danger: number;
+  median_seconds: number | null;
+}

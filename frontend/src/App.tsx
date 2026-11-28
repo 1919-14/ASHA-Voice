@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
-import { classifyAnswer, extractVisit, fetchHealth } from "./api/client";
+import { classifyAnswer, extractVisit, fetchHealth, postSync } from "./api/client";
 import { isoToday, type AnswerRequest, type Lang, type NoiseLevel } from "./api/types";
 import DebugTranscript from "./components/DebugTranscript";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
 import { copyFor } from "./i18n";
 import type { RecognitionResult, SpeechFailure } from "./lib/speech";
-import { isDebugEnabled, saveVisit, setDebugEnabled, transcriptExport } from "./lib/storage";
+import { getStore } from "./lib/db";
+import { buildVisitRecord, isDebugEnabled, setDebugEnabled, transcriptExport } from "./lib/storage";
+import { syncQueue } from "./lib/sync";
 import type { TranscriptExport } from "./lib/storage";
 import DangerScreen from "./screens/DangerScreen";
 import Home, { type HealthState } from "./screens/Home";
@@ -45,6 +47,11 @@ export default function App() {
   );
   const [capture, setCapture] = useState<TranscriptExport | null>(null);
   const [debugOn, setDebugOn] = useState<boolean>(() => isDebugEnabled());
+  const [syncState, setSyncState] = useState<"idle" | "syncing" | "ok" | "failed">("idle");
+
+  const store = useMemo(() => getStore(), []);
+  /** When the visit began, for the median time per record. */
+  const visitStartedAt = useRef<number | null>(null);
 
   const copy = copyFor(state.lang);
 
@@ -75,16 +82,27 @@ export default function App() {
 
   useEffect(() => checkHealth(), [checkHealth]);
 
+  const syncNow = useCallback(async () => {
+    setSyncState("syncing");
+    const outcome = await syncQueue(store, postSync);
+    setSyncState(outcome.ok ? "ok" : "failed");
+    return outcome;
+  }, [store]);
+
   useEffect(() => {
-    const set = () => setOnline(true);
-    const unset = () => setOnline(false);
-    window.addEventListener("online", set);
-    window.addEventListener("offline", unset);
-    return () => {
-      window.removeEventListener("online", set);
-      window.removeEventListener("offline", unset);
+    const goOnline = () => {
+      setOnline(true);
+      // Reconnecting is the moment the queue is worth flushing.
+      void syncNow();
     };
-  }, []);
+    const goOffline = () => setOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, [syncNow]);
 
   /* ---------- speech ---------- */
 
@@ -194,16 +212,55 @@ export default function App() {
 
   useEffect(() => {
     if (state.phase !== "saving") return;
-    const stored = saveVisit(stateRef.current);
-    dispatch({ type: "SAVE_DONE", pendingSync: !stored });
-  }, [state.phase]);
+
+    const current = stateRef.current;
+    const duration = visitStartedAt.current === null ? null : Date.now() - visitStartedAt.current;
+    visitStartedAt.current = null;
+
+    let cancelled = false;
+
+    void (async () => {
+      const record = buildVisitRecord(current, duration);
+
+      try {
+        await store.save(record);
+        await store.enqueue({ id: record.id, queued_at: record.saved_at });
+      } catch {
+        // Storing failed (private browsing, quota). The flow still finishes; the
+        // queue check below decides what the Saved screen may claim.
+      }
+
+      if (typeof navigator !== "undefined" && navigator.onLine) {
+        await syncNow();
+      }
+
+      let stillPending = true;
+      try {
+        stillPending = (await store.queue()).length > 0;
+      } catch {
+        stillPending = true;
+      }
+
+      if (!cancelled) dispatch({ type: "SAVE_DONE", pendingSync: stillPending });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [state.phase, store, syncNow]);
 
   /* ---------- actions ---------- */
 
   const startListening = () => {
     targetRef.current = "visit";
+    visitStartedAt.current = Date.now();
     dispatch({ type: "START_LISTENING" });
     recognition.start();
+  };
+
+  const submitText = (text: string) => {
+    visitStartedAt.current ??= Date.now();
+    dispatch({ type: "SUBMIT_TEXT", transcript: text });
   };
 
   const answerByVoice = () => {
@@ -249,8 +306,8 @@ export default function App() {
     online,
     micSupported: recognition.supported,
     onStart: startListening,
-    onSample: (text: string) => dispatch({ type: "SUBMIT_TEXT", transcript: text }),
-    onSubmitText: (text: string) => dispatch({ type: "SUBMIT_TEXT", transcript: text }),
+    onSample: submitText,
+    onSubmitText: submitText,
     onLang,
     onNoise,
     debug: debugPanel,
@@ -334,6 +391,8 @@ export default function App() {
         <Saved
           state={state}
           copy={copy}
+          syncState={syncState}
+          onSyncNow={() => void syncNow()}
           onNewVisit={() => {
             speech.cancel();
             dispatch({ type: "RESET" });
