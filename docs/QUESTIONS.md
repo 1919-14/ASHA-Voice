@@ -8,7 +8,7 @@ resolved by guessing silently.
 
 ## Q-001: The numeral penalty makes `pregnancy_months` amber, which breaks a Round 1 acceptance test
 
-**Status:** open, needs a decision in P2 before the confidence engine is fixed.
+**Status:** implemented as the safest assumption in P2 (see `DECISIONS.md` D-017); **still needs team confirmation**, because it changes a product claim.
 
 **The conflict.** `context/07_ENGINE_SPEC.md` applies `numeral_penalty` to any numeric
 field. With the default signals (`asr_confidence` 0.8, strict match, agreement 1.0,
@@ -32,9 +32,13 @@ wrong "seven months" is visible in the record card and does far less harm. This 
 the demonstrated product claim true without weakening the check on the field that
 matters.
 
-**This is not resolved by the agent.** It changes the product claim, so it needs the
-team's sign-off. It will be implemented in P2 with a test that pins the behaviour, and
-logged in `DECISIONS.md` once confirmed.
+**What the code does now:** `engine/config.py` holds `RISK_BEARING_NUMERALS`, and
+`tests/test_confidence.py` pins it two ways: `bp` scores 0.837 (amber) while
+`pregnancy_months` scores 0.93 (green), and an end-to-end test on sample (a) asserts
+that exactly one field is read back. Logged as D-017.
+
+**Still needs team sign-off**, because option 2 narrows a rule stated in the spec. If
+the team prefers the literal reading, the change is one constant and two tests.
 
 ---
 
