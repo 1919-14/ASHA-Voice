@@ -26,13 +26,13 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] **P2** Confidence, rules, planner, answer, API endpoints (`docs/PHASE_2_REPORT.md`, tag `phase-2-done`)
 - [x] **P3** Frontend flow and state machine (`docs/PHASE_3_REPORT.md`, tag `phase-3-done`)
 - [x] **P4** Storage, offline queue, records, metrics (`docs/PHASE_4_REPORT.md`, tag `phase-4-done`)
-- [ ] **P5** Evaluation harness and `docs/EVAL_RESULTS.md`
+- [x] **P5** Evaluation harness, threshold tuning on dev only, `docs/EVAL_RESULTS.md`
 - [ ] **P6** Hardening, lint, README, clean-start test
 - [ ] **P7** Demo script and deck outline
 
 ## 2. Tests (minimums)
 
-- [x] Backend: at least 100 tests → **324 passed, 1 skipped** (`pytest -q` in `backend/`)
+- [x] Backend: at least 100 tests → **338 passed, 1 skipped** (`pytest -q` in `backend/`)
 - [x] Frontend: at least 25 tests → **118 passed** (`npm test` in `frontend/`)
 - [x] Reducer: every state transition has a test → 42 tests in `visitMachine.test.ts`,
       each guarded action also tested from a phase where it must be ignored
@@ -82,7 +82,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 
 - [x] README (one-command start, browsers, what needs network, limitations, test
       commands) → updated at the P3 gate with the verified sample table and the browser
-      checker; the eval reproduction command is added when P5 lands
+      checker; the eval reproduction command landed with P5
 - [x] `docs/CONTRACT.md` (byte-identical copy of the contract, verified with `cmp`)
 - [x] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/QUESTIONS.md`, `docs/HUMAN_TASKS.md`
 - [ ] `docs/PHASE_0..6_REPORT.md`, `docs/FINAL_REPORT.md` → P0, P1, P2 and P3 exist
