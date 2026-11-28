@@ -27,7 +27,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] **P3** Frontend flow and state machine (`docs/PHASE_3_REPORT.md`, tag `phase-3-done`)
 - [x] **P4** Storage, offline queue, records, metrics (`docs/PHASE_4_REPORT.md`, tag `phase-4-done`)
 - [x] **P5** Evaluation harness, threshold tuning on dev only, `docs/EVAL_RESULTS.md`
-- [ ] **P6** Hardening, lint, README, clean-start test
+- [x] **P6** Hardening, lint, README, clean clone start (`docs/PHASE_6_REPORT.md`)
 - [ ] **P7** Demo script and deck outline
 
 ## 2. Tests (minimums)
