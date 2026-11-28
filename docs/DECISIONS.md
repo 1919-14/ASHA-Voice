@@ -111,6 +111,14 @@ during the build.
 - **Why:** halves the CI round trips without weakening review, as long as the diff stays in the same phase and is not a risky subsystem.
 - **Consequences:** never bundled across phases, and never for the confidence engine, the dialogue state machine or storage, where a mistake is expensive to find.
 
+## D-017: The numeral penalty applies only to risk-bearing numbers
+- **Date/phase:** P2
+- **Context:** `07_ENGINE_SPEC.md` applies `numeral_penalty` to any numeric field. With the default signals the base score is 0.93, so the penalty gives 0.837, which is amber. Sample (a) contains two numerics, `pregnancy_months` and `bp`, so the literal reading makes both amber and reads back both fields. That contradicts the Round 1 acceptance test that only the blood pressure is read back for that utterance. Full analysis in `docs/QUESTIONS.md` Q-001.
+- **Options considered:** (a) penalise every numeric, accepting two read-backs for sample (a); (b) penalise only `bp`, `weight_kg`, `baby_age_days`, `next_visit`; (c) raise the amber band so 0.837 counts as green.
+- **Decision:** (b).
+- **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
+- **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
+
 ## D-016: `proxy_pass` without a URI part
 - **Date/phase:** P0
 - **Decision:** `proxy_pass http://api:8000;` with no trailing slash or path.
