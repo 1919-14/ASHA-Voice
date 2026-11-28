@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { fetchHealth } from "./api/client";
-import "./App.css";
+import MicIcon from "./components/MicIcon";
 
 type HealthState = "checking" | "connected" | "unreachable";
 
@@ -32,25 +32,29 @@ export default function App() {
 
   return (
     <main className="app">
-      <p className="app__banner">Demo only. Not medical advice.</p>
+      <section className="hero">
+        <p className="banner pill pill--outline">Demo only. Not medical advice.</p>
 
-      <h1 className="app__title">ASHA-Voice</h1>
-      <p className="app__tagline" lang="hi">
-        Bolo. Hum sunenge.
-      </p>
+        <h1 className="hero__title">ASHA-Voice</h1>
+        <p className="hero__tagline" lang="hi">
+          Bolo. Hum sunenge.
+        </p>
 
-      <button className="app__mic" type="button" disabled aria-describedby="mic-hint">
-        <span aria-hidden="true">&#127908;</span>
-        <span>Bolo / Speak</span>
-      </button>
+        <button className="mic" type="button" disabled aria-describedby="mic-hint">
+          <MicIcon />
+          <span className="mic__label">Bolo / Speak</span>
+        </button>
+      </section>
 
-      <p id="mic-hint" className="app__hint">
-        Voice capture arrives in the next phase. Until then this button is disabled.
-      </p>
+      <section className="void">
+        <p id="mic-hint" className="hint">
+          Voice capture arrives in the next phase. Until then this button is disabled.
+        </p>
 
-      <p className="app__health" role="status" aria-live="polite">
-        {HEALTH_LABEL[health]}
-      </p>
+        <p className="chip glass" role="status" aria-live="polite">
+          {HEALTH_LABEL[health]}
+        </p>
+      </section>
     </main>
   );
 }

@@ -1,0 +1,202 @@
+/* Shared components: hero, pills, glass surfaces, the giant mic button. */
+
+/* ---------- layout shell ---------- */
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  background: var(--shout);
+  color: var(--on-shout);
+  padding: var(--space-4) var(--space-3) var(--space-5);
+  border-bottom-left-radius: var(--radius-hero-bl);
+  border-bottom-right-radius: var(--radius-hero-br);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Scale the asymmetry down on narrow screens so it does not eat the layout. */
+@media (max-width: 399px) {
+  .hero {
+    border-bottom-left-radius: var(--radius-hero-bl-sm);
+    border-bottom-right-radius: var(--radius-hero-br-sm);
+    padding: var(--space-3) var(--space-2) var(--space-4);
+  }
+}
+
+.hero__title {
+  font-size: var(--fs-hero);
+  color: var(--on-shout);
+}
+
+.hero__tagline {
+  font-size: var(--fs-sub);
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* ---------- pills ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--ease-liquid),
+    background-color 150ms var(--ease-liquid);
+}
+
+.pill--solid {
+  background: var(--shout);
+  color: var(--on-shout);
+  border-color: transparent;
+}
+
+.pill--outline {
+  background: transparent;
+  color: currentColor;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.hero .pill--outline {
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+.pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Focus ring must be visible against its own background. */
+.pill:focus-visible {
+  outline: 3px solid var(--focus-on-void);
+  outline-offset: 3px;
+}
+
+.hero .pill:focus-visible {
+  outline-color: var(--focus-on-shout);
+}
+
+/* Desktop only: touch devices should not hover-scale. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pill:not(:disabled):hover {
+    transform: scale(1.05);
+  }
+}
+
+.pill:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+/* The demo banner is a label, not a control, so it is not clickable. */
+.banner {
+  cursor: default;
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  min-height: 0;
+  padding: 4px var(--space-2);
+}
+
+/* ---------- glass ---------- */
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Solid fallback where the blur is unsupported or disabled. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-fallback);
+  }
+}
+
+/* ---------- giant mic button ---------- */
+
+.mic {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 160px;
+  height: 160px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  color: var(--on-shout);
+  font-weight: 600;
+  cursor: pointer;
+  align-self: center;
+}
+
+.mic:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mic:focus-visible {
+  outline: 3px solid var(--focus-on-shout);
+  outline-offset: 4px;
+}
+
+.mic:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.mic__label {
+  font-size: var(--fs-body);
+  line-height: 1.2;
+  text-align: center;
+  padding: 0 var(--space-1);
+}
+
+/* ---------- void section ---------- */
+
+.void {
+  flex: 1;
+  padding: var(--space-4) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hint {
+  font-size: var(--fs-body);
+  opacity: 0.8;
+}
+
+/* Status chip. The word carries the meaning; this only supports it. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  font-size: var(--fs-body);
+}
