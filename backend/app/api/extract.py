@@ -10,13 +10,13 @@ from datetime import date
 
 from fastapi import APIRouter
 
+from app.api.danger import alert_out
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
 from app.engine.planner import READBACK_CAP, plan_readbacks
 from app.engine.rules import evaluate_danger, is_plausible
 from app.nlp.extractor import extract
 from app.schemas import (
-    DangerAlertOut,
     ExtractRequest,
     ExtractResponse,
     FieldOut,
@@ -107,16 +107,7 @@ def post_extract(request: ExtractRequest) -> ExtractResponse:
             )
             for item in plan
         ],
-        danger_alerts=[
-            DangerAlertOut(
-                rule_id=alert.rule_id,
-                message_hinglish=alert.message_hinglish,
-                message_en=alert.message_en,
-                matched_fields=list(alert.matched_fields),
-                reviewed_by_clinician=alert.reviewed_by_clinician,
-            )
-            for alert in alerts
-        ],
+        danger_alerts=[alert_out(alert) for alert in alerts],
         meta=MetaOut(
             visit_kind=extraction.visit_kind,
             readback_cap=READBACK_CAP,

@@ -12,6 +12,8 @@ import { mockAnswer, mockExtract } from "../mocks/fixtures";
 import type {
   AnswerRequest,
   AnswerResponse,
+  DangerRequest,
+  DangerResponse,
   ExtractRequest,
   ExtractResponse,
   Health,
@@ -66,6 +68,17 @@ export async function extractVisit(request: ExtractRequest): Promise<ExtractResp
 export async function classifyAnswer(request: AnswerRequest): Promise<AnswerResponse> {
   if (USE_MOCKS) return mockAnswer(request);
   return postJson<AnswerResponse>("/api/answer", request);
+}
+
+/**
+ * Re-evaluate the danger rules on the confirmed values.
+ *
+ * Extraction alerts describe the values as first heard; a correction can make a
+ * value dangerous. Called once, after verification and before saving.
+ */
+export function checkDanger(request: DangerRequest): Promise<DangerResponse> {
+  if (USE_MOCKS) return Promise.resolve({ danger_alerts: [] });
+  return postJson<DangerResponse>("/api/danger", request);
 }
 
 /* ------------------------------ records ------------------------------ */

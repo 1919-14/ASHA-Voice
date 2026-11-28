@@ -94,6 +94,19 @@ class DangerAlertOut(BaseModel):
     reviewed_by_clinician: bool = False
 
 
+class DangerRequest(BaseModel):
+    """Confirmed field values, and the visit kind the rules should be scoped to."""
+
+    fields: dict[str, Any] = Field(default_factory=dict)
+    visit_kind: str = "general"
+
+
+class DangerResponse(BaseModel):
+    """Alerts for the confirmed values. Empty when nothing matches."""
+
+    danger_alerts: list[DangerAlertOut] = Field(default_factory=list)
+
+
 class Thresholds(BaseModel):
     """Effective thresholds for this response, so the UI can explain a status."""
 

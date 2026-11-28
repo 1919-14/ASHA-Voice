@@ -55,11 +55,18 @@ function json(body: unknown, status = 200) {
   });
 }
 
-function mockApi(extractBody: unknown = EXTRACT_RESPONSE) {
+function mockApi(extractBody: unknown = EXTRACT_RESPONSE, dangerBody?: unknown) {
   const fetchMock = vi.fn((input: RequestInfo | URL) => {
     const url = String(input);
     if (url.includes("/api/health")) {
       return json({ status: "ok", version: "0.1.0" });
+    }
+    if (url.includes("/api/danger")) {
+      // Default: the rules agree with extraction, so the flow is unchanged.
+      const alerts = dangerBody ?? {
+        danger_alerts: (extractBody as ExtractResponse).danger_alerts ?? [],
+      };
+      return json(alerts);
     }
     if (url.includes("/api/extract")) {
       return json(extractBody);
@@ -165,6 +172,23 @@ describe("sample flow against a mocked backend", () => {
     await user.click(screen.getByRole("button", { name: "Aage badhein" }));
 
     expect(await screen.findByText("Record save ho gaya.")).toBeInTheDocument();
+  });
+
+  it("raises the danger screen when the confirmed value became dangerous", async () => {
+    // Extraction saw a safe value and raised nothing; the rules re-run on the
+    // confirmed value and find a danger sign. This is the #116 fix end to end.
+    const safe = { ...EXTRACT_RESPONSE, danger_alerts: [] };
+    mockApi(safe, { danger_alerts: EXTRACT_RESPONSE.danger_alerts });
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Sunita/ }));
+    await screen.findByText("Aapne kya kaha");
+    await user.click(screen.getByRole("button", { name: "Aage badhein" }));
+    await screen.findByText("BP 150 by 100, sahi hai?");
+    await user.click(screen.getByRole("button", { name: "Haan" }));
+
+    expect(await screen.findByText("Dhyan dein")).toBeInTheDocument();
   });
 
   it("never fabricates a result when extraction fails", async () => {

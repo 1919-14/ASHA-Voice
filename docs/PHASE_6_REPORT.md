@@ -88,7 +88,8 @@ outline, so the two cannot disagree with each other.
 
 ## Still open, deliberately
 
-**#116** — danger rules are not re-evaluated after a correction. Found by the P5
+**#116** — danger rules are not re-evaluated after a correction. (Fixed after this gate,
+D-019: `POST /api/danger` re-runs the rules on the confirmed values.) Found by the P5
 evaluation, kept open, and stated in the README rather than quietly dropped. It is not a
 hardening task; fixing it changes scoring behaviour and needs its own tests.
 

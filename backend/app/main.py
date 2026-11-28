@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from app.api import answer, extract, health, records
+from app.api import answer, danger, extract, health, records
 from app.config import APP_NAME, get_settings
 
 
@@ -27,6 +27,7 @@ def create_app() -> FastAPI:
     app.include_router(extract.router, prefix="/api")
     app.include_router(answer.router, prefix="/api")
     app.include_router(records.router, prefix="/api")
+    app.include_router(danger.router, prefix="/api")
     return app
 
 

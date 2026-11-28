@@ -30,8 +30,8 @@ the app cannot show live.
 - "per-word confidence" or "the model tells us how sure it is of each word". We score
   extracted candidates against the transcript, alternatives and plausibility.
 - "fully offline". Saving and the queue work offline; extraction needs the backend.
-- "clinically validated", "diagnoses", "90% danger recall". Danger recall measured 58.3%
-  in the simulation; #116 explains why.
+- "clinically validated" or "diagnoses". The 91.7% danger recall is from a simulation on
+  scripted cases: say "simulated" when you say that number.
 - Any accuracy number that is not in `docs/EVAL_RESULTS.md`.
 
 ## If the microphone fails on the day

@@ -28,6 +28,8 @@ export type Phase =
   | "review"
   | "verifying"
   | "keypad"
+  /** Waiting for the rules to be re-run on the confirmed values. */
+  | "checking"
   | "danger"
   | "saving"
   | "saved"
@@ -98,6 +100,7 @@ export type VisitAction =
   | { type: "OPEN_KEYPAD"; field: string }
   | { type: "CLOSE_KEYPAD" }
   | { type: "KEYPAD_SUBMIT"; field: string; value: unknown; display: string }
+  | { type: "DANGER_RECHECKED"; alerts: DangerAlert[] }
   | { type: "DANGER_CONTINUE" }
   | { type: "SAVE_DONE"; pendingSync: boolean }
   | { type: "SYNC_SETTLED"; pending: boolean }
@@ -205,9 +208,13 @@ function proceedAfterVerification(state: VisitState): VisitState {
     };
   }
 
+  // The alerts from extraction describe the values as first heard. A correction can
+  // turn a safe value into a dangerous one, so the rules are re-run on the confirmed
+  // values before saving. App.tsx dispatches the result; if that call fails it sends
+  // the extraction alerts, so a network problem can never block a visit.
   return {
     ...state,
-    phase: state.alerts.length > 0 ? "danger" : "saving",
+    phase: "checking",
     keypadField: null,
   };
 }
@@ -399,6 +406,15 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         phase: "verifying",
       };
       return fromPlan ? afterField(withEntry) : proceedAfterVerification({ ...withEntry, phase: "verifying" });
+    }
+
+    case "DANGER_RECHECKED": {
+      if (state.phase !== "checking") return state;
+      return {
+        ...state,
+        alerts: action.alerts,
+        phase: action.alerts.length > 0 ? "danger" : "saving",
+      };
     }
 
     case "DANGER_CONTINUE":

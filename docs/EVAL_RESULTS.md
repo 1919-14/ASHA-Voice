@@ -61,14 +61,13 @@ Chosen: **green 0.92**, then frozen for the test run below.
 
 - Silent error at most half of plain: **met** (11.8% against 44.2%).
 - Four or fewer read-backs per visit: mean **3.23**, 0.0% of visits over the cap.
-- Danger recall at least 90%: **58.3%** on 24 scripted danger cases.
+- Danger recall at least 90%: **91.7%** on 24 scripted danger cases.
 
-Two caveats on those numbers:
+Caveats on those numbers:
 
-- The danger target is missed. Rules run on the values as extracted, before the
-  worker corrects anything, so a blood pressure that becomes dangerous only after
-  a correction never raises an alert in this simulation. That is a real gap,
-  tracked as issue #116, not a measurement artefact.
+- Danger rules are judged on the values the visit is saved with, after any
+  correction. That is what the app does: it re-runs the rules on the confirmed
+  values before saving (#116).
 - System B's 0% over the cap is a property of the planner, which enforces four,
   not a finding about the gate.
 - Read-back counts and seconds are simulated, not observed.

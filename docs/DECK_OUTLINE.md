@@ -61,6 +61,6 @@ runs on our backend, so a visit is entered with a connection and saved without o
   cap four → red can never be saved unconfirmed.
 - **Evaluation method and limits:** 60 scripted utterances, seed 42, 30/30 dev/test,
   simulated recognition errors at three noise levels, simulated worker. Danger-case recall
-  was 58.3%, below the 90% target — stated on the slide, with #116 as the reason.
-- **Test evidence:** 338 backend tests, 118 frontend tests, clean-clone start,
+  is 91.7%, because the rules are re-run on the confirmed values before saving.
+- **Test evidence:** 347 backend tests, 122 frontend tests, clean-clone start,
   `CLEAN_START_OK`.

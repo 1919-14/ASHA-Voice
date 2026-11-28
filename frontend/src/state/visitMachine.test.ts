@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ExtractResponse, FieldOut, ReadbackOut } from "../api/types";
+import type { DangerAlert, ExtractResponse, FieldOut, ReadbackOut } from "../api/types";
 import {
   allRedResolved,
   currentField,
@@ -50,6 +50,22 @@ function response(over: Partial<ExtractResponse> = {}): ExtractResponse {
 /** Drive the machine through a list of actions. */
 function run(state: VisitState, actions: VisitAction[]): VisitState {
   return actions.reduce(visitReducer, state);
+}
+
+const ALERT: DangerAlert = {
+  rule_id: "preg_high_bp_headache",
+  message_hinglish: "Khatre ka sanket ho sakta hai.",
+  message_en: "Possible danger sign.",
+  matched_fields: ["bp"],
+  reviewed_by_clinician: false,
+};
+
+/**
+ * The reducer stops at `checking` so the rules can be re-run on the confirmed values;
+ * this is the action App dispatches with the result.
+ */
+function rechecked(state: VisitState, alerts: DangerAlert[] = []): VisitState {
+  return visitReducer(state, { type: "DANGER_RECHECKED", alerts });
 }
 
 const toReview = (payload: ExtractResponse = response()): VisitState =>
@@ -228,10 +244,11 @@ describe("review to verification", () => {
     expect(next.mode).toBe("speaking");
   });
 
-  it("goes straight to save when there is nothing to read back and no alert", () => {
+  it("checks the rules before saving when there is nothing to read back", () => {
     const payload = response({ readback_plan: [], fields: [field("name", { status: "green" })] });
-    const next = visitReducer(toReview(payload), { type: "CONTINUE_REVIEW" });
-    expect(next.phase).toBe("saving");
+    const checking = visitReducer(toReview(payload), { type: "CONTINUE_REVIEW" });
+    expect(checking.phase).toBe("checking");
+    expect(rechecked(checking).phase).toBe("saving");
   });
 
   it("goes to the danger screen when an alert fired and nothing is read back", () => {
@@ -247,7 +264,9 @@ describe("review to verification", () => {
         },
       ],
     });
-    expect(visitReducer(toReview(payload), { type: "CONTINUE_REVIEW" }).phase).toBe("danger");
+    const checking = visitReducer(toReview(payload), { type: "CONTINUE_REVIEW" });
+    expect(checking.phase).toBe("checking");
+    expect(rechecked(checking, [ALERT]).phase).toBe("danger");
   });
 
   it("moves from speaking to awaiting once the prompt is spoken", () => {
@@ -266,7 +285,8 @@ describe("review to verification", () => {
 describe("answering the read-back", () => {
   it("accepts a confirmation and finishes when it was the last question", () => {
     const next = visitReducer(toVerifying(), { type: "ANSWER", intent: "confirm" });
-    expect(next.phase).toBe("saving");
+    expect(next.phase).toBe("checking");
+    expect(rechecked(next).phase).toBe("saving");
     expect(next.fields.every((entry) => entry.status === "green")).toBe(true);
   });
 
@@ -281,7 +301,8 @@ describe("answering the read-back", () => {
     const bp = next.fields.find((entry) => entry.field.name === "bp");
     expect(bp?.display).toBe("140/90");
     expect(bp?.status).toBe("green");
-    expect(next.phase).toBe("saving");
+    expect(next.phase).toBe("checking");
+    expect(rechecked(next).phase).toBe("saving");
   });
 
   it("treats a correction with no value as unclear rather than guessing", () => {
@@ -325,7 +346,8 @@ describe("keypad", () => {
       value: { sys: 130, dia: 85 },
       display: "130/85",
     });
-    expect(next.phase).toBe("saving");
+    expect(next.phase).toBe("checking");
+    expect(rechecked(next).phase).toBe("saving");
     expect(next.corrections).toBe(1);
     expect(next.fields.find((entry) => entry.field.name === "bp")?.display).toBe("130/85");
   });
@@ -362,7 +384,8 @@ describe("the red-field rule", () => {
     const verifying = toVerifying(redPayload);
     const confirmed = visitReducer(verifying, { type: "ANSWER", intent: "confirm" });
     expect(confirmed.fields.find((entry) => entry.field.name === "bp")?.status).toBe("green");
-    expect(confirmed.phase).toBe("saving");
+    expect(confirmed.phase).toBe("checking");
+    expect(rechecked(confirmed).phase).toBe("saving");
   });
 
   it("refuses to save a red field the plan never asked about, and opens the keypad", () => {
@@ -388,7 +411,8 @@ describe("the red-field rule", () => {
       value: 50,
       display: "50",
     });
-    expect(next.phase).toBe("saving");
+    expect(next.phase).toBe("checking");
+    expect(rechecked(next).phase).toBe("saving");
     expect(allRedResolved(next)).toBe(true);
   });
 });
@@ -407,26 +431,64 @@ describe("danger and saving", () => {
   });
 
   it("reaches danger after the last question, then saves on continue", () => {
-    const verified = visitReducer(toVerifying(withAlert), { type: "ANSWER", intent: "confirm" });
+    const checking = visitReducer(toVerifying(withAlert), { type: "ANSWER", intent: "confirm" });
+    expect(checking.phase).toBe("checking");
+    const verified = rechecked(checking, withAlert.danger_alerts);
     expect(verified.phase).toBe("danger");
     const saving = visitReducer(verified, { type: "DANGER_CONTINUE" });
     expect(saving.phase).toBe("saving");
     expect(visitReducer(saving, { type: "SAVE_DONE", pendingSync: true }).phase).toBe("saved");
   });
 
-  it("records whether the save still needs to sync", () => {
-    const saving = visitReducer(toReview(response({ readback_plan: [] })), {
-      type: "CONTINUE_REVIEW",
+  it("raises the danger screen when the correction made the value dangerous", () => {
+    // As heard the pressure is safe; after correction it is not. The rules must see
+    // the confirmed value, which is the whole point of the re-check.
+    const payload = response({
+      fields: [
+        field("name", { status: "green", value: "Sunita", display: "Sunita" }),
+        field("bp", {
+          status: "amber",
+          value: { sys: 150, dia: 100 },
+          display: "150/100",
+        }),
+      ],
+      readback_plan: [],
+      danger_alerts: [],
     });
+    const checking = visitReducer(toReview(payload), { type: "CONTINUE_REVIEW" });
+    expect(checking.alerts).toEqual([]);
+    expect(rechecked(checking, [ALERT]).phase).toBe("danger");
+  });
+
+  it("an empty re-check clears an alert that no longer applies", () => {
+    const checking = visitReducer(toVerifying(withAlert), { type: "ANSWER", intent: "confirm" });
+    const next = rechecked(checking, []);
+    expect(next.alerts).toEqual([]);
+    expect(next.phase).toBe("saving");
+  });
+
+  it("ignores a re-check outside the checking phase", () => {
+    expect(rechecked(initialState(), [ALERT]).phase).toBe("idle");
+    expect(rechecked(initialState(), [ALERT]).alerts).toEqual([]);
+  });
+
+  it("records whether the save still needs to sync", () => {
+    const saving = rechecked(
+      visitReducer(toReview(response({ readback_plan: [] })), {
+        type: "CONTINUE_REVIEW",
+      }),
+    );
     const saved = visitReducer(saving, { type: "SAVE_DONE", pendingSync: false });
     expect(saved.phase).toBe("saved");
     expect(saved.pendingSync).toBe(false);
   });
 
   it("lets a settled sync clear the pending mark on the saved screen", () => {
-    const saving = visitReducer(toReview(response({ readback_plan: [] })), {
-      type: "CONTINUE_REVIEW",
-    });
+    const saving = rechecked(
+      visitReducer(toReview(response({ readback_plan: [] })), {
+        type: "CONTINUE_REVIEW",
+      }),
+    );
     const saved = visitReducer(saving, { type: "SAVE_DONE", pendingSync: true });
     expect(saved.pendingSync).toBe(true);
 
