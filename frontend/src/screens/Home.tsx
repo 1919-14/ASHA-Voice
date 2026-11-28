@@ -149,7 +149,7 @@ export default function Home({
                 className="pill pill--outline pill--tight"
                 onClick={() => onSample(sample.transcript)}
               >
-                {state.lang === "en" ? sample.labelEn : sample.label}
+                {state.lang === "hi" ? sample.labelHi : state.lang === "en" ? sample.labelEn : sample.label}
               </button>
             ))}
           </div>
@@ -177,7 +177,7 @@ export default function Home({
         <div className="home__status">
           <p className="chip" role="status" aria-live="polite">
             {online ? copy.online : copy.offline} ·{" "}
-            {health === "connected" ? "API" : health === "checking" ? "…" : "no API"}
+            {health === "connected" ? "API" : health === "checking" ? "…" : copy.noApi}
           </p>
 
           <p className="trust">{copy.trust}</p>

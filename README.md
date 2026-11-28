@@ -79,6 +79,43 @@ Chrome is recommended: speech recognition and speech synthesis use the browser's
 engines. The app also works with typed input, and every failure path keeps the sample
 buttons usable.
 
+## Live demo (optional)
+
+<https://vssksn-asha-voice.hf.space> runs this repo as one container on a Hugging Face
+Space. It is a convenience copy, not the submission: `docker compose up --build` is still
+how the project is meant to run.
+
+Free CPU sleeps when idle, so the first load can take up to a minute. Open the direct
+`*.hf.space` link (the huggingface.co wrapper puts the app in an iframe where Chrome may
+block the microphone). Server-side records reset when the Space restarts; records saved
+in the browser stay on the device. Full limits in `docs/LIVE_LINK.md`.
+
+## Screenshots
+
+Home, at laptop size — one cool-grey surface, depth from two opposing shadows:
+
+![Home screen: neumorphic cards, a raised microphone in a recessed well, and a control panel with language, sound, samples and typing](docs/screenshots/home-1280.png)
+
+The visit flow, captured by `node scripts/browser_check.mjs screens` at 390px:
+
+| What I heard | Read-back | Danger sign | Saved |
+|---|---|---|---|
+| ![Review screen listing extracted fields with status badges and confidence bars](docs/screenshots/review-390.png) | ![Verify screen asking "BP 150 by 100, sahi hai?" with yes and no buttons](docs/screenshots/verify-390.png) | ![Danger screen with a warning icon and the referral message](docs/screenshots/danger-390.png) | ![Saved screen with a check mark and sync status](docs/screenshots/saved-390.png) |
+
+Records and metrics, from the same device:
+
+| Records | Metrics |
+|---|---|
+| ![Records tab with synced and pending visits](docs/screenshots/records-390.png) | ![Metrics tab with session and server totals](docs/screenshots/metrics-390.png) |
+
+Status must never rely on colour: the same review screen in greyscale still reads.
+
+![Review screen in greyscale, where each status is still legible from its icon and word](docs/screenshots/review-greyscale.png)
+
+At 360px the layout still has no horizontal overflow:
+
+![Home screen at 360px wide](docs/screenshots/home-360.png)
+
 To see the microphone export used for real-transcript fixtures, open
 <http://localhost:8080/?debug=1> and speak; a **Copy transcript JSON** control appears
 with exactly what the recogniser returned.

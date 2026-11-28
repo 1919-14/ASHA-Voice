@@ -97,6 +97,7 @@ export interface Copy {
   autoAcceptedLabel: string;
   medianLabel: string;
   serverMetricsDown: string;
+  noApi: string;
 }
 
 const HINGLISH: Copy = {
@@ -189,6 +190,7 @@ const HINGLISH: Copy = {
   autoAcceptedLabel: "apne aap sahi",
   medianLabel: "median time",
   serverMetricsDown: "Server totals nahi mile.",
+  noApi: "no API",
 };
 
 const ENGLISH: Copy = {
@@ -281,10 +283,51 @@ const ENGLISH: Copy = {
   autoAcceptedLabel: "auto accepted",
   medianLabel: "median time",
   serverMetricsDown: "Server totals unavailable.",
+  noApi: "no API",
 };
 
 const HINDI: Copy = {
   ...ENGLISH,
+  noApi: "API नहीं",
+  banner: "डेमो केवल। चिकित्सकीय सलाह नहीं।",
+  trust: "ऑफ़लाइन सुरक्षित · हिंदी · अंग्रेज़ी · हिंग्लिश · सहायता करता है, निदान नहीं",
+  language: "भाषा",
+  langHindi: "हिंदी",
+  langEnglish: "अंग्रेज़ी",
+  langHinglish: "हिंग्लिश",
+  noise: "शोर",
+  quiet: "शांत",
+  noisy: "शोर में",
+  samples: "सैंपल",
+  sampleLabel: "सैंपल बोलें",
+  questionLabel: "सवाल",
+  assists: "यह सहायता करता है, निदान नहीं।",
+  savedPending: "ऑफ़लाइन सुरक्षित, बाद में सिंक होगा",
+  online: "ऑनलाइन",
+  offline: "ऑफ़लाइन",
+  debug: "ट्रांसक्रिप्ट",
+  copyJson: "ट्रांसक्रिप्ट JSON कॉपी करें",
+  copied: "कॉपी हो गया",
+  tabVisit: "विज़िट",
+  tabRecords: "रिकॉर्ड",
+  tabMetrics: "आँकड़े",
+  recordsTitle: "रिकॉर्ड",
+  recordsCount: "रिकॉर्ड",
+  recordsEmpty: "अभी कोई रिकॉर्ड नहीं। एक विज़िट बोलें।",
+  pendingLabel: "बाकी",
+  syncedLabel: "सिंक हुआ",
+  fieldsLabel: "फ़ील्ड",
+  readbackLabel: "पूछे गए",
+  correctedLabel: "बदले",
+  refresh: "ताज़ा करें",
+  metricsTitle: "आँकड़े",
+  metricsHint: "हर संख्या सहेजे गए रिकॉर्ड से बनी है, किसी काउंटर से नहीं।",
+  sessionLabel: "इस डिवाइस पर",
+  serverLabel: "सर्वर पर",
+  recordsLabel: "रिकॉर्ड",
+  autoAcceptedLabel: "अपने आप सही",
+  medianLabel: "मध्य समय",
+  serverMetricsDown: "सर्वर के आँकड़े नहीं मिले।",
   headline: "बोलें। हम सुनेंगे।",
   subheadline: "विज़िट के बारे में बोलें, हम सिर्फ़ ज़रूरी बात पूछेंगे।",
   mic: "बोलें",

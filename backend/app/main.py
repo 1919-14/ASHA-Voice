@@ -6,10 +6,19 @@ the prefix. Starting the process must not touch the network or the database.
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import answer, danger, extract, health, records
 from app.config import APP_NAME, get_settings
+
+# Opt-in: set only by the single-container live demo (Hugging Face Space).
+# In docker compose the frontend is served by nginx and this stays unset.
+STATIC_DIR_ENV = "ASHA_STATIC_DIR"
 
 
 def create_app() -> FastAPI:
@@ -28,7 +37,38 @@ def create_app() -> FastAPI:
     app.include_router(answer.router, prefix="/api")
     app.include_router(records.router, prefix="/api")
     app.include_router(danger.router, prefix="/api")
+    _mount_static(app)
     return app
+
+
+def _mount_static(app: FastAPI) -> None:
+    """Serve a built single-page app, if and only if ASHA_STATIC_DIR points at one.
+
+    Registered after every /api route, so the API always wins. `/api/...` is never
+    answered with index.html: a missing endpoint must stay a 404.
+    """
+    directory = os.environ.get(STATIC_DIR_ENV)
+    if not directory:
+        return
+
+    root = Path(directory)
+    index = root / "index.html"
+    if not index.is_file():
+        return
+
+    assets = root / "assets"
+    if assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def single_page(path: str) -> FileResponse:
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404)
+
+        candidate = root / path
+        if path and candidate.is_file() and root.resolve() in candidate.resolve().parents:
+            return FileResponse(candidate)
+        return FileResponse(index)
 
 
 app = create_app()

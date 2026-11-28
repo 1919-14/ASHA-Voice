@@ -75,6 +75,27 @@ And that it contains no secrets.
 ### H-10: Submit once, before the deadline
 Target Monday 30 November afternoon IST, not 23:59. One submission only.
 
+### H-11: Update links that pointed at the old Space
+The Space `vssksn/sre-memory-agent` was renamed to `vssksn/asha-voice`; the old URL now
+returns 404. Update the résumé, GitHub profile and LinkedIn links to
+<https://vssksn-asha-voice.hf.space>.
+
+### H-12: Review the renamed Space's settings
+The old Space's secrets and variables were left untouched during the rename. Open the
+Space settings and remove anything the previous app needed.
+
+### H-13: Test the microphone on the live URL
+Open the direct `*.hf.space` link on an Android phone in Chrome and on a laptop. The
+agent could not test audio. If the microphone is blocked, use the sample buttons.
+
+### H-14: Confirm the Space recovers after sleeping
+Leave the Space idle, then load it again and record how long the first request takes.
+Free CPU sleeps; the page should come back within a minute.
+
+### H-15: Add the live URL to the submission form
+The live-link field is optional and never blocks the submission. Use the direct URL in
+`docs/LIVE_LINK.md`.
+
 ---
 
 ## Notes from the build
