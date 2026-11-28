@@ -1,0 +1,118 @@
+# Decisions
+
+Every non-trivial engineering decision, in the format from
+[`context/13_AUTONOMY_AND_DECISIONS.md`](context/13_AUTONOMY_AND_DECISIONS.md).
+Decisions D-001 to D-007 come from the specification; D-008 onward were taken
+during the build.
+
+---
+
+## D-001: Core logic lives in the Python backend, not the browser
+- **Date/phase:** P0
+- **Context:** Extraction, confidence, rules and planning could run in the browser or on the server.
+- **Options considered:** (a) all in the browser, fully offline; (b) server-side rule engine behind a thin client.
+- **Decision:** (b).
+- **Why:** testable with pytest, evaluable with a seeded dataset, deterministic, and it reaches the 300-line bar with code that does real work.
+- **Consequences:** extraction needs the api container. **Offline means saving and the sync queue**, not offline extraction. The README, the demo script and the deck must say this in those words.
+
+## D-002: Rule-based extraction, no LLM on the default path
+- **Date/phase:** P0
+- **Decision:** JSON lexicons plus deterministic rules. No hosted model, no key, no download.
+- **Why:** the app must start with zero configuration; results must be reproducible and fast.
+- **Consequences:** coverage is bounded by the lexicons, so normaliser breadth is where effort goes.
+
+## D-003: Browser speech recognition and synthesis
+- **Date/phase:** P0
+- **Decision:** Web Speech API for both directions, with typed input, sample chips and the keypad as fallbacks.
+- **Why:** no key, no setup, no model download.
+- **Consequences:** Chrome is the recommended browser and voices vary by machine. Never claim per-word ASR confidence: the API does not expose it.
+
+## D-004: SQLite in a Docker named volume
+- **Date/phase:** P0
+- **Decision:** `sqlite3` from the standard library, file at `/data/asha.db`, volume `asha_data`.
+- **Why:** zero setup, survives `docker compose down`, no service to run.
+- **Consequences:** single-writer; acceptable for a demo and for one ASHA's phone-sized workload.
+
+## D-005: Schema-driven fields and rules
+- **Date/phase:** P0
+- **Decision:** ranges, lexicons and danger rules live in JSON under `backend/app/rules/` and `backend/app/data/`.
+- **Why:** the engine can be adapted without touching code, and the rules stay reviewable by a non-programmer.
+- **Consequences:** no generic "framework" is built around this; a thin loader and a validated shape only.
+
+## D-006: Read-back cap of four per visit
+- **Date/phase:** P0
+- **Decision:** at most four read-backs, ordered by risk then lowest confidence.
+- **Why:** keeps the loop short enough that a worker actually finishes it.
+- **Consequences:** the cap is product behaviour, not a tuning knob. Changing it needs a question, not a commit.
+
+## D-007: Danger rules are data, flagged unreviewed
+- **Date/phase:** P0
+- **Decision:** every alert carries `reviewed_by_clinician: false` and wording that says "consider referral as per protocol".
+- **Why:** clinical safety. The app assists and never diagnoses.
+- **Consequences:** the UI and the docs must never present these rules as validated guidance.
+
+---
+
+## D-008: Reuse the existing GitHub repository `1919-14/ASHA-Voice`
+- **Date/phase:** P0 bootstrap
+- **Context:** The workflow names the repo `asha-voice`; `origin` was already `https://github.com/1919-14/ASHA-Voice.git`, public and empty.
+- **Options considered:** (a) create a second repo named `asha-voice`; (b) use the existing one.
+- **Decision:** (b).
+- **Why:** GitHub repository names are case-insensitive, so `ASHA-Voice` and `asha-voice` are the same name. Creating a second repo would split the history and confuse the submission link.
+- **Consequences:** the canonical URL keeps its capitalisation. Documentation refers to the repo generically.
+
+## D-009: A project-local Python virtual environment
+- **Date/phase:** P0
+- **Context:** Local test runs need FastAPI, pytest and ruff.
+- **Decision:** create `.venv/` at the repository root and run everything through it; never install packages globally.
+- **Why:** keeps the machine's Python untouched and makes local runs reproducible. CI and the Docker images install their own copies from `requirements.txt`.
+- **Consequences:** `.venv/` is gitignored; commands in docs use `.venv/Scripts/python.exe` on Windows and `.venv/bin/python` elsewhere.
+
+## D-010: Merged branches are kept, not deleted
+- **Date/phase:** P0
+- **Context:** The workflow suggested `gh pr merge --squash --delete-branch`.
+- **Decision:** squash-merge but keep the branch.
+- **Why:** team preference: the branch is the readable record of what a task actually changed, and it allows resuming an issue without reconstructing it.
+- **Consequences:** remote branch count grows. `main` stays the single source of truth.
+
+## D-011: Force LF for scripts and container files
+- **Date/phase:** P0
+- **Context:** Development happens on Windows, where Git converts to CRLF by default. CRLF in a `#!/usr/bin/env bash` script produces `bad interpreter` inside a Linux container, and CRLF in a Dockerfile breaks directives.
+- **Decision:** `.gitattributes` with `* text=auto eol=lf` plus explicit rules for `*.sh`, `Dockerfile` and `*.Dockerfile`.
+- **Why:** the same commit must behave identically on Windows and Linux; CI runs on Linux.
+- **Consequences:** verified by `git check-attr` (`eol: lf` for `scripts/*.sh` and both Dockerfiles) and by staging a deliberately CRLF file and confirming the index blob contains no `\r`.
+
+## D-012: `pytest` and `httpx` live in `requirements.txt`
+- **Date/phase:** P0
+- **Context:** CI installs `requirements.txt` plus `ruff`, then runs `pytest`.
+- **Options considered:** (a) a separate `requirements-dev.txt` and a CI change; (b) one pinned file.
+- **Decision:** (b).
+- **Why:** a second file plus a CI edit is more moving parts than the benefit justifies, and CI edits need their own issue.
+- **Consequences:** the runtime image carries test dependencies. Revisited only if image size becomes a problem.
+
+## D-013: Import font subsets, not whole families
+- **Date/phase:** P0
+- **Context:** `@fontsource/inter/400.css` pulls Cyrillic, Greek and Vietnamese subsets too.
+- **Decision:** import `latin-*.css` and `devanagari-*.css` only.
+- **Why:** this app can only render Latin and Devanagari. Whole-family imports produced 30 `woff2` files; subsets produce 6, and the built CSS drops from 15.53 kB to 6.16 kB.
+- **Consequences:** adding another script later means adding its subset import explicitly.
+
+## D-014: The clean-start script validates from inside the containers
+- **Date/phase:** P0
+- **Context:** The reference script piped JSON through host `python3 -m json.tool` and required host `curl`. This machine has no `python3`, and a judge's machine may have neither.
+- **Decision:** parse JSON with `python` inside the api container over stdin; use host `curl` if present, else `wget` inside the web container.
+- **Why:** the acceptance test should depend on Docker only, which is the one thing the hackathon requires anyway.
+- **Consequences:** the JSON assertion still exercises the real response body, and nginx is exercised on both paths.
+
+## D-015: Bundle 2-4 tightly related tasks per pull request
+- **Date/phase:** P0
+- **Context:** Time-box: P0 to P3 today, P4 to P6 tomorrow.
+- **Decision:** one issue still gets one branch and one PR, but a PR may close two to four issues from the same phase when they are tightly related (for example compose plus its clean-start script).
+- **Why:** halves the CI round trips without weakening review, as long as the diff stays in the same phase and is not a risky subsystem.
+- **Consequences:** never bundled across phases, and never for the confidence engine, the dialogue state machine or storage, where a mistake is expensive to find.
+
+## D-016: `proxy_pass` without a URI part
+- **Date/phase:** P0
+- **Decision:** `proxy_pass http://api:8000;` with no trailing slash or path.
+- **Why:** nginx then forwards the original URI untouched, so `/api/health` reaches the backend as `/api/health`. With a trailing slash it would strip `/api/` and every route would 404.
+- **Consequences:** backend routers are mounted with `prefix="/api"`, asserted by `test_health_is_served_under_api_prefix`.
