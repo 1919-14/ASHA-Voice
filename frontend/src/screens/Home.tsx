@@ -49,27 +49,29 @@ export default function Home({
 
   return (
     <div className="screen screen--home">
-      <section className="hero">
-        <p className="banner pill pill--outline">{copy.banner}</p>
+      <section className="hero card">
+        <p className="banner">{copy.banner}</p>
 
         <h1 className="hero__title" lang={state.lang === "hi" ? "hi" : undefined}>
           {copy.headline}
         </h1>
         <p className="hero__tagline">{copy.subheadline}</p>
 
-        <button
-          type="button"
-          className="mic"
-          onClick={onStart}
-          disabled={!micSupported}
-          aria-describedby="mic-hint"
-        >
-          <MicIcon />
-          <span className="mic__label">{copy.mic}</span>
-        </button>
+        <div className="mic-well">
+          <button
+            type="button"
+            className="mic"
+            onClick={onStart}
+            disabled={!micSupported}
+            aria-describedby="mic-hint"
+          >
+            <MicIcon />
+            <span className="mic__label">{copy.mic}</span>
+          </button>
+        </div>
       </section>
 
-      <section className="void">
+      <section className="home__panel card">
         {!micSupported ? (
           <p className="alert" role="alert">
             {copy.micUnsupported}
@@ -172,12 +174,14 @@ export default function Home({
           </div>
         </form>
 
-        <p className="chip glass" role="status" aria-live="polite">
-          {online ? copy.online : copy.offline} ·{" "}
-          {health === "connected" ? "API" : health === "checking" ? "…" : "no API"}
-        </p>
+        <div className="home__status">
+          <p className="chip" role="status" aria-live="polite">
+            {online ? copy.online : copy.offline} ·{" "}
+            {health === "connected" ? "API" : health === "checking" ? "…" : "no API"}
+          </p>
 
-        <p className="trust">{copy.trust}</p>
+          <p className="trust">{copy.trust}</p>
+        </div>
 
         <p id="mic-hint" className="sr-only">
           {copy.listeningHint}
