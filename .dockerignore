@@ -1,0 +1,10 @@
+.git/
+.github/
+docs/
+asha-voice-context/
+.venv/
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/*.db
+*.log

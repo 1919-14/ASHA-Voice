@@ -1,0 +1,41 @@
+# One command starts everything: docker compose up --build
+# No environment variables and no keys are required. Every value below has a
+# working default, which the hackathon rules require.
+#
+#   web  nginx, serves the React build, proxies /api/ to the api service
+#   api  FastAPI + SQLite in the named volume asha_data
+
+services:
+  api:
+    build: ./backend
+    environment:
+      # Inside the container the database lives on the mounted volume.
+      ASHA_DB_PATH: /data/asha.db
+    volumes:
+      - asha_data:/data
+    healthcheck:
+      # python:3.11-slim has no curl, so probe with the interpreter it does have.
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      # 8080 unless ASHA_WEB_PORT overrides it.
+      - "${ASHA_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        # Do not serve the app until the API answers its health probe.
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  asha_data:
