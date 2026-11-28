@@ -14,15 +14,17 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] Context folder at `docs/context/` (`diff -r` against the source folder: identical); `.github/workflows/ci.yml`, PR template and three issue templates in place
 - [x] Bootstrap commit pushed to `main`; CI green on `main` (run 46174808468, all four jobs success)
 - [x] `bootstrap_github.py` run: 29 project labels, 9 milestones (P0 to P7 plus Human tasks, all due 2026-11-30), 79 issues plus the tracker, all assigned to `@me`
-- [ ] Every later change through issue, branch, PR, CI, self-audit, merge; each phase tagged `phase-n-done`
-      → the loop is in use (PRs #81 to #85 merged this way). Phase tags start at the P0 gate.
+- [x] Every later change through issue, branch, PR, CI, self-audit, merge; each phase tagged `phase-n-done`
+      → in use for every change since P0 (PRs #81 to #104). Branches are kept, never
+        deleted. `scripts/merge_when_green.sh` refuses to merge unless every check
+        concluded SUCCESS, after PR #95 merged while a job was still running.
 
 ## 1. Phase completion
 
 - [x] **P0** Scaffold, Docker skeleton, docs copied (`docs/PHASE_0_REPORT.md`, tag `phase-0-done`)
 - [x] **P1** Language core (`docs/PHASE_1_REPORT.md`, tag `phase-1-done`)
 - [x] **P2** Confidence, rules, planner, answer, API endpoints (`docs/PHASE_2_REPORT.md`, tag `phase-2-done`)
-- [ ] **P3** Frontend flow and state machine
+- [x] **P3** Frontend flow and state machine (`docs/PHASE_3_REPORT.md`, tag `phase-3-done`)
 - [ ] **P4** Storage, offline queue, records, metrics
 - [ ] **P5** Evaluation harness and `docs/EVAL_RESULTS.md`
 - [ ] **P6** Hardening, lint, README, clean-start test
@@ -31,9 +33,11 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 ## 2. Tests (minimums)
 
 - [x] Backend: at least 100 tests → **309 passed, 1 skipped** (`pytest -q` in `backend/`)
-- [ ] Frontend: at least 25 tests → **4 so far** (`frontend/src/App.test.tsx`)
-- [ ] Reducer: every state transition has a test
-- [ ] Sample utterances a, b, c pass end to end (backend API test)
+- [x] Frontend: at least 25 tests → **101 passed** (`npm test` in `frontend/`)
+- [x] Reducer: every state transition has a test → 42 tests in `visitMachine.test.ts`,
+      each guarded action also tested from a phase where it must be ignored
+- [x] Sample utterances a, b, c pass end to end (backend API tests, and again through
+      the real UI by `scripts/browser_check.mjs`; see the Phase 3 report)
 - [ ] Offline queue tests (fake-indexeddb)
 - [ ] Metrics math test matches a hand calculation
 - [ ] Eval metric-math test on a tiny dataset
@@ -56,20 +60,29 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 
 ## 4. Functional checks
 
-- [ ] Mic button works on Chrome (human-verified)
-- [ ] Only non-green fields are read back; maximum 4
-- [ ] Confirm, correct, reject, unclear, keypad fallback all work
-- [ ] Danger prompt fires for samples a and b, not c
-- [ ] Offline save, pending mark, sync on reconnect
-- [ ] Failure paths (mic denied, unsupported, backend down, silence, junk) show messages
-- [ ] Design checks DS1 to DS7 pass, with contrast and greyscale-status evidence in the Phase 3 report
+- [ ] Mic button works on Chrome (human-verified) → **needs a person** (H-4); headless
+      Chrome has no audio input, so the recogniser path is not claimed as tested.
+- [x] Only non-green fields are read back; maximum 4 → a asks only BP, b only baby age,
+      c BP and weight; cap tested in the backend
+- [x] Confirm, correct, reject, unclear, keypad fallback all work → reducer tests plus
+      the browser run reaching Saved for all three samples
+- [x] Danger prompt fires for samples a and b, not c → browser run, all three
+- [ ] Offline save, pending mark, sync on reconnect → P4; today records save to
+      `localStorage` and the pending pill only shows if storage refuses
+- [x] Failure paths (mic denied, unsupported, backend down, silence, junk) show messages
+      → mapped one by one to tests in `docs/PHASE_3_REPORT.md`
+- [x] Design checks DS1 to DS7 pass, with contrast and greyscale-status evidence in the
+      Phase 3 report (measured contrast 6.47:1 at the tightest, greyscale screenshot,
+      blur count per screen)
 
 ## 5. Documentation
 
-- [ ] README (one-command start, browsers, what needs network, limitations, test commands, how to reproduce eval)
+- [x] README (one-command start, browsers, what needs network, limitations, test
+      commands) → updated at the P3 gate with the verified sample table and the browser
+      checker; the eval reproduction command is added when P5 lands
 - [x] `docs/CONTRACT.md` (byte-identical copy of the contract, verified with `cmp`)
 - [x] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/QUESTIONS.md`, `docs/HUMAN_TASKS.md`
-- [ ] `docs/PHASE_0..6_REPORT.md`, `docs/FINAL_REPORT.md`
+- [ ] `docs/PHASE_0..6_REPORT.md`, `docs/FINAL_REPORT.md` → P0, P1, P2 and P3 exist
 - [ ] `docs/DEMO_SCRIPT.md`, `docs/DECK_OUTLINE.md`
 - [x] LICENSE (MIT), `.env.example`
 
