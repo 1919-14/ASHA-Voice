@@ -18,6 +18,12 @@ export default function Review({ state, copy, onContinue, onCancel }: ReviewProp
         <p className="screen__hint">{copy.reviewHint}</p>
       </header>
 
+      {state.fields.length === 0 ? (
+        <p className="alert" role="alert">
+          {copy.nothingFound}
+        </p>
+      ) : null}
+
       <ul className="fields">
         {state.fields.map((entry) => (
           <li key={entry.field.name} className="fieldcard glass">
@@ -56,9 +62,15 @@ export default function Review({ state, copy, onContinue, onCancel }: ReviewProp
       ) : null}
 
       <div className="screen__actions">
-        <button type="button" className="pill pill--solid" onClick={onContinue}>
-          {copy.continueLabel}
-        </button>
+        {state.fields.length === 0 ? (
+          <button type="button" className="pill pill--solid" onClick={onCancel}>
+            {copy.retry}
+          </button>
+        ) : (
+          <button type="button" className="pill pill--solid" onClick={onContinue}>
+            {copy.continueLabel}
+          </button>
+        )}
         <button type="button" className="pill pill--outline" onClick={onCancel}>
           {copy.cancel}
         </button>

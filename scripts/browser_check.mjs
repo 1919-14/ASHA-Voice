@@ -110,6 +110,17 @@ async function clickByText(send, text) {
   );
 }
 
+/** DS6: count elements that actually have a backdrop blur applied. */
+async function blurCount(send) {
+  return evaluate(
+    send,
+    `[...document.querySelectorAll("*")].filter((el) => {
+      const value = getComputedStyle(el).backdropFilter;
+      return value && value !== "none";
+    }).length`,
+  );
+}
+
 async function setViewport(send, width, height) {
   await send("Emulation.setDeviceMetricsOverride", {
     width,
@@ -209,12 +220,15 @@ async function runSample(send, label) {
   };
 }
 
-async function capture(send, width, height, file) {
-  await setViewport(send, width, height);
+/**
+ * Capture the current screen. Deliberately does not touch the viewport: resizing
+ * reloads the page, which would throw away the flow we are trying to photograph.
+ */
+async function capture(send, file) {
   await send("Emulation.setScrollbarsHidden", { hidden: true });
-  await sleep(700);
+  await sleep(250);
   const shot = await send("Page.captureScreenshot", { format: "png" });
-  await mkdir("screenshots", { recursive: true });
+  await mkdir("docs/screenshots", { recursive: true });
   await writeFile(file, Buffer.from(shot.result.data, "base64"));
   return file;
 }
@@ -235,11 +249,46 @@ async function main() {
     await setViewport(send, 390, 900);
   }
 
+  if (mode === "screens") {
+    await setViewport(send, 390, 900);
+    await clickByText(send, "Sunita");
+    await waitForText(send, "Aapne kya kaha");
+    await sleep(400);
+    await send("Emulation.setScrollbarsHidden", { hidden: true });
+    report.screens = [await capture(send, "docs/screenshots/review-390.png")];
+    report.blur = { review: await blurCount(send) };
+
+    // DS3: status must still read with no colour at all.
+    await evaluate(send, 'document.documentElement.style.filter = "grayscale(1)"');
+    await sleep(300);
+    report.screens.push(await capture(send, "docs/screenshots/review-greyscale.png"));
+    await evaluate(send, 'document.documentElement.style.filter = ""');
+
+    await clickByText(send, "Aage badhein");
+    await waitForText(send, "Haan");
+    await sleep(400);
+    report.screens.push(await capture(send, "docs/screenshots/verify-390.png"));
+    report.blur.verify = await blurCount(send);
+
+    await clickByText(send, "Haan");
+    await waitForText(send, "Dhyan dein");
+    await sleep(400);
+    report.screens.push(await capture(send, "docs/screenshots/danger-390.png"));
+    report.blur.danger = await blurCount(send);
+
+    await clickByText(send, "Aage badhein");
+    await waitForText(send, "Record save ho gaya");
+    await sleep(400);
+    report.screens.push(await capture(send, "docs/screenshots/saved-390.png"));
+    report.blur.saved = await blurCount(send);
+  }
+
   if (mode === "shot") {
-    report.shots = [
-      await capture(send, 360, 800, "screenshots/home-360.png"),
-      await capture(send, 1280, 900, "screenshots/home-1280.png"),
-    ];
+    await setViewport(send, 360, 800);
+    const small = await capture(send, "docs/screenshots/home-360.png");
+    await setViewport(send, 1280, 900);
+    const wide = await capture(send, "docs/screenshots/home-1280.png");
+    report.shots = [small, wide];
   }
 
   if (mode === "samples" || mode === "all") {
@@ -247,6 +296,10 @@ async function main() {
     for (const label of ["Sunita", "Meena", "Kavita"]) {
       report.samples.push(await runSample(send, label));
     }
+  }
+
+  if (mode === "screens") {
+    await clickByText(send, "Nayi visit");
   }
 
   console.log(JSON.stringify(report, null, 2));

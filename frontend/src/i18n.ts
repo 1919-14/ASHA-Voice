@@ -32,6 +32,7 @@ export interface Copy {
 
   reviewTitle: string;
   reviewHint: string;
+  nothingFound: string;
   continueLabel: string;
   confidence: string;
   needsCheck: string;
@@ -99,6 +100,7 @@ const HINGLISH: Copy = {
 
   reviewTitle: "Aapne kya kaha",
   reviewHint: "Sirf uncertain cheezein verify hongi.",
+  nothingFound: "Is awaaz se koi field samajh nahi aaya. Dobara bolein, ya sample try karein.",
   continueLabel: "Aage badhein",
   confidence: "Bharosa",
   needsCheck: "Check karna hai",
@@ -166,6 +168,7 @@ const ENGLISH: Copy = {
 
   reviewTitle: "What I heard",
   reviewHint: "Only the uncertain fields will be checked.",
+  nothingFound: "No fields could be read from that. Try again, or use a sample.",
   continueLabel: "Continue",
   confidence: "Confidence",
   needsCheck: "Needs a check",
@@ -218,6 +221,7 @@ const HINDI: Copy = {
   cancel: "रुकें",
   reviewTitle: "आपने क्या कहा",
   reviewHint: "सिर्फ़ अनिश्चित बातें जाँची जाएँगी।",
+  nothingFound: "इस आवाज़ से कोई जानकारी समझ नहीं आई। दोबारा बोलें, या सैंपल आज़माएँ।",
   continueLabel: "आगे बढ़ें",
   confidence: "भरोसा",
   needsCheck: "जाँचना है",
