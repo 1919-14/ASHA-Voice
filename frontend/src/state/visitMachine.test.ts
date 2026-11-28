@@ -423,6 +423,26 @@ describe("danger and saving", () => {
     expect(saved.pendingSync).toBe(false);
   });
 
+  it("lets a settled sync clear the pending mark on the saved screen", () => {
+    const saving = visitReducer(toReview(response({ readback_plan: [] })), {
+      type: "CONTINUE_REVIEW",
+    });
+    const saved = visitReducer(saving, { type: "SAVE_DONE", pendingSync: true });
+    expect(saved.pendingSync).toBe(true);
+
+    const synced = visitReducer(saved, { type: "SYNC_SETTLED", pending: false });
+    expect(synced.pendingSync).toBe(false);
+    expect(synced.phase).toBe("saved");
+  });
+
+  it("ignores a settled sync outside the saved phase", () => {
+    const state = toReview();
+    expect(visitReducer(state, { type: "SYNC_SETTLED", pending: false }).pendingSync).toBe(false);
+    expect(visitReducer(initialState(), { type: "SYNC_SETTLED", pending: true })).toEqual(
+      initialState(),
+    );
+  });
+
   it("ignores danger and save actions from the wrong phase", () => {
     expect(visitReducer(initialState(), { type: "DANGER_CONTINUE" }).phase).toBe("idle");
     expect(visitReducer(initialState(), { type: "SAVE_DONE", pendingSync: true }).phase).toBe(

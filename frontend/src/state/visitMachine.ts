@@ -100,6 +100,7 @@ export type VisitAction =
   | { type: "KEYPAD_SUBMIT"; field: string; value: unknown; display: string }
   | { type: "DANGER_CONTINUE" }
   | { type: "SAVE_DONE"; pendingSync: boolean }
+  | { type: "SYNC_SETTLED"; pending: boolean }
   | { type: "RESET" };
 
 const FAILURE_MESSAGE: Record<ErrorReason, string> = {
@@ -407,6 +408,11 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
     case "SAVE_DONE":
       if (state.phase !== "saving") return state;
       return { ...state, phase: "saved", pendingSync: action.pendingSync };
+
+    case "SYNC_SETTLED":
+      // Only the saved screen can change its mind about the queue.
+      if (state.phase !== "saved") return state;
+      return { ...state, pendingSync: action.pending };
 
     case "RESET":
       return initialState({ lang: state.lang, noise: state.noise });

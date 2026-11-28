@@ -104,6 +104,16 @@ export default function App() {
     setSyncState("syncing");
     const outcome = await syncQueue(store, postSync);
     setSyncState(outcome.ok ? "ok" : "failed");
+
+    // The Saved screen asked whether the queue is empty; answer with the queue.
+    let remaining = 0;
+    try {
+      remaining = (await store.queue()).length;
+    } catch {
+      remaining = 1;
+    }
+    dispatch({ type: "SYNC_SETTLED", pending: remaining > 0 });
+
     return outcome;
   }, [store]);
 
