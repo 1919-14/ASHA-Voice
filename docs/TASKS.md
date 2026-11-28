@@ -28,7 +28,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 - [x] **P4** Storage, offline queue, records, metrics (`docs/PHASE_4_REPORT.md`, tag `phase-4-done`)
 - [x] **P5** Evaluation harness, threshold tuning on dev only, `docs/EVAL_RESULTS.md`
 - [x] **P6** Hardening, lint, README, clean clone start (`docs/PHASE_6_REPORT.md`)
-- [ ] **P7** Demo script and deck outline
+- [x] **P7** Demo script, deck outline, submission checklist, final report (`docs/FINAL_REPORT.md`)
 
 ## 2. Tests (minimums)
 
@@ -85,8 +85,8 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
       checker; the eval reproduction command landed with P5
 - [x] `docs/CONTRACT.md` (byte-identical copy of the contract, verified with `cmp`)
 - [x] `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/QUESTIONS.md`, `docs/HUMAN_TASKS.md`
-- [ ] `docs/PHASE_0..6_REPORT.md`, `docs/FINAL_REPORT.md` → P0, P1, P2 and P3 exist
-- [ ] `docs/DEMO_SCRIPT.md`, `docs/DECK_OUTLINE.md`
+- [x] `docs/PHASE_0..6_REPORT.md`, `docs/FINAL_REPORT.md` → P0-P6 reports and the final report exist
+- [x] `docs/DEMO_SCRIPT.md`, `docs/DECK_OUTLINE.md`, `docs/SUBMISSION_CHECKLIST.md`
 - [x] LICENSE (MIT), `.env.example`
 
 ## 6. Hackathon deliverables (humans finish; agent prepares)
@@ -108,4 +108,4 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 
 ## 8. Final acceptance sweep
 
-- [ ] All AC in `context/03_TARGET_FINAL_STATE.md` ticked with evidence in `docs/FINAL_REPORT.md`
+- [x] All AC in `context/03_TARGET_FINAL_STATE.md` ticked with evidence in `docs/FINAL_REPORT.md`

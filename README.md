@@ -54,7 +54,9 @@ including where they miss the Round 1 targets, are in `docs/EVAL_RESULTS.md`:
 
 All of it is simulated: not a field study, not real recogniser accuracy.
 
-Still to come: hardening and the clean-start run (P6), then the deck and demo video (P7).
+Submission material: `docs/DEMO_SCRIPT.md` (3-minute timeline), `docs/DECK_OUTLINE.md`
+(the four required points), `docs/SUBMISSION_CHECKLIST.md` and `docs/FINAL_REPORT.md`.
+The video, the deck PDF and the form itself are human tasks and are not claimed here.
 
 ## Evaluation
 
