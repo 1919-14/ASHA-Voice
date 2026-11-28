@@ -1,0 +1,62 @@
+{
+  "reviewed_by_clinician": false,
+  "note": "Illustrative only. Must be reviewed by health professionals before any real use. Alerts assist and never diagnose.",
+  "rules": [
+    {
+      "id": "preg_high_bp_headache",
+      "context": "antenatal",
+      "all": [
+        {
+          "field": "bp",
+          "test": "sys_gte_140_or_dia_gte_90"
+        },
+        {
+          "field": "symptoms",
+          "contains": "headache"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol."
+    },
+    {
+      "id": "preg_bleeding",
+      "context": "antenatal",
+      "all": [
+        {
+          "field": "symptoms",
+          "contains": "bleeding"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol."
+    },
+    {
+      "id": "newborn_not_feeding_fever",
+      "context": "newborn",
+      "all": [
+        {
+          "field": "symptoms",
+          "contains": "not_feeding"
+        },
+        {
+          "field": "symptoms",
+          "contains": "fever"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol."
+    },
+    {
+      "id": "newborn_fast_breathing",
+      "context": "newborn",
+      "all": [
+        {
+          "field": "symptoms",
+          "contains": "fast_breathing"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+"""Read-back planning.
+
+Only non-green fields are read back, ordered by how much a mistake would cost and
+then by lowest confidence, capped at four per visit. The cap is product
+behaviour, not tuning: a worker will not sit through ten questions.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from app.engine.confidence import ScoredField
+
+READBACK_CAP = 4
+
+# Lower rank is read back first. A wrong blood pressure matters more than a wrong
+# village name, and a wrong name matters more than a wrong symptom list.
+RISK_ORDER: dict[str, int] = {
+    "bp": 0,
+    "next_visit": 1,
+    "weight_kg": 2,
+    "baby_age_days": 3,
+    "pregnancy_weeks": 4,
+    "pregnancy_months": 5,
+    "name": 6,
+    "village": 7,
+    "visit_type": 8,
+    "symptoms": 9,
+}
+
+
+@dataclass(frozen=True)
+class ReadbackItem:
+    """One question to ask the worker."""
+
+    field: str
+    prompt_hinglish: str
+    prompt_en: str
+    priority: int
+
+
+def risk_rank(field_name: str) -> int:
+    return RISK_ORDER.get(field_name, len(RISK_ORDER))
+
+
+def _symptoms_text(value: Any) -> str:
+    if isinstance(value, list | tuple):
+        return ", ".join(str(code) for code in value)
+    return str(value)
+
+
+def prompt_hinglish(field: ScoredField) -> str:
+    name, value, display = field.name, field.value, field.display
+    if name == "bp":
+        return f"BP {value['sys']} by {value['dia']}, sahi hai?"
+    if name == "weight_kg":
+        return f"Vajan {display} kilo, sahi hai?"
+    if name == "name":
+        return f"Naam {display}, sahi hai?"
+    if name == "village":
+        return f"Gaon {display}, sahi hai?"
+    if name == "pregnancy_months":
+        return f"{display} mahine, sahi hai?"
+    if name == "pregnancy_weeks":
+        return f"{display} hafte, sahi hai?"
+    if name == "baby_age_days":
+        return f"{display} din ka bachcha, sahi hai?"
+    if name == "next_visit":
+        return f"Agli visit {display}, sahi hai?"
+    if name == "symptoms":
+        return f"Symptoms {_symptoms_text(value)}, sahi hai?"
+    return f"{display}, sahi hai?"
+
+
+def prompt_english(field: ScoredField) -> str:
+    name, value, display = field.name, field.value, field.display
+    if name == "bp":
+        return f"Was the blood pressure {value['sys']} over {value['dia']}?"
+    if name == "weight_kg":
+        return f"Was the weight {display} kilos?"
+    if name == "name":
+        return f"Is the name {display}?"
+    if name == "village":
+        return f"Is the village {display}?"
+    if name == "pregnancy_months":
+        return f"Is she {display} months pregnant?"
+    if name == "pregnancy_weeks":
+        return f"Is she {display} weeks pregnant?"
+    if name == "baby_age_days":
+        return f"Is the baby {display} days old?"
+    if name == "next_visit":
+        return f"Is the next visit {display}?"
+    if name == "symptoms":
+        return f"Were the symptoms {_symptoms_text(value)}?"
+    return f"Is {display} correct?"
+
+
+def plan_readbacks(
+    fields: Sequence[ScoredField], cap: int = READBACK_CAP
+) -> list[ReadbackItem]:
+    """Non-green fields, riskiest first, at most `cap`."""
+    pending = [field for field in fields if field.needs_readback]
+    pending.sort(key=lambda field: (risk_rank(field.name), field.confidence))
+
+    return [
+        ReadbackItem(
+            field=field.name,
+            prompt_hinglish=prompt_hinglish(field),
+            prompt_en=prompt_english(field),
+            priority=index + 1,
+        )
+        for index, field in enumerate(pending[:cap])
+    ]
