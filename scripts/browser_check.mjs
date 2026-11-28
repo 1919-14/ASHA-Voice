@@ -365,6 +365,17 @@ async function main() {
     }
   }
 
+  if (mode === "library") {
+    await setViewport(send, 390, 900);
+    await sleep(600);
+    await clickByText(send, "Records");
+    await sleep(900);
+    report.library = [await capture(send, "docs/screenshots/records-390.png")];
+    await clickByText(send, "Metrics");
+    await sleep(1200);
+    report.library.push(await capture(send, "docs/screenshots/metrics-390.png"));
+  }
+
   if (mode === "offline") {
     report.offline = await runOffline(send, on);
   }
