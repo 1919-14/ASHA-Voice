@@ -1,0 +1,8 @@
+# Pinned exactly. The image installs this file, and CI installs it plus ruff.
+# pytest and httpx live here too because TestClient needs httpx and CI runs
+# pytest from this same file rather than a second list that could drift.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+pytest==8.3.4
