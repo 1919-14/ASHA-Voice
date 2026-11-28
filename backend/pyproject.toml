@@ -1,7 +1,8 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-addopts = "-q"
+# No addopts: CI runs `pytest -q`, and a second -q from addopts would make it -qq,
+# which suppresses the "N passed" summary line in the CI log.
 
 [tool.ruff]
 line-length = 100
