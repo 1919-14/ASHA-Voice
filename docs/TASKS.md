@@ -20,7 +20,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 ## 1. Phase completion
 
 - [x] **P0** Scaffold, Docker skeleton, docs copied (`docs/PHASE_0_REPORT.md`, tag `phase-0-done`)
-- [ ] **P1** Language core
+- [x] **P1** Language core (`docs/PHASE_1_REPORT.md`, tag `phase-1-done`)
 - [ ] **P2** Confidence, rules, planner, answer, API endpoints
 - [ ] **P3** Frontend flow and state machine
 - [ ] **P4** Storage, offline queue, records, metrics
@@ -30,7 +30,7 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 
 ## 2. Tests (minimums)
 
-- [ ] Backend: at least 100 tests → **3 so far** (`backend/tests/test_health.py`)
+- [x] Backend: at least 100 tests → **149 passed, 1 skipped** (`pytest -q` in `backend/`)
 - [ ] Frontend: at least 25 tests → **4 so far** (`frontend/src/App.test.tsx`)
 - [ ] Reducer: every state transition has a test
 - [ ] Sample utterances a, b, c pass end to end (backend API test)
