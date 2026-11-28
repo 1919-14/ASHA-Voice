@@ -1,0 +1,58 @@
+/*
+ * Fluid Signal tokens, from docs/context/17_DESIGN.md section 2.
+ * Every other stylesheet reads from these; no hardcoded colours elsewhere.
+ */
+
+:root {
+  /* brand */
+  --shout: #fde047; /* Cyber Yellow: hero, primary pills, mic button */
+  --void: #0a0a0a; /* Deep Onyx: app background */
+  --surface: #171717; /* Charcoal: panels */
+  --line: #262626; /* Deep Gray: dividers, inner UI */
+  --white: #ffffff;
+  --on-shout: #000000; /* text on yellow is always black */
+
+  /* semantic status. Never yellow, and never the only signal: each state also
+     carries an icon and a word. */
+  --status-green: #4ade80; /* sure */
+  --status-orange: #fb923c; /* check this */ /* design doc says "amber" */
+  --status-red: #f87171; /* probably wrong */
+  --danger-bg: #b91c1c; /* danger banner, white text */
+
+  /* glass */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-fallback: rgba(23, 23, 23, 0.94);
+
+  /* shape */
+  --radius-pill: 999px;
+  --radius-glass: 32px;
+  --radius-hero-bl: 40px;
+  --radius-hero-br: 120px;
+  --radius-hero-bl-sm: 28px;
+  --radius-hero-br-sm: 72px;
+
+  /* type */
+  --font-ui:
+    "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-hero: clamp(44px, 12vw, 96px);
+  --fs-sub: 20px;
+  --fs-body: 16px;
+  --fs-label: 12px;
+  --tap-min: 56px;
+
+  /* spacing */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+
+  /* focus rings: black on yellow, white on void */
+  --focus-on-shout: #000000;
+  --focus-on-void: #ffffff;
+
+  /* motion */
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-enter: 400ms;
+}
