@@ -1,0 +1,39 @@
+{
+  "_note": "Keywords used to infer the kind of visit. Checked in the order newborn, antenatal, immunisation, because a newborn note often also mentions a month.",
+  "newborn": [
+    "bachcha",
+    "bachche",
+    "bacha",
+    "newborn",
+    "din ka",
+    "days old",
+    "बच्चा",
+    "बच्चे",
+    "शिशु",
+    "नवजात"
+  ],
+  "antenatal": [
+    "mahine",
+    "mahina",
+    "month",
+    "months",
+    "pregnant",
+    "pregnancy",
+    "garbhvati",
+    "garbhavati",
+    "anc",
+    "antenatal",
+    "महीने",
+    "महीना",
+    "गर्भवती"
+  ],
+  "immunisation": [
+    "teeka",
+    "tika",
+    "vaccine",
+    "vaccination",
+    "immunisation",
+    "immunization",
+    "टीका"
+  ]
+}
