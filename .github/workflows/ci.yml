@@ -1,0 +1,89 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets-scan:
+    name: No secrets in repo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for key patterns
+        run: |
+          if grep -RInE "(sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|ghp_[A-Za-z0-9]{30,}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----)" \
+              --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=dist . ; then
+            echo "Possible secret found. Remove it."; exit 1
+          fi
+          echo "No secret patterns found."
+
+  backend:
+    name: Backend (ruff, pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Lint and test
+        run: |
+          if [ -f backend/requirements.txt ]; then
+            cd backend
+            pip install -r requirements.txt ruff
+            ruff check .
+            pytest -q
+          else
+            echo "backend not present yet; skipping"
+          fi
+
+  frontend:
+    name: Frontend (lint, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Lint, test, build
+        run: |
+          if [ -f frontend/package-lock.json ]; then
+            cd frontend
+            npm ci
+            npm run lint --if-present
+            npm test --if-present
+            npm run build
+          else
+            echo "frontend not present yet; skipping"
+          fi
+
+  docker:
+    name: Docker one-command start (no env, no keys)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, start, check, stop
+        run: |
+          if [ -f docker-compose.yml ]; then
+            docker compose build
+            docker compose up -d
+            ok=0
+            for i in $(seq 1 60); do
+              if curl -fsS http://localhost:8080/api/health >/dev/null 2>&1; then ok=1; break; fi
+              sleep 2
+            done
+            if [ "$ok" -ne 1 ]; then docker compose logs; docker compose down -v; echo "Health check failed"; exit 1; fi
+            curl -fsS http://localhost:8080/api/health
+            curl -fsS http://localhost:8080/ | grep -qi "ASHA-Voice"
+            docker compose down -v
+          else
+            echo "docker-compose.yml not present yet; skipping"
+          fi

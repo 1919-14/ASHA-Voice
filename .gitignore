@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Databases and local data
+*.db
+*.sqlite
+*.sqlite3
+
+# Local staging copy of the specification. The canonical copy that the project
+# is built against is committed at docs/context/.
+asha-voice-context/
+
+# Tooling
+.freebuff/
+*.log
+.DS_Store
+Thumbs.db
+playwright-report/
+test-results/

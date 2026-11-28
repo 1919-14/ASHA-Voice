@@ -1,0 +1,50 @@
+[
+  {
+    "id": "a",
+    "text": "Sunita, saat mahine, BP ek sau pachaas by ek sau, sar dard hai, gaon Rampur.",
+    "expect": {
+      "name": "Sunita",
+      "pregnancy_months": 7,
+      "bp": {
+        "sys": 150,
+        "dia": 100
+      },
+      "symptoms": [
+        "headache"
+      ],
+      "village": "Rampur"
+    },
+    "expect_danger": [
+      "preg_high_bp_headache"
+    ]
+  },
+  {
+    "id": "b",
+    "text": "Meena ka bachcha, das din ka, doodh nahi pee raha, bukhar hai.",
+    "expect": {
+      "name": "Meena",
+      "baby_age_days": 10,
+      "symptoms": [
+        "not_feeding",
+        "fever"
+      ]
+    },
+    "expect_danger": [
+      "newborn_not_feeding_fever"
+    ]
+  },
+  {
+    "id": "c",
+    "text": "Kavita, chhe mahine, BP ek sau bees by assi, weight pachpan kilo.",
+    "expect": {
+      "name": "Kavita",
+      "pregnancy_months": 6,
+      "bp": {
+        "sys": 120,
+        "dia": 80
+      },
+      "weight_kg": 55
+    },
+    "expect_danger": []
+  }
+]
