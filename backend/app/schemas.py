@@ -7,6 +7,7 @@ The contract is the source of truth: changing a shape here means changing
 from __future__ import annotations
 
 from datetime import date as Date
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -133,3 +134,93 @@ class AnswerResponse(BaseModel):
     intent: Intent
     value: Any = None
     display: str | None = None
+
+
+# ---------------------------------------------------------------------------
+# Records: an extension beyond the supplied contract. See docs/RECORDS_API.md.
+# ---------------------------------------------------------------------------
+
+
+class FieldRecord(BaseModel):
+    """One stored field, as the browser had it when the record was saved."""
+
+    name: str = Field(min_length=1, max_length=40)
+    value: Any = None
+    display: str = ""
+    status: Status = "green"
+    corrected: bool = False
+
+
+class RecordIn(BaseModel):
+    """A visit record, keyed by the browser-generated id."""
+
+    id: str = Field(min_length=1, max_length=100)
+    saved_at: str
+    visit_kind: str = "general"
+    transcript: str = ""
+    lang: Lang = "hinglish"
+    noise_level: NoiseLevel = "low"
+    asr_confidence: float | None = None
+    fields: list[FieldRecord] = Field(default_factory=list)
+    corrections: int = 0
+    readbacks: int = 0
+    alerts: list[str] = Field(default_factory=list)
+    duration_ms: int | None = None
+
+    @field_validator("saved_at")
+    @classmethod
+    def _check_timestamp(cls, value: str) -> str:
+        try:
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as error:
+            raise ValueError("must be an ISO-8601 timestamp") from error
+        return value
+
+    @field_validator("corrections", "readbacks", "duration_ms")
+    @classmethod
+    def _check_counts(cls, value: int | None) -> int | None:
+        if value is not None and value < 0:
+            raise ValueError("must not be negative")
+        return value
+
+
+class RecordSaved(BaseModel):
+    """POST /api/records response. `created` is false for an id already stored."""
+
+    id: str
+    created: bool
+
+
+class StoredRecord(RecordIn):
+    received_at: str
+
+
+class RecordsResponse(BaseModel):
+    records: list[StoredRecord] = Field(default_factory=list)
+    count: int = 0
+
+
+class SyncRequest(BaseModel):
+    """Records are validated one by one, so one bad item cannot sink the batch."""
+
+    records: list[dict[str, Any]] = Field(default_factory=list, max_length=500)
+
+
+class RejectedRecord(BaseModel):
+    id: str
+    reasons: list[str]
+
+
+class SyncResponse(BaseModel):
+    accepted: list[str] = Field(default_factory=list)
+    rejected: list[RejectedRecord] = Field(default_factory=list)
+
+
+class MetricsResponse(BaseModel):
+    records: int
+    fields: int
+    fields_auto_accepted: int
+    fields_readback: int
+    corrections: int
+    visits_with_danger: int
+    median_seconds: float | None = None
