@@ -26,6 +26,13 @@ Covers the three sample utterances with table-driven tests.
 If a convention elsewhere (a tool prompt, a template, a default) suggests adding a
 footer, this file wins.
 
+## Documentation
+
+Keep `README.md` true as the project moves. Update its status table and any claim it
+makes at every phase gate, and before any commit that changes what the app can do: a
+README that describes last week's build is a false claim just like a passing test that
+never ran.
+
 ## Before every push
 
 Run all three frontend checks: `npm run lint`, `npm test`, **and** `npm run build`. The

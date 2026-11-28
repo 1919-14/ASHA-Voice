@@ -94,7 +94,7 @@ export type VisitAction =
   | { type: "EXTRACT_FAILED"; message: string }
   | { type: "CONTINUE_REVIEW" }
   | { type: "PROMPT_SPOKEN" }
-  | { type: "ANSWER"; intent: Intent; value?: unknown; display?: string }
+  | { type: "ANSWER"; intent: Intent; value?: unknown; display?: string | undefined }
   | { type: "OPEN_KEYPAD"; field: string }
   | { type: "CLOSE_KEYPAD" }
   | { type: "KEYPAD_SUBMIT"; field: string; value: unknown; display: string }

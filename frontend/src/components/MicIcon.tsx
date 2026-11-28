@@ -1,21 +1,26 @@
-/** Inline microphone icon. No icon font, no sprite, no network request. */
-export default function MicIcon() {
+export interface MicIconProps {
+  size?: number;
+}
+
+/** Inline SVG: no icon font, no network request. */
+export default function MicIcon({ size = 48 }: MicIconProps) {
   return (
     <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
       aria-hidden="true"
       focusable="false"
-      width="40"
-      height="40"
-      viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
     >
-      <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-      <path d="M19 10v1a7 7 0 0 1-14 0v-1" />
-      <path d="M12 18v4" />
+      <rect x="9" y="2" width="6" height="11" rx="3" fill="currentColor" />
+      <path
+        d="M5 11a7 7 0 0014 0"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path d="M12 18v4M8.5 22h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

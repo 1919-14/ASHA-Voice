@@ -1,59 +1,207 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { ExtractResponse } from "./api/types";
 import App from "./App";
 
-function mockHealth(ok: boolean): void {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => {
-      if (!ok) {
-        return Promise.reject(new Error("network down"));
-      }
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ status: "ok", version: "0.1.0" }),
-      });
-    }),
-  );
+const EXTRACT_RESPONSE: ExtractResponse = {
+  normalized_transcript: "sunita 7 mahine bp 150/100 headache hai gaon rampur",
+  fields: [
+    {
+      name: "name",
+      value: "Sunita",
+      display: "Sunita",
+      confidence: 0.933,
+      status: "green",
+      reasons: ["single_asr_alternative"],
+      needs_readback: false,
+    },
+    {
+      name: "bp",
+      value: { sys: 150, dia: 100 },
+      display: "150/100",
+      confidence: 0.84,
+      status: "amber",
+      reasons: ["numeral_penalty"],
+      needs_readback: true,
+    },
+  ],
+  readback_plan: [
+    {
+      field: "bp",
+      prompt_hinglish: "BP 150 by 100, sahi hai?",
+      prompt_en: "Was the blood pressure 150 over 100?",
+      priority: 1,
+    },
+  ],
+  danger_alerts: [
+    {
+      rule_id: "preg_high_bp_headache",
+      message_hinglish: "Khatre ka sanket ho sakta hai.",
+      message_en: "Possible danger sign.",
+      matched_fields: ["bp"],
+      reviewed_by_clinician: false,
+    },
+  ],
+  meta: { visit_kind: "antenatal", readback_cap: 4, thresholds: { green: 0.85, amber: 0.6 } },
+};
+
+function json(body: unknown, status = 200) {
+  return Promise.resolve({
+    ok: status >= 200 && status < 300,
+    status,
+    json: () => Promise.resolve(body),
+  });
+}
+
+function mockApi(extractBody: unknown = EXTRACT_RESPONSE) {
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes("/api/health")) {
+      return json({ status: "ok", version: "0.1.0" });
+    }
+    if (url.includes("/api/extract")) {
+      return json(extractBody);
+    }
+    if (url.includes("/api/answer")) {
+      return json({ intent: "confirm", value: null, display: null });
+    }
+    return json({}, 404);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.localStorage.clear();
 });
 
-describe("App skeleton", () => {
+describe("Home", () => {
   it("always shows the demo banner", async () => {
-    mockHealth(true);
+    mockApi();
     render(<App />);
 
-    expect(screen.getByText("Demo only. Not medical advice.")).toBeInTheDocument();
-    // Settle the health request so the state update lands inside the test.
-    await screen.findByText("Server connected");
+    expect(await screen.findByText("Demo only. Not medical advice.")).toBeInTheDocument();
   });
 
-  it("shows the title and a disabled mic button", async () => {
-    mockHealth(true);
+  it("shows the headline and the three samples", async () => {
+    mockApi();
     render(<App />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "ASHA-Voice" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Bolo. Hum sunenge." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sunita/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Meena/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Kavita/ })).toBeInTheDocument();
+    await screen.findByText(/Online/);
+  });
+
+  it("explains that this browser has no voice support and keeps the fallbacks", async () => {
+    mockApi();
+    render(<App />);
+
+    // jsdom has no SpeechRecognition, so this is the unsupported path.
+    expect(
+      await screen.findByText(/Is browser mein awaaz support nahi hai/),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Bolo \/ Speak/ })).toBeDisabled();
-    await screen.findByText("Server connected");
+    expect(screen.getByRole("button", { name: /Sunita/ })).toBeEnabled();
+    expect(screen.getByLabelText("Likhkar dein")).toBeInTheDocument();
   });
 
-  it("reports the server as connected when health succeeds", async () => {
-    mockHealth(true);
+  it("says the server is unreachable but leaves the samples usable", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("network down"))));
     render(<App />);
 
-    expect(await screen.findByText("Server connected")).toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledWith("/api/health", expect.anything());
+    expect(await screen.findByText(/Server se connection nahi bana/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Kavita/ })).toBeEnabled();
   });
 
-  it("reports the server as unreachable when health fails", async () => {
-    mockHealth(false);
+  it("switches language on the toggle", async () => {
+    mockApi();
+    const user = userEvent.setup();
     render(<App />);
 
-    expect(await screen.findByText("Server not reachable")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "English" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Speak. We listen." })).toBeInTheDocument();
+  });
+});
+
+describe("sample flow against a mocked backend", () => {
+  it("extracts, reviews, and asks only the field that is not green", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Sunita/ }));
+
+    expect(await screen.findByText("Aapne kya kaha")).toBeInTheDocument();
+    expect(screen.getByText("150/100")).toBeInTheDocument();
+    // Green field is listed but will not be asked about.
+    expect(screen.getByText("Sunita")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Aage badhein" }));
+
+    expect(await screen.findByText("BP 150 by 100, sahi hai?")).toBeInTheDocument();
+    expect(screen.queryByText("Name sahi hai?")).toBeNull();
+  });
+
+  it("confirms, shows the danger banner, and saves", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Sunita/ }));
+    await screen.findByText("Aapne kya kaha");
+    await user.click(screen.getByRole("button", { name: "Aage badhein" }));
+    await screen.findByText("BP 150 by 100, sahi hai?");
+
+    await user.click(screen.getByRole("button", { name: "Haan" }));
+
+    expect(await screen.findByText("Dhyan dein")).toBeInTheDocument();
+    expect(screen.getByText("This assists and does not diagnose.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Aage badhein" }));
+
+    expect(await screen.findByText("Record save ho gaya.")).toBeInTheDocument();
+    expect(window.localStorage.getItem("asha:visits")).toContain("Sunita");
+  });
+
+  it("never fabricates a result when extraction fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/health")) return json({ status: "ok", version: "0.1.0" });
+        return json({ detail: "boom" }, 500);
+      }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Sunita/ }));
+
+    expect(await screen.findByText(/Server se jawab nahi aaya/)).toBeInTheDocument();
+    expect(screen.queryByText("Aapne kya kaha")).toBeNull();
+    expect(screen.getByRole("button", { name: /Kavita/ })).toBeEnabled();
+  });
+
+  it("offers the keypad after two unclear answers", async () => {
+    mockApi();
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Sunita/ }));
+    await screen.findByText("Aapne kya kaha");
+    await user.click(screen.getByRole("button", { name: "Aage badhein" }));
+    await screen.findByText("BP 150 by 100, sahi hai?");
+
+    // "Nahi" asks for the right value; the keypad button is always available.
+    await user.click(screen.getByRole("button", { name: "Nahi" }));
+    expect(await screen.findByText("Sahi value bolein.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Number likhein" }));
+    expect(await screen.findByText("Bade button dabayein.", { exact: false })).toBeInTheDocument();
   });
 });

@@ -1,0 +1,259 @@
+#!/usr/bin/env node
+/**
+ * Drives the running app in Chrome and reports what it actually did.
+ *
+ * No dependencies: Chrome exposes the DevTools protocol on a local port, and Node
+ * has fetch and WebSocket built in. Used to verify the sample flows end to end
+ * against the real backend, and to measure the 360px layout.
+ *
+ *   1. start Chrome with --remote-debugging-port=9222
+ *   2. node scripts/browser_check.mjs [layout|samples|all]
+ */
+
+import { mkdir, writeFile } from "node:fs/promises";
+
+const CDP = process.env.CDP_URL ?? "http://127.0.0.1:9222";
+const APP = process.env.APP_URL ?? "http://localhost:8080/";
+
+async function connect() {
+  const targets = await (await fetch(`${CDP}/json`)).json();
+  const page = targets.find((target) => target.type === "page");
+  if (!page) throw new Error("no page target on the debugging port");
+
+  const socket = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = reject;
+  });
+
+  let nextId = 0;
+  const pending = new Map();
+
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      pending.get(message.id)(message);
+      pending.delete(message.id);
+      return;
+    }
+    if (message.method === "Runtime.consoleAPICalled" && message.params?.type === "error") {
+      const text = (message.params.args ?? [])
+        .map((arg) => arg.value ?? arg.description ?? arg.type)
+        .join(" ");
+      console.error("PAGE CONSOLE ERROR:", String(text).slice(0, 800));
+    }
+    if (message.method === "Runtime.exceptionThrown") {
+      const detail = message.params?.exceptionDetails;
+      console.error(
+        "PAGE EXCEPTION:",
+        detail?.exception?.description ?? detail?.text ?? JSON.stringify(detail).slice(0, 600),
+      );
+    }
+  };
+
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const id = (nextId += 1);
+      pending.set(id, resolve);
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+
+  return { send, close: () => socket.close() };
+}
+
+async function evaluate(send, expression) {
+  const reply = await send("Runtime.evaluate", {
+    expression,
+    returnByValue: true,
+    awaitPromise: true,
+  });
+
+  if (reply.result?.exceptionDetails) {
+    throw new Error(`evaluate failed: ${JSON.stringify(reply.result.exceptionDetails)}`);
+  }
+  return reply.result?.result?.value;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function bodyText(send) {
+  return (await evaluate(send, "document.body.innerText")) ?? "";
+}
+
+/**
+ * `innerText` returns rendered text, so CSS `text-transform: uppercase` makes a
+ * heading read as "SAWAAL". Compare case-insensitively or every such check fails.
+ */
+async function bodyHas(send, text) {
+  return (await bodyText(send)).toLowerCase().includes(text.toLowerCase());
+}
+
+async function waitForText(send, text, timeoutMs = 10000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await bodyHas(send, text)) return true;
+    await sleep(120);
+  }
+  return false;
+}
+
+async function clickByText(send, text) {
+  return evaluate(
+    send,
+    `(() => {
+      const target = ${JSON.stringify(text)};
+      const el = [...document.querySelectorAll("button")].find((b) => b.textContent.includes(target));
+      if (!el) return false;
+      el.click();
+      return true;
+    })()`,
+  );
+}
+
+async function setViewport(send, width, height) {
+  await send("Emulation.setDeviceMetricsOverride", {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send("Page.reload", { ignoreCache: true });
+  await sleep(900);
+}
+
+async function measure(send, width, height) {
+  await setViewport(send, width, height);
+
+  const raw = await evaluate(
+    send,
+    `JSON.stringify({
+      viewport: window.innerWidth,
+      docScrollWidth: document.documentElement.scrollWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      hero: (() => { const r = document.querySelector(".hero")?.getBoundingClientRect(); return r ? { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width) } : null; })(),
+      tagline: (() => { const r = document.querySelector(".hero__tagline")?.getBoundingClientRect(); return r ? { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), scrollWidth: document.querySelector(".hero__tagline").scrollWidth } : null; })(),
+      mic: (() => { const r = document.querySelector(".mic")?.getBoundingClientRect(); return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width) } : null; })(),
+      banner: (() => { const r = document.querySelector(".banner")?.getBoundingClientRect(); return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom) } : null; })(),
+      headline: (() => { const r = document.querySelector(".hero__title")?.getBoundingClientRect(); return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom) } : null; })(),
+    })`,
+  );
+
+  return JSON.parse(raw);
+}
+
+async function runSample(send, label) {
+  // Start from a clean home screen.
+  await clickByText(send, "Nayi visit");
+  await sleep(300);
+  await clickByText(send, "Demo only");
+  await setViewport(send, 390, 900);
+  await clickByText(send, "Hinglish");
+  await sleep(300);
+
+  const clicked = await clickByText(send, label);
+  if (!clicked) throw new Error(`sample button not found: ${label}`);
+
+  if (!(await waitForText(send, "Aapne kya kaha"))) {
+    throw new Error(`review screen never appeared for ${label}\n${await bodyText(send)}`);
+  }
+
+  const review = await evaluate(
+    send,
+    `JSON.stringify([...document.querySelectorAll(".fieldcard")].map((card) => ({
+      label: card.querySelector(".fieldcard__label")?.textContent?.trim(),
+      value: card.querySelector(".fieldcard__value")?.textContent?.trim(),
+      status: card.querySelector(".badge__word")?.textContent?.trim(),
+      bar: card.querySelector(".confidence__fill")?.style.width,
+    })))`,
+  );
+
+  await clickByText(send, "Aage badhein");
+  await sleep(400);
+
+  const questions = [];
+  for (let guard = 0; guard < 6; guard += 1) {
+    if (!(await bodyHas(send, "Sawaal"))) break;
+
+    const question = await evaluate(
+      send,
+      `document.querySelector(".verify__question")?.textContent?.trim() ?? ""`,
+    );
+    questions.push(question);
+    await clickByText(send, "Haan");
+    await sleep(500);
+  }
+
+  const afterVerify = await bodyText(send);
+  const sawDanger = afterVerify.toLowerCase().includes("dhyan dein");
+  const afterContinue = questions.length === 0 ? afterVerify.slice(0, 600) : null;
+  let danger = null;
+
+  if (sawDanger) {
+    danger = await evaluate(
+      send,
+      `document.querySelector(".danger__message")?.textContent?.trim() ?? ""`,
+    );
+    await clickByText(send, "Aage badhein");
+    await sleep(500);
+  }
+
+  const saved = await waitForText(send, "Record save ho gaya.");
+
+  return {
+    sample: label,
+    review: JSON.parse(review ?? "[]"),
+    questions,
+    afterContinue,
+    danger,
+    saved,
+  };
+}
+
+async function capture(send, width, height, file) {
+  await setViewport(send, width, height);
+  await send("Emulation.setScrollbarsHidden", { hidden: true });
+  await sleep(700);
+  const shot = await send("Page.captureScreenshot", { format: "png" });
+  await mkdir("screenshots", { recursive: true });
+  await writeFile(file, Buffer.from(shot.result.data, "base64"));
+  return file;
+}
+
+async function main() {
+  const mode = process.argv[2] ?? "all";
+  const { send, close } = await connect();
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Page.navigate", { url: APP });
+  await sleep(1200);
+
+  const report = {};
+
+  if (mode === "layout" || mode === "all") {
+    report.layout360 = await measure(send, 360, 800);
+    report.layout1280 = await measure(send, 1280, 900);
+    await setViewport(send, 390, 900);
+  }
+
+  if (mode === "shot") {
+    report.shots = [
+      await capture(send, 360, 800, "screenshots/home-360.png"),
+      await capture(send, 1280, 900, "screenshots/home-1280.png"),
+    ];
+  }
+
+  if (mode === "samples" || mode === "all") {
+    report.samples = [];
+    for (const label of ["Sunita", "Meena", "Kavita"]) {
+      report.samples.push(await runSample(send, label));
+    }
+  }
+
+  console.log(JSON.stringify(report, null, 2));
+  close();
+}
+
+main().catch((error) => {
+  console.error("BROWSER_CHECK_FAILED:", error.message);
+  process.exit(1);
+});

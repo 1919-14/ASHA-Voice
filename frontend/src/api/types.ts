@@ -59,10 +59,14 @@ export interface AlternativeInput {
   confidence?: number;
 }
 
+/**
+ * Optional members are `| undefined` on purpose: `exactOptionalPropertyTypes` is on,
+ * and the caller has an `undefined` in hand when the value did not come from a mic.
+ */
 export interface ExtractRequest {
   transcript: string;
-  alternatives?: AlternativeInput[];
-  asr_confidence?: number;
+  alternatives?: AlternativeInput[] | undefined;
+  asr_confidence?: number | undefined;
   lang: Lang;
   noise_level: NoiseLevel;
   today: string;
