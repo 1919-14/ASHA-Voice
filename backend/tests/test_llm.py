@@ -111,6 +111,10 @@ class TestSchema:
         )
         assert values == {"name": "Ram", "bp": bp(120, 80)}
 
+    def test_reversed_bp_from_the_model_is_put_the_right_way(self) -> None:
+        values = parse_extraction({"bp": {"sys": 80, "dia": 140}}, TODAY)
+        assert values["bp"] == bp(140, 80)
+
     def test_non_dict_payload_is_empty(self) -> None:
         assert parse_extraction(["bp"], TODAY) == {}
 

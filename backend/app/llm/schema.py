@@ -133,6 +133,11 @@ def parse_extraction(payload: object, today: date) -> dict[str, object]:
         systolic = _integer(bp.get("sys"))
         diastolic = _integer(bp.get("dia"))
         if systolic is not None and diastolic is not None:
+            # A worker who says "80/140" means 140 over 80. The model usually
+            # copies the words; without this the model contradicts the rules on
+            # the same sentence and pushes a correct value to red.
+            if systolic < diastolic:
+                systolic, diastolic = diastolic, systolic
             values["bp"] = {"sys": systolic, "dia": diastolic}
 
     symptoms = payload.get("symptoms")
