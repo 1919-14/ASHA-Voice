@@ -114,6 +114,23 @@ class Thresholds(BaseModel):
     amber: float
 
 
+class SummaryRequest(BaseModel):
+    """POST /api/summarize body. The browser sends the confirmed values."""
+
+    fields: dict[str, Any] = Field(default_factory=dict)
+    visit_kind: str = "general"
+    transcript: str = Field(default="", max_length=1000)
+    lang: Lang = "hinglish"
+
+
+class SummaryResponse(BaseModel):
+    """A visit summary, with the engine that wrote it."""
+
+    summary: str
+    engine: str = "rules"
+    llm_status: str = "disabled"
+
+
 class CapabilitiesOut(BaseModel):
     """GET /api/capabilities. Booleans only when a key is set; never the key."""
 
@@ -203,6 +220,7 @@ class RecordIn(BaseModel):
     readbacks: int = 0
     alerts: list[str] = Field(default_factory=list)
     duration_ms: int | None = None
+    summary: str = Field(default="", max_length=600)
 
     @field_validator("saved_at")
     @classmethod
@@ -226,6 +244,21 @@ class RecordSaved(BaseModel):
 
     id: str
     created: bool
+
+
+class RecordUpdate(BaseModel):
+    """Editable parts of a stored record. Anything omitted is left alone."""
+
+    fields: list[FieldRecord] | None = None
+    summary: str | None = Field(default=None, max_length=600)
+    corrections: int | None = Field(default=None, ge=0)
+
+
+class RecordUpdated(BaseModel):
+    """PUT /api/records/{id} response."""
+
+    id: str
+    updated: bool
 
 
 class StoredRecord(RecordIn):

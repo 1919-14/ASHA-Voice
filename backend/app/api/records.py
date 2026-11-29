@@ -21,6 +21,8 @@ from app.schemas import (
     RecordIn,
     RecordSaved,
     RecordsResponse,
+    RecordUpdate,
+    RecordUpdated,
     RejectedRecord,
     StoredRecord,
     SyncRequest,
@@ -73,6 +75,26 @@ def sync_records(
         accepted.append(parsed.id)
 
     return SyncResponse(accepted=accepted, rejected=rejected)
+
+
+@router.put("/records/{record_id}", response_model=RecordUpdated)
+def update_record(
+    record_id: str,
+    update: RecordUpdate,
+    store: Annotated[Store, Depends(get_store)],
+) -> RecordUpdated:
+    """Persist an edit made on the records screen."""
+    updated = store.update(
+        record_id,
+        fields=(
+            [field.model_dump() for field in update.fields]
+            if update.fields is not None
+            else None
+        ),
+        summary=update.summary,
+        corrections=update.corrections,
+    )
+    return RecordUpdated(id=record_id, updated=updated)
 
 
 @router.get("/records", response_model=RecordsResponse)

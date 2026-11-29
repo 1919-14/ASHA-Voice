@@ -13,7 +13,16 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import answer, capabilities, danger, extract, health, records, transcribe
+from app.api import (
+    answer,
+    capabilities,
+    danger,
+    extract,
+    health,
+    records,
+    summary,
+    transcribe,
+)
 from app.config import APP_NAME, get_settings
 
 # Opt-in: set only by the single-container live demo (Hugging Face Space).
@@ -39,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(danger.router, prefix="/api")
     app.include_router(capabilities.router, prefix="/api")
     app.include_router(transcribe.router, prefix="/api")
+    app.include_router(summary.router, prefix="/api")
     _mount_static(app)
     return app
 

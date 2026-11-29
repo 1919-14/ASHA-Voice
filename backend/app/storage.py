@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS records (
     readbacks       INTEGER NOT NULL DEFAULT 0,
     duration_ms     INTEGER,
     alerts_json     TEXT NOT NULL DEFAULT '[]',
-    fields_json     TEXT NOT NULL DEFAULT '[]'
+    fields_json     TEXT NOT NULL DEFAULT '[]',
+    summary         TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS records_saved_at ON records (saved_at);
 """
@@ -68,6 +69,16 @@ class Store:
         try:
             if not self._initialised:
                 connection.executescript(SCHEMA)
+                # Databases created before summaries existed get the column added
+                # in place; no migration framework, one ALTER TABLE.
+                columns = {
+                    row["name"]
+                    for row in connection.execute("PRAGMA table_info(records)")
+                }
+                if "summary" not in columns:
+                    connection.execute(
+                        "ALTER TABLE records ADD COLUMN summary TEXT NOT NULL DEFAULT ''"
+                    )
                 self._initialised = True
             yield connection
             connection.commit()
@@ -88,8 +99,8 @@ class Store:
                 INSERT INTO records (
                     id, saved_at, received_at, visit_kind, transcript, lang, noise_level,
                     asr_confidence, corrections, readbacks, duration_ms, alerts_json,
-                    fields_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    fields_json, summary
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record["id"],
@@ -105,7 +116,47 @@ class Store:
                     record.get("duration_ms"),
                     json.dumps(record.get("alerts", []), ensure_ascii=False),
                     json.dumps(record.get("fields", []), ensure_ascii=False),
+                    record.get("summary", ""),
                 ),
+            )
+            return True
+
+    def update(
+        self,
+        record_id: str,
+        *,
+        fields: list[dict[str, Any]] | None = None,
+        summary: str | None = None,
+        corrections: int | None = None,
+    ) -> bool:
+        """Edit a stored record in place. False when the id is unknown.
+
+        Only the parts the worker actually changed are written; the transcript and
+        the original timings stay as they were recorded.
+        """
+        assignments: list[str] = []
+        values: list[Any] = []
+        if fields is not None:
+            assignments.append("fields_json = ?")
+            values.append(json.dumps(fields, ensure_ascii=False))
+        if summary is not None:
+            assignments.append("summary = ?")
+            values.append(summary)
+        if corrections is not None:
+            assignments.append("corrections = ?")
+            values.append(int(corrections))
+        if not assignments:
+            return True
+
+        with self.connect() as connection:
+            existing = connection.execute(
+                "SELECT 1 FROM records WHERE id = ?", (record_id,)
+            ).fetchone()
+            if existing is None:
+                return False
+            values.append(record_id)
+            connection.execute(
+                f"UPDATE records SET {', '.join(assignments)} WHERE id = ?", values
             )
             return True
 

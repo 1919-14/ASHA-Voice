@@ -380,3 +380,52 @@ class TestRealStyleTranscripts:
 
     def test_unknown_name_in_a_weak_position_is_not_invented(self) -> None:
         assert "name" not in values("someone said the bp is 120 by 80")
+
+
+class TestBabyContextAndHindi:
+    """A baby's age is not a pregnancy, and Hindi must work like English."""
+
+    def test_ten_month_baby_is_a_baby_age(self) -> None:
+        extraction = extract("10 mahine ka bachcha hai", TODAY)
+        assert "pregnancy_months" not in extraction.candidates
+        assert extraction.candidates["baby_age_days"].value == 300
+        assert "baby_context_months" in extraction.candidates["baby_age_days"].notes
+
+    def test_a_baby_sentence_does_not_name_the_patient_mahine(self) -> None:
+        assert "name" not in values("10 mahine ka bachcha hai")
+        assert "name" not in values("das mahine ka bachcha hai")
+
+    def test_explicit_pregnancy_keeps_the_mothers_months(self) -> None:
+        extraction = extract("सुनीता गर्भवती है, सात महीने", TODAY)
+        assert extraction.candidates["pregnancy_months"].value == 7
+        assert "baby_age_days" not in extraction.candidates
+
+    def test_baby_years_become_days(self) -> None:
+        extraction = extract("2 saal ka bachcha hai", TODAY)
+        assert extraction.candidates["baby_age_days"].value == 730
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("10 mahine ka bachcha, doodh nahi pee raha", {"baby_age_days": 300}),
+            ("बच्चे की उम्र दस महीने है, बुखार है", {"baby_age_days": 300}),
+            ("राम के बच्चे का वजन पांच किलो है", {"weight_kg": 5.0}),
+            ("सुनीता का बीपी एक सौ चालीस बाई नब्बे है", {"bp": {"sys": 140, "dia": 90}}),
+            ("सुनीता को सिरदर्द और चक्कर है", {"symptoms": ["headache", "dizziness"]}),
+            ("बच्चा दूध नहीं पी रहा है", {"symptoms": ["not_feeding"]}),
+            ("सुनीता के बच्चे को बुखार और उल्टी है", {"symptoms": ["fever", "vomiting"]}),
+            ("sunita ko sir me dard hai", {"symptoms": ["headache"]}),
+            (
+                "sunita ka bp 140 by 90 hai, saans phool rahi hai",
+                {"bp": {"sys": 140, "dia": 90}, "symptoms": ["fast_breathing"]},
+            ),
+            ("sunita ka bp १४० बाई ९०", {"bp": {"sys": 140, "dia": 90}}),
+        ],
+    )
+    def test_hindi_and_hinglish_sentences(self, text: str, expected: dict[str, object]) -> None:
+        got = values(text)
+        for name, value in expected.items():
+            assert got.get(name) == value, f"{name}={got.get(name)!r} for {text!r}"
+
+    def test_baby_sentences_are_newborn_visits(self) -> None:
+        assert extract("das mahine ka bachcha, bukhar hai", TODAY).visit_kind == "newborn"
