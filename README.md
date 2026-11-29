@@ -31,6 +31,9 @@ What works right now:
 - extraction into name, village, pregnancy months, blood pressure, weight, baby age and
   symptoms, in Devanagari and romanised Hinglish;
 - a confidence status per field (green / check / wrong), shown as icon, word and colour;
+- the microphone stays open across pauses: every phrase is kept and the worker taps
+  **Ho gaya / Done** when the thought is complete, so a mid-sentence pause never submits
+  half a visit;
 - spoken read-back of the uncertain fields only, with yes / no / correction by voice, a
   keypad after two unclear answers, and a rule that a red field can never be saved
   unconfirmed;

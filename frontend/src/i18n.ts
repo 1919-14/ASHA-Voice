@@ -28,6 +28,9 @@ export interface Copy {
 
   listening: string;
   listeningHint: string;
+  listeningHeardLabel: string;
+  listeningMore: string;
+  finishSpeaking: string;
   cancel: string;
 
   reviewTitle: string;
@@ -143,6 +146,9 @@ const HINGLISH: Copy = {
 
   listening: "Sun raha hoon",
   listeningHint: "Bolein, hum sun rahe hain.",
+  listeningHeardLabel: "Ab tak suna",
+  listeningMore: "Aap ruk kar soch sakte hain — 'Ho gaya' dabane tak hum sunte rahenge.",
+  finishSpeaking: "Ho gaya",
   cancel: "Rukein",
 
   reviewTitle: "Aapne kya kaha",
@@ -258,6 +264,9 @@ const ENGLISH: Copy = {
 
   listening: "Listening",
   listeningHint: "Speak now.",
+  listeningHeardLabel: "Heard so far",
+  listeningMore: "You can pause to think — we keep listening until you tap Done.",
+  finishSpeaking: "Done",
   cancel: "Stop",
 
   reviewTitle: "What I heard",
@@ -420,6 +429,9 @@ const HINDI: Copy = {
   mic: "बोलें",
   listening: "सुन रहे हैं",
   listeningHint: "बोलिए, हम सुन रहे हैं।",
+  listeningHeardLabel: "अब तक सुना",
+  listeningMore: "आप रुककर सोच सकते हैं — 'हो गया' दबाने तक हम सुनते रहेंगे।",
+  finishSpeaking: "हो गया",
   cancel: "रुकें",
   reviewTitle: "आपने क्या कहा",
   reviewHint: "सिर्फ़ अनिश्चित बातें जाँची जाएँगी।",

@@ -1286,3 +1286,39 @@
     gap: 10px;
   }
 }
+
+.listening__heard {
+  max-width: 46ch;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  box-shadow: var(--press-sm);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.listening__label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.listening__more {
+  max-width: 44ch;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.listening__actions {
+  justify-content: center;
+  width: 100%;
+}
+
+.listening__actions .pill--solid {
+  flex: 0 1 240px;
+}

@@ -119,6 +119,14 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-032: A pause never submits the visit
+- **Date/phase:** P7, after the owner was cut off when pausing to think.
+- **Context:** Chrome finalises a phrase and ends the recognition session at a pause; the app submitted that first phrase, so an ASHA worker speaking without a script lost the rest of the note.
+- **Decision:** visit capture runs with `keepListening`: each final phrase is appended, the session restarts after a pause, and only **Ho gaya / Done** moves the visit to extraction. The screen shows every phrase heard and says a pause is allowed. Ten seconds are allowed before the first word; a microphone or network failure after some phrases keeps them rather than discarding the note.
+- **Why:** the worker, not the browser's silence detector, knows when the visit note is complete.
+- **Consequences:** the microphone indicator stays on until Done or Rukein; answer-by-voice stays single-shot, so a failed answer still cannot move the visit.
+- **Verified:** hook test simulates a final phrase plus session end and asserts the microphone reopens without a result submit; `browser_check.mjs listening` asserts the Done button and the pause hint on screen.
+
 ## D-031: A Help tab teaches the loop in place
 - **Date/phase:** P7, after the owner asked for a how-to page.
 - **Context:** a README does not travel with a phone demo, and first-time users on the live Space asked which button to press.

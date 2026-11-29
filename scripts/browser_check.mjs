@@ -465,7 +465,32 @@ async function main() {
     report.shots = [small, wide];
   }
 
+  if (mode === "listening") {
+    await setViewport(send, 390, 900);
+    const started = await clickByText(send, "Bolo / Speak");
+    await sleep(900);
+    const text = (await bodyText(send)).replace(/\s+/g, " ");
+    report.listening = {
+      started,
+      doneButton: await bodyHas(send, "Ho gaya"),
+      pauseHint: await bodyHas(send, "ruk kar soch"),
+      stillListening: await bodyHas(send, "Sun raha hoon"),
+      excerpt: text.slice(0, 220),
+    };
+    report.screens = [await capture(send, ".chrome-check/listening-390.png")];
+    await clickByText(send, "Rukein");
+    if (!started || !report.listening.doneButton || !report.listening.pauseHint) {
+      process.exitCode = 1;
+    }
+  }
+
   if (mode === "help") {
+    // The Space can take longer than the fixed settle time on a cold start.
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      if (await evaluate(send, 'document.querySelectorAll(".nav__tab").length')) break;
+      await sleep(300);
+    }
+
     // The tab label is translated, so find it by its three known words.
     const clicked = await evaluate(
       send,
@@ -495,7 +520,11 @@ async function main() {
       ),
     );
 
-    report.help = { clicked, ...audit };
+    report.help = {
+      clicked,
+      tabs: await evaluate(send, '[...document.querySelectorAll(".nav__tab")].map((el) => el.textContent.trim())'),
+      ...audit,
+    };
     report.screens = [await capture(send, "docs/screenshots/help-1280.png")];
 
     // Verification shots of the lower steps stay in the ignored scratch folder.

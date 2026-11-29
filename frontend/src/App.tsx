@@ -26,7 +26,7 @@ import DebugTranscript from "./components/DebugTranscript";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
 import { copyFor } from "./i18n";
-import type { RecognitionResult, SpeechFailure } from "./lib/speech";
+import { combineCaptures, type RecognitionResult, type SpeechFailure } from "./lib/speech";
 import { getStore } from "./lib/db";
 import { buildVisitRecord, isDebugEnabled, setDebugEnabled, transcriptExport } from "./lib/storage";
 import { sessionMetrics } from "./lib/metrics";
@@ -79,6 +79,9 @@ export default function App() {
   const [cloudBusy, setCloudBusy] = useState(false);
   const [cloudError, setCloudError] = useState(false);
   const [answerVoiceFailed, setAnswerVoiceFailed] = useState(false);
+  /** Every final phrase of the visit being spoken, until the worker taps Done. */
+  const [heard, setHeard] = useState("");
+  const heardRef = useRef<RecognitionResult[]>([]);
 
   const store = useMemo(() => getStore(), []);
   /** When the visit began, for the median time per record. */
@@ -240,12 +243,12 @@ export default function App() {
       return;
     }
 
-    dispatch({
-      type: "TRANSCRIPT",
-      transcript: result.transcript,
-      alternatives: result.alternatives,
-      confidence: result.confidence,
-    });
+    if (stateRef.current.phase !== "listening") return;
+
+    // Keep every phrase. The browser ends a session at the first pause; submitting
+    // there would cut the worker off mid-thought. Done is the worker's decision.
+    heardRef.current = [...heardRef.current, result];
+    setHeard(heardRef.current.map((part) => part.transcript).join(" "));
   }, []);
 
   const handleFailure = useCallback((reason: SpeechFailure) => {
@@ -255,6 +258,25 @@ export default function App() {
       setAnswerVoiceFailed(true);
       return;
     }
+
+    // A network or microphone failure after some phrases must not throw them away.
+    if (
+      targetRef.current === "visit" &&
+      stateRef.current.phase === "listening" &&
+      heardRef.current.length > 0
+    ) {
+      const combined = combineCaptures(heardRef.current);
+      heardRef.current = [];
+      setHeard("");
+      dispatch({
+        type: "TRANSCRIPT",
+        transcript: combined.transcript,
+        alternatives: combined.alternatives,
+        confidence: combined.confidence,
+      });
+      return;
+    }
+
     dispatch({ type: "SPEECH_FAILED", reason });
   }, []);
 
@@ -475,8 +497,33 @@ export default function App() {
   const startListening = () => {
     targetRef.current = "visit";
     visitStartedAt.current = Date.now();
+    heardRef.current = [];
+    setHeard("");
     dispatch({ type: "START_LISTENING" });
-    recognition.start();
+    // Keep the mic open across pauses; the worker decides when the note is complete.
+    // A relaxed speaker may take a moment before the first word.
+    recognition.start({ keepListening: true, noSpeechMs: 10000 });
+  };
+
+  const finishListening = () => {
+    if (stateRef.current.phase !== "listening") return;
+
+    const combined = combineCaptures(heardRef.current, recognition.interim);
+    heardRef.current = [];
+    setHeard("");
+    recognition.stop();
+
+    if (!combined.transcript) {
+      dispatch({ type: "SPEECH_FAILED", reason: "no-speech" });
+      return;
+    }
+
+    dispatch({
+      type: "TRANSCRIPT",
+      transcript: combined.transcript,
+      alternatives: combined.alternatives,
+      confidence: combined.confidence,
+    });
   };
 
   const submitText = (text: string) => {
@@ -494,6 +541,8 @@ export default function App() {
     recognition.stop();
     speech.cancel();
     targetRef.current = "visit";
+    heardRef.current = [];
+    setHeard("");
     dispatch({ type: "CANCEL" });
   };
 
@@ -543,7 +592,13 @@ export default function App() {
   switch (state.phase) {
     case "listening":
       screen = (
-        <Listening copy={copy} interim={recognition.interim} onCancel={cancel} />
+        <Listening
+          copy={copy}
+          heard={heard}
+          interim={recognition.interim}
+          onDone={finishListening}
+          onCancel={cancel}
+        />
       );
       break;
 
