@@ -20,7 +20,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from app.api.extract import post_extract
+from app.api.extract import extract_response
 from app.engine import config
 from app.engine.rules import evaluate_danger
 from app.schemas import ExtractRequest
@@ -80,7 +80,7 @@ def _extract(
 ) -> VisitResult:
     perturbed = perturb(example, noise, rng)
 
-    response = post_extract(
+    response = extract_response(
         ExtractRequest(
             transcript=perturbed.text,
             alternatives=list(perturbed.alternatives),

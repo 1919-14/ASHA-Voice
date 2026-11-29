@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
@@ -16,6 +16,7 @@ from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
 from app.engine.planner import READBACK_CAP, plan_readbacks
 from app.engine.rules import evaluate_danger, is_plausible
+from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
 from app.nlp.extractor import extract
@@ -52,9 +53,14 @@ def _sort_key(field: ScoredField) -> int:
         return len(FIELD_ORDER)
 
 
-@router.post("/extract", response_model=ExtractResponse)
-def post_extract(request: ExtractRequest) -> ExtractResponse:
-    """Extract and score one transcript."""
+def extract_response(
+    request: ExtractRequest, http_request: Request | None = None
+) -> ExtractResponse:
+    """Extract and score one transcript.
+
+    Kept separate from the route so the evaluation harness can call it directly;
+    it has no request to pass and therefore no client address to limit.
+    """
     today = request.today or date.today()
 
     extraction = extract(request.transcript, today)
@@ -66,7 +72,16 @@ def post_extract(request: ExtractRequest) -> ExtractResponse:
     if provider is not None:
         # A failure here is never the request's failure: the rules result stands
         # and `meta.llm_status` says what happened.
-        if len(request.transcript) > MAX_TRANSCRIPT_CHARS:
+        peer = http_request.client.host if http_request and http_request.client else None
+        forwarded = (
+            http_request.headers.get("x-forwarded-for")
+            if http_request is not None
+            else None
+        )
+        blocked = limits.allow_llm(client_id(peer, forwarded))
+        if blocked is not None:
+            llm_status = blocked
+        elif len(request.transcript) > MAX_TRANSCRIPT_CHARS:
             llm_status = "invalid_output"
         else:
             try:
@@ -145,3 +160,9 @@ def post_extract(request: ExtractRequest) -> ExtractResponse:
             llm_status=llm_status,
         ),
     )
+
+
+@router.post("/extract", response_model=ExtractResponse)
+def post_extract(request: ExtractRequest, http_request: Request) -> ExtractResponse:
+    """HTTP entry point: the client address is available for the AI rate limit."""
+    return extract_response(request, http_request)
