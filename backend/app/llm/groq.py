@@ -52,12 +52,22 @@ def _status_for(error: Exception) -> LlmStatus:
     """Map a transport failure onto our own vocabulary.
 
     The response body is deliberately not inspected: it can echo request details,
-    and nothing from upstream needs to reach a client.
+    and nothing from upstream needs to reach a client. The status code alone is
+    enough to tell a bad key from a retired model, which is what the operator
+    needs: "error" on its own cannot be acted on.
     """
     if isinstance(error, httpx.TimeoutException):
         return "timeout"
     if isinstance(error, httpx.HTTPStatusError):
-        return "rate_limited" if error.response.status_code == 429 else "error"
+        code = error.response.status_code
+        if code in (401, 403):
+            return "auth_failed"
+        if code == 429:
+            return "rate_limited"
+        if code in (400, 404, 422):
+            return "model_unavailable"
+        if code >= 500:
+            return "upstream_error"
     return "error"
 
 

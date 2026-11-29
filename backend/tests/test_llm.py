@@ -157,12 +157,35 @@ class TestGroqClient:
             == "rate_limited"
         )
 
-    def test_unknown_model_maps_to_error(self) -> None:
+    def test_unknown_model_maps_to_model_unavailable(self) -> None:
         provider = GroqLlmProvider(
             "fake-key",
             client=mock_client(httpx.MockTransport(lambda request: httpx.Response(404))),
         )
-        assert provider.extract("bp 120 by 80", today=TODAY, lang="hinglish").status == "error"
+        assert (
+            provider.extract("bp 120 by 80", today=TODAY, lang="hinglish").status
+            == "model_unavailable"
+        )
+
+    def test_bad_key_maps_to_auth_failed(self) -> None:
+        provider = GroqLlmProvider(
+            "fake-key",
+            client=mock_client(httpx.MockTransport(lambda request: httpx.Response(401))),
+        )
+        assert (
+            provider.extract("bp 120 by 80", today=TODAY, lang="hinglish").status
+            == "auth_failed"
+        )
+
+    def test_server_error_maps_to_upstream_error(self) -> None:
+        provider = GroqLlmProvider(
+            "fake-key",
+            client=mock_client(httpx.MockTransport(lambda request: httpx.Response(503))),
+        )
+        assert (
+            provider.extract("bp 120 by 80", today=TODAY, lang="hinglish").status
+            == "upstream_error"
+        )
 
     def test_bad_json_maps_to_invalid_output(self) -> None:
         provider = GroqLlmProvider(
