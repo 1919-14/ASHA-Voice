@@ -13,6 +13,7 @@ export interface VerifyProps {
   onYes: () => void;
   onNo: () => void;
   onAnswerVoice: () => void;
+  voiceError: boolean;
   onKeypad: () => void;
   onCorrect: (value: unknown, display: string) => void;
   onCancel: () => void;
@@ -26,6 +27,7 @@ export default function Verify({
   onYes,
   onNo,
   onAnswerVoice,
+  voiceError,
   onKeypad,
   onCorrect,
   onCancel,
@@ -127,6 +129,12 @@ export default function Verify({
           {copy.keypadTitle}
         </button>
       </div>
+
+      {voiceError ? (
+        <p className="alert alert--quiet" role="alert">
+          {copy.answerVoiceFailed}
+        </p>
+      ) : null}
 
       <button type="button" className="linkbtn" onClick={onCancel}>
         {copy.cancel}

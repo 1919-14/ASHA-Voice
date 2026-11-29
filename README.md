@@ -177,6 +177,7 @@ node scripts/browser_check.mjs offline   # blocks only the sync endpoint, checks
 node scripts/browser_check.mjs library   # screenshots of the Records and Metrics tabs
 node scripts/browser_check.mjs edit      # corrects a name on Review and reads it back
 node scripts/browser_check.mjs hindi     # fails if any Hindi string fell back to English
+node scripts/browser_check.mjs voice     # silent answer-by-voice keeps the read-back screen
 ```
 
 ## How it works
