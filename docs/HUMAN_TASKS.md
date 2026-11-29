@@ -95,6 +95,26 @@ Free CPU sleeps; the page should come back within a minute.
 ### H-15: Add the live URL to the submission form
 The live-link field is optional and never blocks the submission. Use the direct URL in
 `docs/LIVE_LINK.md`.
+### H-16: Create a free Groq key and set it as a Space secret
+1. Sign in at <https://console.groq.com> and create an API key.
+2. In the Space: **Settings → Variables and secrets → New secret**.
+3. Name `GROQ_API_KEY`, value `gsk_...`, save; the Space restarts.
+4. Locally: `export GROQ_API_KEY=gsk_...` before `docker compose up --build`.
+
+Never put the key in the repo, a Dockerfile, a build arg or a screenshot. `AI_ASSIST=off` turns both AI features off instantly.
+
+### H-17: Run one real visit with the key
+Speak a real note in Hindi and in Hinglish; check the badge says "Rules + AI" and a summary appears on the record.
+
+### H-18: Confirm the model IDs still exist
+`llama-3.3-70b-versatile` and `whisper-large-v3-turbo` are defaults. Override with `GROQ_LLM_MODEL` / `GROQ_STT_MODEL` if the console shows different names.
+
+### H-19: Review the new Devanagari entries
+`backend/app/data/devanagari.json` gained relations, BP spellings, numbers 21-99 and symptoms. A Hindi speaker must confirm them (Q-003).
+
+### H-20: Test cloud speech on an Android phone
+The Groq recording path is mocked in tests. With a key, tick "Cloud speech (Groq)", record 10 s, check the transcript and privacy line.
+
 
 ---
 
