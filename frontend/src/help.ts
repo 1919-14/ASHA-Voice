@@ -26,7 +26,7 @@ const HINGLISH: HelpCopy = {
     {
       title: "Visit shuru karein",
       points: [
-        "Bolo / Speak dabayein, phir ek saans mein poori visit bolein — naam, gaon, BP, mahine.",
+        "Bolo / Speak dabayein, phir visit bolein — naam, gaon, BP, mahine. Ruk kar soch sakte hain; 'Ho gaya' dabane tak hum sunte rahenge.",
         "Sample dabayein — Sunita, Meena, Kavita se turant try karein.",
         "Ya neeche likhkar Bhejein; mic zaroori nahi.",
       ],
@@ -66,7 +66,7 @@ const ENGLISH: HelpCopy = {
     {
       title: "Start a visit",
       points: [
-        "Tap Speak, then say the whole visit in one breath — name, village, BP, months.",
+        "Tap Speak, then say the visit — name, village, BP, months. Pause to think; we keep listening until you tap Done.",
         "Tap a sample — Sunita, Meena, Kavita — to try it instantly.",
         "Or type below and send; no microphone needed.",
       ],
@@ -104,7 +104,7 @@ const HINDI: HelpCopy = {
     {
       title: "विज़िट शुरू करें",
       points: [
-        "बोलें / Speak दबाएँ, फिर एक साँस में पूरी विज़िट बोलें — नाम, गाँव, BP, महीने।",
+        "बोलें / Speak दबाएँ, फिर विज़िट बोलें — नाम, गाँव, BP, महीने। रुककर सोच सकते हैं; 'हो गया' दबाने तक हम सुनते रहेंगे।",
         "सैंपल दबाएँ — सुनीता, मीना, कविता से तुरंत आज़माएँ।",
         "या नीचे लिखकर भेजें; माइक ज़रूरी नहीं।",
       ],

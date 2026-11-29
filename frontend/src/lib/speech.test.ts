@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  combineCaptures,
   getRecognitionConstructor,
   isSpeechRecognitionSupported,
   mapSpeechError,
@@ -150,5 +151,39 @@ describe("language mapping", () => {
   it("maps synthesis the same way", () => {
     expect(synthesisLang("hinglish")).toBe("hi-IN");
     expect(synthesisLang("en")).toBe("en-IN");
+  });
+});
+
+describe("combineCaptures", () => {
+  it("joins phrases in order and keeps the unfinished tail", () => {
+    const combined = combineCaptures(
+      [
+        { transcript: "Sunita, Rampur", alternatives: [], confidence: 0.8 },
+        { transcript: "BP 150 by 100", alternatives: [], confidence: 0.6 },
+      ],
+      "saat mahine",
+    );
+
+    expect(combined.transcript).toBe("Sunita, Rampur BP 150 by 100 saat mahine");
+  });
+
+  it("averages utterance confidences rather than inventing a word score", () => {
+    const combined = combineCaptures([
+      { transcript: "ek", alternatives: [], confidence: 0.8 },
+      { transcript: "do", alternatives: [], confidence: 0.4 },
+    ]);
+
+    expect(combined.confidence).toBeCloseTo(0.6);
+    expect(combined.alternatives).toHaveLength(1);
+    expect(combined.alternatives[0]?.text).toBe("ek do");
+    expect(combined.alternatives[0]?.confidence).toBeCloseTo(0.6);
+  });
+
+  it("returns an empty capture when nothing was heard", () => {
+    expect(combineCaptures([], "  ")).toEqual({
+      transcript: "",
+      alternatives: [],
+      confidence: 0,
+    });
   });
 });

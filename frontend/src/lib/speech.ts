@@ -82,6 +82,36 @@ export function parseFinalResult(event: SpeechRecognitionEventLike): Recognition
 }
 
 /**
+ * Join the phrases captured before the worker taps Done.
+ *
+ * One utterance-level confidence is kept per phrase, so the average is an average of
+ * utterance confidences — never a made-up per-word number. The joined text is offered
+ * as the single alternative, because alternatives from separate phrases describe
+ * separate pieces, not one sentence.
+ */
+export function combineCaptures(
+  parts: readonly RecognitionResult[],
+  interim = "",
+): RecognitionResult {
+  const texts = parts.map((part) => part.transcript.trim()).filter(Boolean);
+  const tail = interim.trim();
+  if (tail) texts.push(tail);
+
+  const transcript = texts.join(" ").replace(/\s+/g, " ").trim();
+  if (!transcript) return { transcript: "", alternatives: [], confidence: 0 };
+
+  const confidence = parts.length
+    ? parts.reduce((sum, part) => sum + part.confidence, 0) / parts.length
+    : 0;
+
+  return {
+    transcript,
+    alternatives: [{ text: transcript, confidence }],
+    confidence,
+  };
+}
+
+/**
  * Choose a voice for the requested language.
  *
  * Exact tag match first ("hi-IN"), then any voice for the same primary subtag.
