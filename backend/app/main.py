@@ -80,7 +80,12 @@ def _mount_static(app: FastAPI) -> None:
         candidate = root / path
         if path and candidate.is_file() and root.resolve() in candidate.resolve().parents:
             return FileResponse(candidate)
-        return FileResponse(index)
+        # Same rule as nginx in compose: the shell is revalidated on every load, and
+        # the hashed assets under /assets are safe to keep. Without this header a
+        # returning browser could keep an old index.html and never see a new build.
+        return FileResponse(
+            index, headers={"Cache-Control": "no-cache, must-revalidate"}
+        )
 
 
 app = create_app()

@@ -86,6 +86,15 @@ class TestCreate:
             "corrected": True,
         }
 
+    def test_an_old_record_without_a_summary_gets_the_template(self, client: TestClient) -> None:
+        # Records saved before summaries existed have an empty column. The list must
+        # not show a card with no summary at all.
+        client.post("/api/records", json=make_record())
+
+        stored = client.get("/api/records").json()["records"][0]
+        assert "Sunita" in stored["summary"]
+        assert "BP 150/100" in stored["summary"]
+
     def test_the_same_id_twice_is_not_two_records(self, client: TestClient) -> None:
         first = client.post("/api/records", json=make_record()).json()
         second = client.post("/api/records", json=make_record()).json()
