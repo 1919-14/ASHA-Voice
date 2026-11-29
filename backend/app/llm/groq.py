@@ -179,7 +179,7 @@ class GroqLlmProvider:
         body = {
             "model": self._model,
             "temperature": 0,
-                                "max_tokens": 300,
+            "max_tokens": 500,
             "messages": [
                 {
                     "role": "system",
@@ -210,7 +210,11 @@ class GroqLlmProvider:
         if not isinstance(content, str):
             return None
         text = " ".join(content.split())
-        return text[:600] or None
+        # A reasoning model can hit the token ceiling mid-sentence. A truncated
+        # summary is worse than the deterministic template, so reject it.
+        if len(text) < 24 or text[-1] not in ".!?।":
+            return None
+        return text[:600]
 
     def transcribe(
         self,

@@ -335,3 +335,32 @@ class TestExtractIntegration:
         payload = post_extract(monkeypatch, FakeProvider(LlmOutcome({}, "timeout")))
         assert payload["meta"]["engine"] == "rules"
         assert payload["meta"]["llm_status"] == "timeout"
+
+
+class TestGroqSummary:
+    def _provider(self, content: str, seen: dict[str, object] | None = None):
+        def handler(request: httpx.Request) -> httpx.Response:
+            if seen is not None:
+                seen["body"] = json.loads(request.content)
+            return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+        return GroqLlmProvider(FAKE_KEY, client=mock_client(httpx.MockTransport(handler)))
+
+    def test_a_finished_summary_is_kept(self) -> None:
+        seen: dict[str, object] = {}
+        provider = self._provider(
+            "Sunita, 7 mahine ki pregnant, Rampur gaon se. BP 150/100 aur sar dard.", seen
+        )
+
+        summary = provider.summarize({"name": "Sunita"}, transcript="")
+
+        assert summary is not None
+        assert summary.endswith(".")
+        body = seen["body"]
+        assert isinstance(body, dict)
+        assert body["max_tokens"] == 500
+
+    def test_a_summary_cut_mid_sentence_falls_back_to_the_template(self) -> None:
+        provider = self._provider("Sunita, 7 mahine ki pregnant, Rampur gaon se, BP")
+
+        assert provider.summarize({"name": "Sunita"}, transcript="") is None
