@@ -20,10 +20,13 @@ from app.nlp.numbers import devanagari_digits_to_ascii, replace_number_words
 PUNCTUATION_RE = re.compile(r"[,.!?;:\u0964\"'()\[\]{}]")
 SPACE_RE = re.compile(r"\s+")
 
-# A blood pressure spoken as "150 by 100", "150 over 100", "150 ke upar 100".
-# Both numbers are already digits by the time this runs.
+# A blood pressure spoken as "150 by 100", "150 bai 100", "150 ke upar 100",
+# "150 x 100" or "150-100". Both numbers are digits by the time this runs, so
+# the separator only has to be recognised, not parsed. Chrome's Hindi recogniser
+# returns several spellings of "by" and mixes them with English ones.
 BP_SEPARATOR_RE = re.compile(
-    r"(\d+(?:\.\d+)?)\s+(?:ke\s+upar|by|upar|over|slash|बाय|के\s+ऊपर)\s+(\d+(?:\.\d+)?)"
+    r"(\d+(?:\.\d+)?)\s*(?:ke\s+upar|ke\s+oopar|upar|oopar|by|bai|bay|baai|"
+    r"over|slash|बाय|बाई|बाइ|के\s+ऊपर|के\s+उपर|/|-|x)\s*(\d+(?:\.\d+)?)"
 )
 
 

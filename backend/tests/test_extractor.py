@@ -252,3 +252,131 @@ class TestRobustness:
         assert result["symptoms"] == ["headache"]
         assert result["village"] == "Rampur"
         assert result["next_visit"] == "2026-11-29"
+
+
+def assert_fields(text: str, expected: dict[str, object]) -> None:
+    """Every expected field is present with exactly that value."""
+    got = values(text)
+    for name, value in expected.items():
+        assert name in got, f"{name} missing from {got} for {text!r}"
+        assert got[name] == value, f"{name}={got[name]!r} for {text!r}"
+
+
+class TestRealStyleTranscripts:
+    """The failure the owner hit with a real microphone and a quiet room.
+
+    These are the rows from the bug report. They are transcribed the way Chrome
+    returns Hindi and Hinglish, not the way a test fixture usually looks.
+    """
+
+    def test_owner_sentence(self) -> None:
+        extraction = extract(
+            "ram ka BP 120 by 80 aur ram kodariya me rehta hai", TODAY
+        )
+        assert extraction.candidates["name"].value == "Ram"
+        assert extraction.candidates["village"].value == "Kodariya"
+        assert extraction.candidates["bp"].value == {"sys": 120, "dia": 80}
+
+    def test_owner_sentence_reads_back_unknown_name_and_village(self) -> None:
+        extraction = extract(
+            "ram ka BP 120 by 80 aur ram kodariya me rehta hai", TODAY
+        )
+        assert extraction.candidates["name"].match_type == "loose"
+        assert extraction.candidates["name"].match_score == 0.0
+        assert extraction.candidates["village"].match_type == "loose"
+        assert extraction.candidates["village"].match_score == 0.0
+
+    def test_village_only_sentence_does_not_invent_a_name(self) -> None:
+        extraction = extract("ram kodariya me rehta hai", TODAY)
+        assert "name" not in extraction.candidates
+        assert extraction.candidates["village"].value == "Kodariya"
+
+    def test_devanagari_sentence(self) -> None:
+        assert_fields(
+            "राम का बी पी 120 बाई 80 और राम कोदरिया में रहता है",
+            {
+                "name": "राम",
+                "village": "कोदरिया",
+                "bp": {"sys": 120, "dia": 80},
+            },
+        )
+
+    def test_devanagari_blood_pressure_phrase(self) -> None:
+        assert_fields(
+            "राम का ब्लड प्रेशर 120 बाई 80 है",
+            {"bp": {"sys": 120, "dia": 80}},
+        )
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "ram ka bp 120 80",
+            "ram ka bp 120-80",
+            "ram ka bp 120 x 80",
+            "ram ka bp 120 bay 80",
+            "ram ka bp 120 bai 80",
+            "ram ka bp 120 baai 80",
+            "ram ka bp 120 over 80",
+            "ram ka bp 120 upar 80",
+            "ram ka bp 120 ke upar 80",
+            "ram ka bp 120 slash 80",
+            "ram ka b p 120 by 80",
+            "ram ka bee pee 120 by 80",
+            "ram ka blood pressure 120 by 80",
+            "ram ka pressure 120 by 80",
+            "ram ka bp 120 bay 80 hai",
+            "ram ka bp ek sau bees by assi",
+            "ram ka bp १२० ८०",
+            "राम का बीपी १२० बाई ८०",
+            "ram ka bp 120/80 hai",
+        ],
+    )
+    def test_blood_pressure_forms(self, text: str) -> None:
+        assert values(text)["bp"] == {"sys": 120, "dia": 80}
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("sunita kodariya me rehta hai", "Kodariya"),
+            ("sunita kodariya me rehti hai", "Kodariya"),
+            ("sunita kodariya mein rehti hai", "Kodariya"),
+            ("sunita kodariya me rahta hai", "Kodariya"),
+            ("sunita kodariya me rahti hai", "Kodariya"),
+            ("सुनीता कोदरिया में रहती है", "कोदरिया"),
+            ("sunita badnagar gaon se hai", "Badnagar"),
+            ("sunita badnagar se aayi", "Badnagar"),
+            ("sunita badnagar se aai", "Badnagar"),
+            ("sunita badnagar se aaya", "Badnagar"),
+            ("sunita badnagar ki rehne wali hai", "Badnagar"),
+            ("sunita badnagar ka rehne wala hai", "Badnagar"),
+            ("सुनीता बडनगर से आई", "बडनगर"),
+        ],
+    )
+    def test_village_forms(self, text: str, expected: str) -> None:
+        assert values(text)["village"] == expected
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "ram ka bp 120 by 80",
+            "ram ke bachche ka vajan 3 kilo hai",
+            "namaste ram, bp 120 by 80",
+            "ram, bp 120 by 80",
+            "namaste, ram, bp 120 by 80",
+        ],
+    )
+    def test_names_outside_the_demo_list_are_kept(self, text: str) -> None:
+        assert values(text)["name"] == "Ram"
+
+    def test_a_devanagari_name_stays_in_devanagari(self) -> None:
+        assert values("राम का बी पी 120 बाई 80")["name"] == "राम"
+
+    def test_short_token_is_never_fuzzily_matched_to_a_name(self) -> None:
+        """The Meena bug: \"me\" scored above the old threshold against \"Meena\"."""
+        assert "name" not in values("ram kodariya me rehta hai")
+        assert "name" not in values("me")
+        assert "name" not in values("hai")
+        assert "name" not in values("kya haal hai")
+
+    def test_unknown_name_in_a_weak_position_is_not_invented(self) -> None:
+        assert "name" not in values("someone said the bp is 120 by 80")

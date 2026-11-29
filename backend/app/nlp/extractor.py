@@ -32,13 +32,19 @@ BABY_DAYS_RE = re.compile(
     START + r"(\d{1,3})\s*(?:din\s+ka|din\s+ki|days?\s+old|दिन\s+का)" + END
 )
 
-BP_STRICT_RE = re.compile(
-    START
-    + r"(?:bp|blood pressure|बीपी|रक्तचाप)"
-    + END
-    + r"\D{0,15}?(\d{2,3})\s*/\s*(\d{2,3})"
-    + END
+# Every way the field is named, in both scripts. Chrome's Hindi recogniser
+# returns "बी पी" with a space as often as "बीपी".
+BP_KEYWORDS = (
+    r"(?:bp|b\s+p|bee\s+pee|blood\s+pressure|pressure|"
+    r"बीपी|बी\s+पी|ब्लड\s+प्रेशर|प्रेशर|रक्तचाप)"
 )
+# With a keyword present the numbers may be joined by a normalised separator or
+# simply spoken one after the other ("bp 120 80"), so this match is strict.
+BP_STRICT_RE = re.compile(
+    START + BP_KEYWORDS + END + r"\D{0,12}?(\d{2,3})\s*(?:/|\s)\s*(\d{2,3})" + END
+)
+# Without a keyword only the slash shape is kept: two bare numbers could be
+# anything, and guessing there is the failure this product exists to prevent.
 BP_LOOSE_RE = re.compile(START + r"(\d{2,3})\s*/\s*(\d{2,3})" + END)
 
 WEIGHT_RE = re.compile(
@@ -48,16 +54,140 @@ WEIGHT_KILO_RE = re.compile(
     START + r"(\d{1,3}(?:\.\d)?)\s*(?:kilo|kg|किलो)" + END
 )
 
+VILLAGE_WORD = r"([a-z\u0900-\u097f]+)"
 VILLAGE_RE = re.compile(
-    START + r"(?:gaon|village|गाँव|गांव)\s+([a-z\u0900-\u097f]+)"
+    START + r"(?:gaon|village|गाँव|गांव)\s+" + VILLAGE_WORD
+)
+# "Kodariya me rehta hai" is how a village is named in a real note; the word
+# "gaon" is usually left out. The same sentence in Devanagari is common too.
+VILLAGE_RESIDE_RE = re.compile(
+    START
+    + VILLAGE_WORD
+    + r"\s+(?:me|mein|main|में)\s+(?:rehta|rehti|rahta|rahti|रहता|रहती)\s+(?:hai|है)"
+)
+VILLAGE_GAON_SE_RE = re.compile(
+    START + VILLAGE_WORD + r"\s+(?:gaon|village|गाँव|गांव)\s+(?:se|से)"
+)
+VILLAGE_SE_RE = re.compile(
+    START + VILLAGE_WORD + r"\s+(?:se|से)\s+(?:aayi|aai|aaya|आई|आया)"
+)
+VILLAGE_REHNE_RE = re.compile(
+    START
+    + VILLAGE_WORD
+    + r"\s+(?:ka|ki|का|की)\s+(?:rehne|रहने)\s+(?:wala|wali|वाला|वाली)"
+)
+
+VILLAGE_STOPWORDS = frozenset(
+    {
+        "me",
+        "mein",
+        "main",
+        "में",
+        "ka",
+        "ki",
+        "ke",
+        "ko",
+        "se",
+        "ne",
+        "aur",
+        "और",
+        "hai",
+        "hain",
+        "है",
+        "rehta",
+        "rehti",
+        "rahta",
+        "rahti",
+        "रहता",
+        "रहती",
+        "gaon",
+        "village",
+        "गाँव",
+        "गांव",
+    }
 )
 
 # Explicit visit-type words only. The inferred kind is separate (meta.visit_kind),
 # so an ordinary "7 mahine" note does not invent a visit_type field.
 VISIT_TYPE_RE = re.compile(START + r"(anc|antenatal|postnatal|immunisation|immunization)" + END)
 
-NAME_SPLIT_RE = re.compile(r"\b(?:ka|ki|ke)\b")
-NAME_STOPWORDS = {"namaste", "hello", "aaj", "visit", "the", "is", "patient"}
+RELATION_WORDS = frozenset({"ka", "ki", "ke", "का", "की", "के"})
+GREETINGS = frozenset({"namaste", "namaskar", "hello", "hi", "नमस्ते", "नमस्कार", "हैलो"})
+
+# Function words and postpositions. None of these is ever a person's name, and
+# fuzzy-matching one was the source of the "Meena" false positive.
+NAME_STOPWORDS = frozenset(
+    {
+        "namaste",
+        "namaskar",
+        "hello",
+        "hi",
+        "नमस्ते",
+        "नमस्कार",
+        "हैलो",
+        "aaj",
+        "kal",
+        "visit",
+        "the",
+        "is",
+        "patient",
+        "me",
+        "mein",
+        "main",
+        "में",
+        "ka",
+        "ki",
+        "ke",
+        "का",
+        "की",
+        "के",
+        "ko",
+        "se",
+        "ne",
+        "aur",
+        "और",
+        "hai",
+        "hain",
+        "है",
+        "rehta",
+        "rehti",
+        "rahta",
+        "rahti",
+        "रहता",
+        "रहती",
+        "gaon",
+        "village",
+        "गाँव",
+        "गांव",
+        "bachcha",
+        "bachche",
+        "बच्चा",
+        "बच्चे",
+        "weight",
+        "vajan",
+        "वजन",
+        # Question words: "Namaste, kya haal hai" is a greeting, not a patient.
+        "kya",
+        "kaise",
+        "haal",
+        "hal",
+        "kaun",
+        "kab",
+        "kahan",
+        "kaha",
+        "kyun",
+        "theek",
+        "sab",
+        "क्या",
+        "कैसे",
+        "हाल",
+        "कौन",
+        "कब",
+        "कहाँ",
+        "ठीक",
+        "सब",
+    }
+)
 
 NEXT_VISIT_DAYS_RE = re.compile(r"\b(\d{1,2})\s*din\s*baad\b")
 NEXT_VISIT_WEEKS_RE = re.compile(r"\b(\d{1,2})\s*(?:hafte|hafta|week|weeks)\s*baad\b")
@@ -143,30 +273,77 @@ def _weight(text: str) -> FieldCandidate | None:
     )
 
 
-def _name(raw: str) -> FieldCandidate | None:
-    """First plausible name near the start of the sentence.
+def _display_name(token: str) -> str:
+    """Capitalise a Latin name for display; leave Devanagari exactly as spoken."""
+    return token.capitalize() if token.isascii() else token
 
-    A token is only accepted when it fuzzily matches the local name list, so a
-    greeting is not mistaken for a person. Names outside the demo list are not
-    guessed; see the limitation in docs/ARCHITECTURE.md.
+
+def _name(raw: str) -> FieldCandidate | None:
+    """The person the note is about, from the shape of the sentence.
+
+    Two positions carry a name: immediately before a relation word ("Ram ka BP") and
+    after a greeting ("Namaste, Sunita"). At the very start of the utterance a token
+    is accepted only when it is a known demo name, which is why "ram kodariya me
+    rehta hai" yields a village and no patient instead of inventing one.
+
+    Names outside the demo list are kept when the position is unambiguous, with a
+    score of zero so they are always read back. Fuzzy matching is restricted to
+    tokens of four characters or more, and uses `ratio` for four and five, because
+    a short token can otherwise match a name it does not resemble.
     """
-    # Try the first few comma-separated segments. "Namaste, Sunita, saat mahine"
-    # opens with a greeting, and the name lives in the second segment.
     segments = re.split(r"[,\u0964.;]", raw)
-    for segment in segments[:3]:
-        if not segment.strip():
+    strong: list[str] = []
+    # (token, may be an unknown name). A whole segment before a comma is a name
+    # slot; the first token of a longer sentence is only a slot for a known name.
+    weak: list[tuple[str, bool]] = []
+    greeted = False
+
+    for index, segment in enumerate(segments[:3]):
+        words = re.findall(r"[A-Za-z\u0900-\u097f]+", segment)
+        if not words:
             continue
-        before_relation = NAME_SPLIT_RE.split(segment.lower(), maxsplit=1)[0]
-        tokens = [token for token in re.split(r"\s+", before_relation.strip()) if token]
-        for token in tokens[:3]:
-            if token in NAME_STOPWORDS:
+        lowered = [word.lower() for word in words]
+
+        # A greeting can end its own segment ("Namaste, Sunita, ..."), in which
+        # case the name is the first word of the next one.
+        if greeted:
+            strong.append(words[0])
+            greeted = False
+
+        if lowered[0] in GREETINGS:
+            if len(words) > 1:
+                strong.append(words[1])
+            else:
+                greeted = True
+
+        for position, word in enumerate(lowered[1:], start=1):
+            if word not in RELATION_WORDS:
                 continue
-            result = lexicon.best_fuzzy(token, lexicon.names())
-            if result is None:
+            # "Badnagar ka rehne wala" is a village phrase, not "person named
+            # Badnagar". The residence pattern owns this shape.
+            following = lowered[position + 1] if position + 1 < len(lowered) else ""
+            if following in ("rehne", "रहने"):
                 continue
+            strong.append(words[position - 1])
+
+        if index == 0:
+            weak.append((words[0], len(words) == 1))
+
+    candidates = [(token, True, True) for token in strong] + [
+        (token, False, allow_unknown) for token, allow_unknown in weak
+    ]
+
+    for token, is_strong, allow_unknown in candidates:
+        if token.lower() in NAME_STOPWORDS or token.lower() in GREETINGS:
+            continue
+        if any(character.isdigit() for character in token):
+            continue
+
+        result = lexicon.best_name(token)
+        if result is not None:
             match, score = result
-            start = raw.lower().find(token)
-            span = (start, start + len(token)) if start >= 0 else (0, 0)
+            start = raw.lower().find(match.lower())
+            span = (start, start + len(match)) if start >= 0 else (0, 0)
             return FieldCandidate(
                 name="name",
                 value=match,
@@ -174,21 +351,55 @@ def _name(raw: str) -> FieldCandidate | None:
                 match_type="strict" if score >= 0.999 else "loose",
                 match_score=score,
             )
+
+        if not (is_strong or allow_unknown):
+            continue
+        start = raw.lower().find(token.lower())
+        span = (start, start + len(token)) if start >= 0 else (0, 0)
+        return FieldCandidate(
+            name="name",
+            value=_display_name(token),
+            span=span,
+            match_type="loose",
+            match_score=0.0,
+        )
     return None
 
 
 def _village(text: str) -> FieldCandidate | None:
-    match = VILLAGE_RE.search(text)
+    """The place named by any of the ways a village is mentioned.
+
+    "gaon X" is the explicit form; "X me rehta hai", "X gaon se" and "X ka rehne
+    wala" are how it is actually said. An unknown place is kept with a zero score
+    so it is read back rather than dropped.
+    """
+    match = None
+    spoken = ""
+    # "gaon se" would match the generic pattern with "se" as the place, so the
+    # more specific shapes run first and a stopword match is not the end.
+    for regex in (
+        VILLAGE_GAON_SE_RE,
+        VILLAGE_RESIDE_RE,
+        VILLAGE_SE_RE,
+        VILLAGE_REHNE_RE,
+        VILLAGE_RE,
+    ):
+        found = regex.search(text)
+        if found is None:
+            continue
+        candidate = found.group(1)
+        if candidate.lower() in VILLAGE_STOPWORDS or any(ch.isdigit() for ch in candidate):
+            continue
+        match, spoken = found, candidate
+        break
     if match is None:
         return None
-    spoken = match.group(1)
+
     result = lexicon.best_fuzzy(spoken, lexicon.villages())
     if result is None:
-        # The word after "gaon" is the village even if it is not in the demo list.
-        # Keeping it with a zero score means it is read back rather than dropped.
         return FieldCandidate(
             name="village",
-            value=spoken.capitalize(),
+            value=_display_name(spoken),
             span=match.span(1),
             match_type="loose",
             match_score=0.0,
