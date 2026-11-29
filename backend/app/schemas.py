@@ -115,11 +115,17 @@ class Thresholds(BaseModel):
 
 
 class MetaOut(BaseModel):
-    """Context the UI needs but should not recompute."""
+    """Context the UI needs but should not recompute.
+
+    `engine` and `llm_status` are additive: without a key they are "rules" and
+    "disabled", so a keyless response still says plainly what produced it.
+    """
 
     visit_kind: str
     readback_cap: int
     thresholds: Thresholds
+    engine: str = "rules"
+    llm_status: str = "disabled"
 
 
 class ExtractResponse(BaseModel):

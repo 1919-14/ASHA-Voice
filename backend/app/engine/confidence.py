@@ -142,8 +142,12 @@ def score_candidate(
     if match < 1.0:
         reasons.append("loose_match")
 
-    agreement, agreement_reasons = agreement_score(candidate, alternatives, today)
-    reasons.extend(agreement_reasons)
+    if candidate.llm_agreement is None:
+        agreement, agreement_reasons = agreement_score(candidate, alternatives, today)
+        reasons.extend(agreement_reasons)
+    else:
+        agreement = candidate.llm_agreement
+        reasons.extend(candidate.notes)
 
     lexicon_score = candidate.match_score if candidate.name in ("name", "village") else 1.0
     if lexicon_score < 1.0:
@@ -166,6 +170,13 @@ def score_candidate(
         reasons.append("invalid_value")
 
     confidence = base * penalty * (1.0 if valid else 0.0)
+    # A value only the model produced is never allowed near green: it is read back
+    # like any other uncertain value, whether or not the model sounded sure.
+    if "llm_only" in candidate.notes:
+        confidence = min(confidence, config.LLM_ONLY_CAP)
+        # Not garbage either: it is a value the worker has to confirm, which is
+        # exactly the amber contract. Below the floor it would force the keypad.
+        confidence = max(confidence, config.AMBER_THRESHOLD)
     confidence = min(max(confidence, 0.0), 1.0)
 
     status = config.STATUS_RED if not valid else status_for(confidence, candidate.name, noise_level)

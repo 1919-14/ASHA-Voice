@@ -49,6 +49,10 @@ NOISY_GREEN_THRESHOLD: Final = 0.92
 # Fields that must never be green below this, whatever the thresholds become.
 NEVER_GREEN_BELOW: Final[dict[str, float]] = {"bp": 0.85, "next_visit": 0.85}
 
+# Ceiling for a value only the optional LLM produced. Below green on purpose:
+# 0.74 is amber, so it is read back instead of quietly accepted.
+LLM_ONLY_CAP: Final = 0.74
+
 STATUS_GREEN: Final = "green"
 STATUS_AMBER: Final = "amber"
 STATUS_RED: Final = "red"
