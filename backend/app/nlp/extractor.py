@@ -203,6 +203,11 @@ class FieldCandidate:
     span: tuple[int, int]
     match_type: MatchType = "strict"
     match_score: float = 1.0
+    # Set only when an optional LLM took part: 1.0 agreement, 0.0 disagreement or
+    # model-only. None means "no model in this response", so the existing
+    # alternative-transcript agreement is used instead.
+    llm_agreement: float | None = None
+    notes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

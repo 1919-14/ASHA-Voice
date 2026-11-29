@@ -16,6 +16,66 @@ VERSION = "0.1.0"
 DEFAULT_DB_PATH = "asha.db"
 DB_PATH_ENV = "ASHA_DB_PATH"
 
+# Optional AI assist. Unset is the default and the whole feature is then off:
+# the app must work with zero environment variables and no key.
+GROQ_API_KEY_ENV = "GROQ_API_KEY"
+GROQ_BASE_URL_ENV = "GROQ_BASE_URL"
+GROQ_LLM_MODEL_ENV = "GROQ_LLM_MODEL"
+GROQ_STT_MODEL_ENV = "GROQ_STT_MODEL"
+AI_ASSIST_ENV = "AI_ASSIST"
+AI_DAILY_LLM_CAP_ENV = "AI_DAILY_LLM_CAP"
+AI_DAILY_STT_CAP_ENV = "AI_DAILY_STT_CAP"
+
+DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+# Model names change; these are defaults, overridable, and a 404 is handled.
+DEFAULT_LLM_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_STT_MODEL = "whisper-large-v3-turbo"
+DEFAULT_DAILY_LLM_CAP = 500
+DEFAULT_DAILY_STT_CAP = 200
+
+LLM_TIMEOUT_SECONDS = 6.0
+STT_TIMEOUT_SECONDS = 15.0
+MAX_TRANSCRIPT_CHARS = 1000
+MAX_AUDIO_BYTES = 10 * 1024 * 1024
+
+
+def groq_api_key() -> str:
+    return os.environ.get(GROQ_API_KEY_ENV, "").strip()
+
+
+def ai_assist_on() -> bool:
+    """`AI_ASSIST=off` is an instant kill switch, whatever the key is."""
+    return os.environ.get(AI_ASSIST_ENV, "on").strip().lower() != "off"
+
+
+def llm_available() -> bool:
+    return ai_assist_on() and bool(groq_api_key())
+
+
+def groq_base_url() -> str:
+    return (os.environ.get(GROQ_BASE_URL_ENV) or DEFAULT_GROQ_BASE_URL).rstrip("/")
+
+
+def llm_model() -> str:
+    return os.environ.get(GROQ_LLM_MODEL_ENV) or DEFAULT_LLM_MODEL
+
+
+def stt_model() -> str:
+    return os.environ.get(GROQ_STT_MODEL_ENV) or DEFAULT_STT_MODEL
+
+
+def daily_caps() -> tuple[int, int]:
+    def read(name: str, default: int) -> int:
+        try:
+            return max(0, int(os.environ.get(name, default)))
+        except (TypeError, ValueError):
+            return default
+
+    return (
+        read(AI_DAILY_LLM_CAP_ENV, DEFAULT_DAILY_LLM_CAP),
+        read(AI_DAILY_STT_CAP_ENV, DEFAULT_DAILY_STT_CAP),
+    )
+
 
 @dataclass(frozen=True)
 class Settings:

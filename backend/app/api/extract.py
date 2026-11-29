@@ -11,10 +11,13 @@ from datetime import date
 from fastapi import APIRouter
 
 from app.api.danger import alert_out
+from app.config import MAX_TRANSCRIPT_CHARS
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
 from app.engine.planner import READBACK_CAP, plan_readbacks
 from app.engine.rules import evaluate_danger, is_plausible
+from app.llm.merge import merge_candidates
+from app.llm.runtime import get_llm
 from app.nlp.extractor import extract
 from app.schemas import (
     ExtractRequest,
@@ -55,6 +58,29 @@ def post_extract(request: ExtractRequest) -> ExtractResponse:
     today = request.today or date.today()
 
     extraction = extract(request.transcript, today)
+    candidates = extraction.candidates
+    engine = "rules"
+    llm_status = "disabled"
+
+    provider = get_llm()
+    if provider is not None:
+        # A failure here is never the request's failure: the rules result stands
+        # and `meta.llm_status` says what happened.
+        if len(request.transcript) > MAX_TRANSCRIPT_CHARS:
+            llm_status = "invalid_output"
+        else:
+            try:
+                outcome = provider.extract(
+                    request.transcript, today=today, lang=request.lang
+                )
+            except Exception:  # noqa: BLE001 - optional feature, never fatal
+                llm_status = "error"
+            else:
+                llm_status = outcome.status
+                if outcome.status == "ok":
+                    candidates = merge_candidates(candidates, outcome.values)
+                    engine = "rules+llm"
+
     alternatives = [alternative.text for alternative in request.alternatives]
     asr = (
         request.asr_confidence
@@ -74,13 +100,13 @@ def post_extract(request: ExtractRequest) -> ExtractResponse:
             today=today,
             is_valid=valid,
         )
-        for candidate in extraction.candidates.values()
+        for candidate in candidates.values()
     ]
     scored.sort(key=_sort_key)
 
     plan = plan_readbacks(scored)
     alerts = evaluate_danger(
-        {name: candidate.value for name, candidate in extraction.candidates.items()},
+        {name: candidate.value for name, candidate in candidates.items()},
         extraction.visit_kind,
     )
 
@@ -115,5 +141,7 @@ def post_extract(request: ExtractRequest) -> ExtractResponse:
                 green=green_threshold("name", request.noise_level),
                 amber=AMBER_THRESHOLD,
             ),
+            engine=engine,
+            llm_status=llm_status,
         ),
     )
