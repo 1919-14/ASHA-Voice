@@ -42,3 +42,6 @@ screens.tmp.*
 
 # assembled Space tree (scripts/build_space.sh)
 build/
+
+# Local Chrome profile used by scripts/browser_check.mjs
+.chrome-check/
