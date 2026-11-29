@@ -7,17 +7,18 @@ the keyless headline numbers in `docs/EVAL_RESULTS.md` stay comparable.
 | # | Transcript | Expected | Rules | Rules + LLM |
 |---|---|---|---|---|
 | 1 | `ram ka BP 120 by 80 aur ram kodariya me rehta hai` | name=Ram, village=Kodariya, bp=120/80 | name=ok; village=ok; bp=ok | _not run (no key)_ |
-| 2 | `ram kodariya me rehta hai` | village=Kodariya | village=ok | _not run (no key)_ |
-| 3 | `राम का बी पी 120 बाई 80 और राम कोदरिया में रहता है` | name=राम, village=कोदरिया, bp=120/80 | name=ok; village=ok; bp=ok | _not run (no key)_ |
-| 4 | `राम का ब्लड प्रेशर 120 बाई 80 है` | name=राम, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
-| 5 | `ram ka bp 120 80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
-| 6 | `ram ka bp 120-80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
-| 7 | `ram ka bp 120 x 80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
-| 8 | `ram ka bp 120 bay 80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
-| 9 | `10 mahine ka bachcha hai` | baby_age_days=300 | baby_age_days=ok | _not run (no key)_ |
-| 10 | `बच्चे की उम्र दस महीने है, बुखार है` | baby_age_days=300, symptoms=fever | baby_age_days=ok; symptoms=ok | _not run (no key)_ |
+| 2 | `kodariya me rehta hai` | village=Kodariya | village=ok | _not run (no key)_ |
+| 3 | `ram kodariya me rehta hai use bp hai uski bp 80/140 hai` | name=Ram, village=Kodariya, bp=140/80 | name=ok; village=ok; bp=ok | _not run (no key)_ |
+| 4 | `राम का बी पी 120 बाई 80 और राम कोदरिया में रहता है` | name=राम, village=कोदरिया, bp=120/80 | name=ok; village=ok; bp=ok | _not run (no key)_ |
+| 5 | `राम का ब्लड प्रेशर 120 बाई 80 है` | name=राम, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
+| 6 | `ram ka bp 120 80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
+| 7 | `ram ka bp 120-80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
+| 8 | `ram ka bp 120 x 80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
+| 9 | `ram ka bp 120 bay 80` | name=Ram, bp=120/80 | name=ok; bp=ok | _not run (no key)_ |
+| 10 | `10 mahine ka bachcha hai` | baby_age_days=300 | baby_age_days=ok | _not run (no key)_ |
+| 11 | `बच्चे की उम्र दस महीने है, बुखार है` | baby_age_days=300, symptoms=fever | baby_age_days=ok; symptoms=ok | _not run (no key)_ |
 
-Rules: **10/10** cases fully correct.
+Rules: **11/11** cases fully correct.
 Rules + LLM: **not run** — no `GROQ_API_KEY` in this environment.
 
 A row is only correct when every expected field matches and no extra name was

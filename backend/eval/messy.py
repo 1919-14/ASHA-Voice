@@ -22,7 +22,11 @@ CASES: list[tuple[str, dict[str, object]]] = [
         "ram ka BP 120 by 80 aur ram kodariya me rehta hai",
         {"name": "Ram", "village": "Kodariya", "bp": "120/80"},
     ),
-    ("ram kodariya me rehta hai", {"village": "Kodariya"}),
+    ("kodariya me rehta hai", {"village": "Kodariya"}),
+    (
+        "ram kodariya me rehta hai use bp hai uski bp 80/140 hai",
+        {"name": "Ram", "village": "Kodariya", "bp": "140/80"},
+    ),
     (
         "राम का बी पी 120 बाई 80 और राम कोदरिया में रहता है",
         {"name": "राम", "village": "कोदरिया", "bp": "120/80"},

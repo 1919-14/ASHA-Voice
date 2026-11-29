@@ -119,6 +119,13 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-027: A name before the village, and a diastolic-first BP, are read back
+- **Date/phase:** P7 feedback from the owner's real test.
+- **Context:** "ram kodariya me rehta hai use bp hai uski bp 80/140 hai" gave a village and a red `80/140` BP, and no patient: the name slot only accepted known demo names at the start of a sentence.
+- **Decision:** accept the first token of a sentence as the name when the sentence has the full "<name> [gaon] <village> me rehta/rehti hai" shape, unless that token is the place or a known village. A BP pair whose first number is smaller (diastolic first) is swapped to systolic/diastolic, marked `loose` with the `bp_order_flipped` reason, and always read back.
+- **Why:** a village-only sentence must still not invent a patient, and a worker who says "80/140" means 140 over 80; leaving it invalid and red blocked the visit with no way forward.
+- **Consequences:** "Ram Kodariya me rehta hai" yields name Ram (amber, read back) and village Kodariya; "Rampur khurd me rehta hai" stays a place because Rampur is a known village. The swapped BP is spoken as "140 by 80, sahi hai?" so the correction is audible, never silent.
+
 ## D-026: The supplied contract is appended to, never rewritten
 - **Decision:** keep the supplied bytes, append an "Extensions" section, and assert the supplied prefix in the test.
 - **Why:** judges compare against the original text; clients need one file.

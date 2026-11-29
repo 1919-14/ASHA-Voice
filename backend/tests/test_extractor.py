@@ -287,9 +287,41 @@ class TestRealStyleTranscripts:
         assert extraction.candidates["village"].match_score == 0.0
 
     def test_village_only_sentence_does_not_invent_a_name(self) -> None:
-        extraction = extract("ram kodariya me rehta hai", TODAY)
+        extraction = extract("kodariya me rehta hai", TODAY)
         assert "name" not in extraction.candidates
         assert extraction.candidates["village"].value == "Kodariya"
+
+    def test_name_before_residence_phrase(self) -> None:
+        # The owner's sentence: the patient is named before the place, and the
+        # phrase is the only thing that says so. Dropping Ram was a real defect.
+        extraction = extract("ram kodariya me rehta hai", TODAY)
+        assert extraction.candidates["name"].value == "Ram"
+        assert extraction.candidates["name"].match_type == "loose"
+        assert extraction.candidates["village"].value == "Kodariya"
+
+    def test_devanagari_name_before_residence_phrase(self) -> None:
+        extraction = extract("राम कोदरिया में रहता है", TODAY)
+        assert extraction.candidates["name"].value == "राम"
+        assert extraction.candidates["village"].value == "कोदरिया"
+
+    def test_two_word_village_is_not_read_as_a_name(self) -> None:
+        extraction = extract("rampur khurd me rehta hai", TODAY)
+        assert "name" not in extraction.candidates
+
+    def test_bp_spoken_diastolic_first_is_swapped(self) -> None:
+        extraction = extract("uski bp 80/140 hai", TODAY)
+        bp = extraction.candidates["bp"]
+        assert bp.value == {"sys": 140, "dia": 80}
+        assert bp.match_type == "loose"
+        assert "bp_order_flipped" in bp.notes
+
+    def test_full_owner_sentence(self) -> None:
+        extraction = extract(
+            "ram kodariya me rehta hai use bp hai uski bp 80/140 hai", TODAY
+        )
+        assert extraction.candidates["name"].value == "Ram"
+        assert extraction.candidates["village"].value == "Kodariya"
+        assert extraction.candidates["bp"].value == {"sys": 140, "dia": 80}
 
     def test_devanagari_sentence(self) -> None:
         assert_fields(
@@ -373,7 +405,7 @@ class TestRealStyleTranscripts:
 
     def test_short_token_is_never_fuzzily_matched_to_a_name(self) -> None:
         """The Meena bug: \"me\" scored above the old threshold against \"Meena\"."""
-        assert "name" not in values("ram kodariya me rehta hai")
+        assert "name" not in values("kodariya me rehta hai")
         assert "name" not in values("me")
         assert "name" not in values("hai")
         assert "name" not in values("kya haal hai")
