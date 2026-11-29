@@ -38,7 +38,9 @@ What works right now:
 - records saved in the browser (IndexedDB) with an offline queue, a **Sync now** that
   really syncs, and a Records tab showing synced/pending per visit;
 - a Metrics tab whose every number is computed from the stored records, shown next to
-  the server's own totals from `GET /api/metrics`.
+  the server's own totals from `GET /api/metrics`;
+- a **Madad / Help** tab that explains the loop in the chosen language, with numbered
+  markers over real screenshots of every screen.
 
 The evaluation harness lives in `backend/eval/`: 60 scripted utterances, simulated
 recognition errors at three noise levels, three systems side by side, thresholds tuned on
@@ -142,6 +144,10 @@ Records and metrics, from the same device:
 | Records | Metrics |
 |---|---|
 | ![Records tab with synced and pending visits](docs/screenshots/records-390.png) | ![Metrics tab with session and server totals](docs/screenshots/metrics-390.png) |
+
+The Help tab teaches the flow with numbered markers on real screenshots:
+
+![Help tab: five steps, each a screenshot with numbered markers and matching points](docs/screenshots/help-1280.png)
 
 Status must never rely on colour: the same review screen in greyscale still reads.
 

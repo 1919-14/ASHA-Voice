@@ -33,6 +33,7 @@ import { sessionMetrics } from "./lib/metrics";
 import { syncQueue } from "./lib/sync";
 import type { TranscriptExport } from "./lib/storage";
 import DangerScreen from "./screens/DangerScreen";
+import Help from "./screens/Help";
 import Home, { type HealthState } from "./screens/Home";
 import KeypadScreen from "./screens/KeypadScreen";
 import Listening from "./screens/Listening";
@@ -51,8 +52,8 @@ import {
 /** Which capture the microphone result belongs to. */
 type CaptureTarget = "visit" | "answer";
 
-/** The three top-level views. A visit in progress always wins over the library. */
-type View = "visit" | "records" | "metrics";
+/** The top-level views. A visit in progress always wins over the library. */
+type View = "visit" | "records" | "metrics" | "help";
 
 function Working({ label }: { label: string }) {
   return (
@@ -663,6 +664,9 @@ export default function App() {
       />
     );
   }
+  if (!midFlow && view === "help") {
+    content = <Help lang={state.lang} />;
+  }
   if (!midFlow && view === "metrics") {
     content = (
       <Metrics
@@ -701,6 +705,7 @@ export default function App() {
                 ["visit", copy.tabVisit],
                 ["records", copy.tabRecords],
                 ["metrics", copy.tabMetrics],
+                ["help", copy.tabHelp],
               ] as [View, string][]
             ).map(([id, label]) => (
               <button

@@ -119,6 +119,13 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-031: A Help tab teaches the loop in place
+- **Date/phase:** P7, after the owner asked for a how-to page.
+- **Context:** a README does not travel with a phone demo, and first-time users on the live Space asked which button to press.
+- **Decision:** a fourth tab renders five steps, each a real screenshot with numbered markers drawn over the control and matching numbered points, in the chosen language (`frontend/src/help.ts`, `frontend/src/screens/Help.tsx`). Screenshots live in `frontend/public/help/`.
+- **Why:** the marker and the point share a number, so no manual and no new dependency; percentage coordinates keep markers on target at any width.
+- **Consequences:** ~380 KB of images in the build; the page is a static view, so it never touches the visit state.
+
 ## D-030: The app shell is never cached, and old records get a summary
 - **Date/phase:** P7, from the owner testing the live Space.
 - **Context:** a browser that had the Space open kept an old `index.html` (FastAPI sent no cache header, unlike nginx in compose), so a deploy was invisible: old UI, old records screen, old answer-by-voice bug. Records saved before summaries existed showed a card with no summary line.
