@@ -86,7 +86,7 @@ buttons usable.
 
 ## Live demo (optional)
 
-<https://vssksn-asha-voice.hf.space> runs this repo as one container on a Hugging Face
+<https://vssksn-asha-voice.hf.space/> runs this repo as one container on a Hugging Face
 Space. It is a convenience copy, not the submission: `docker compose up --build` is still
 how the project is meant to run.
 

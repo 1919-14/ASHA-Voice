@@ -1,6 +1,6 @@
 # Live demo report: Hugging Face Space
 
-**Issue:** #122 tracking `[LIVE-1]` · **URL:** <https://vssksn-asha-voice.hf.space>
+**Issue:** #122 tracking `[LIVE-1]` · **URL:** <https://vssksn-asha-voice.hf.space/>
 **Status:** RUNNING, verified at deploy time. Optional: failure here would not block the
 submission.
 

@@ -78,7 +78,7 @@ Target Monday 30 November afternoon IST, not 23:59. One submission only.
 ### H-11: Update links that pointed at the old Space
 The Space `vssksn/sre-memory-agent` was renamed to `vssksn/asha-voice`; the old URL now
 returns 404. Update the résumé, GitHub profile and LinkedIn links to
-<https://vssksn-asha-voice.hf.space>.
+<https://vssksn-asha-voice.hf.space/>.
 
 ### H-12: Review the renamed Space's settings
 The old Space's secrets and variables were left untouched during the rename. Open the

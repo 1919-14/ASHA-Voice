@@ -1,6 +1,6 @@
 # Live demo (Hugging Face Space)
 
-**Direct URL:** <https://vssksn-asha-voice.hf.space>
+**Direct URL:** <https://vssksn-asha-voice.hf.space/>
 **Space page:** <https://huggingface.co/spaces/vssksn/asha-voice>
 **SDK:** Docker · **Port:** 7860 · **Hardware:** `cpu-basic` · **Visibility:** public
 
