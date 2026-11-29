@@ -12,6 +12,7 @@ import { mockAnswer, mockExtract } from "../mocks/fixtures";
 import type {
   AnswerRequest,
   AnswerResponse,
+  Capabilities,
   DangerRequest,
   DangerResponse,
   ExtractRequest,
@@ -19,7 +20,9 @@ import type {
   Health,
   MetricsResponse,
   RecordsResponse,
+  SummaryResponse,
   SyncResponse,
+  TranscribeResponse,
   VisitRecord,
 } from "./types";
 
@@ -93,4 +96,53 @@ export function fetchRecords(): Promise<RecordsResponse> {
 
 export function fetchMetrics(): Promise<MetricsResponse> {
   return requestJson<MetricsResponse>("/api/metrics");
+}
+
+/* ------------------------------ optional AI ------------------------------ */
+
+export function fetchCapabilities(): Promise<Capabilities> {
+  return requestJson<Capabilities>("/api/capabilities");
+}
+
+export async function transcribeAudio(
+  blob: Blob,
+  lang: string,
+): Promise<TranscribeResponse> {
+  const form = new FormData();
+  form.append("audio", blob, "note.webm");
+  form.append("lang", lang);
+  const response = await fetch("/api/transcribe", { method: "POST", body: form });
+  if (!response.ok) {
+    throw new ApiError(`Transcription failed with ${response.status}`, response.status);
+  }
+  return (await response.json()) as TranscribeResponse;
+}
+
+export function fetchSummary(
+  fields: Record<string, unknown>,
+  visitKind: string,
+  transcript: string,
+  lang: string,
+): Promise<SummaryResponse> {
+  return postJson<SummaryResponse>("/api/summarize", {
+    fields,
+    visit_kind: visitKind,
+    transcript: transcript.slice(0, 1000),
+    lang,
+  });
+}
+
+export function updateRecord(
+  id: string,
+  patch: {
+    fields?: VisitRecord["fields"];
+    summary?: string;
+    corrections?: number;
+  },
+): Promise<{ id: string; updated: boolean }> {
+  return requestJson<{ id: string; updated: boolean }>(`/api/records/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
 }

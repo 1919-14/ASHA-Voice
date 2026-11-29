@@ -1,9 +1,10 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 
-import type { Lang, NoiseLevel } from "../api/types";
+import type { Capabilities, Lang, NoiseLevel } from "../api/types";
 import type { Copy } from "../i18n";
 import type { VisitState } from "../state/visitMachine";
 import { SAMPLES } from "../samples";
+import CloudSpeech from "../components/CloudSpeech";
 import MicIcon from "../components/MicIcon";
 
 export type HealthState = "checking" | "connected" | "unreachable";
@@ -19,6 +20,10 @@ export interface HomeProps {
   onSubmitText: (text: string) => void;
   onLang: (lang: Lang) => void;
   onNoise: (noise: NoiseLevel) => void;
+  capabilities?: Capabilities | null;
+  cloudBusy?: boolean;
+  cloudError?: boolean;
+  onCloudAudio?: (blob: Blob) => void;
   debug?: ReactNode;
 }
 
@@ -33,9 +38,14 @@ export default function Home({
   onSubmitText,
   onLang,
   onNoise,
+  capabilities,
+  cloudBusy = false,
+  cloudError = false,
+  onCloudAudio,
   debug,
 }: HomeProps) {
   const [typed, setTyped] = useState("");
+  const [cloudOn, setCloudOn] = useState(false);
 
   const submitTyped = (event: FormEvent) => {
     event.preventDefault();
@@ -139,6 +149,31 @@ export default function Home({
           </div>
         </div>
 
+        {capabilities?.stt && onCloudAudio ? (
+          <div className="samples">
+            <span className="row__label">{copy.cloudSpeech}</span>
+            <button
+              type="button"
+              className="pill pill--outline pill--tight"
+              aria-pressed={cloudOn}
+              onClick={() => setCloudOn((value) => !value)}
+            >
+              {cloudOn ? "✓" : "○"} {copy.cloudSpeech}
+            </button>
+            {cloudOn ? (
+              <>
+                <p className="trust">{copy.privacyCloud}</p>
+                <CloudSpeech copy={copy} disabled={cloudBusy} onAudio={onCloudAudio} />
+                {cloudError ? (
+                  <p className="alert alert--quiet" role="alert">
+                    {copy.cloudFailed}
+                  </p>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="samples">
           <span className="row__label">{copy.samples}</span>
           <div className="samples__list">
@@ -178,6 +213,10 @@ export default function Home({
           <p className="chip" role="status" aria-live="polite">
             {online ? copy.online : copy.offline} ·{" "}
             {health === "connected" ? "API" : health === "checking" ? "…" : copy.noApi}
+          </p>
+
+          <p className="chip" role="status">
+            {capabilities?.llm ? copy.engineAi : copy.aiAssistOff}
           </p>
 
           <p className="trust">{copy.trust}</p>

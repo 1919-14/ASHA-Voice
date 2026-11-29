@@ -98,6 +98,26 @@ export interface Copy {
   medianLabel: string;
   serverMetricsDown: string;
   noApi: string;
+  editField: string;
+  saveEdit: string;
+  fixTranscript: string;
+  transcriptLabel: string;
+  cloudSpeech: string;
+  privacyCloud: string;
+  startRecording: string;
+  stopRecording: string;
+  recording: string;
+  cloudFailed: string;
+  engineRules: string;
+  engineAi: string;
+  aiAssistOff: string;
+  summaryLabel: string;
+  expandRecord: string;
+  collapseRecord: string;
+  editRecord: string;
+  noSpeechSpoken: string;
+  nothingFoundSpoken: string;
+  recordEditHint: string;
 }
 
 const HINGLISH: Copy = {
@@ -191,6 +211,26 @@ const HINGLISH: Copy = {
   medianLabel: "median time",
   serverMetricsDown: "Server totals nahi mile.",
   noApi: "no API",
+  editField: "Badlein",
+  saveEdit: "Save karein",
+  fixTranscript: "Theek karke dobara",
+  transcriptLabel: "Jo suna gaya",
+  cloudSpeech: "Cloud awaaz (Groq)",
+  privacyCloud: "Awaaz aur text Groq ko jaate hain. Sirf demo data.",
+  startRecording: "Record karein",
+  stopRecording: "Rokein",
+  recording: "Record ho raha hai…",
+  cloudFailed: "Cloud awaaz nahi chali. Browser wala try karein.",
+  engineRules: "Rules",
+  engineAi: "Rules + AI",
+  aiAssistOff: "AI assist: key nahi hai",
+  summaryLabel: "Summary",
+  expandRecord: "Kholein",
+  collapseRecord: "Band karein",
+  editRecord: "Badlein",
+  noSpeechSpoken: "Awaaz nahi aa rahi hai. Phone paas laakar dobara boliye.",
+  nothingFoundSpoken: "Kuch samajh nahi aaya. Dobara boliye ya sample try karein.",
+  recordEditHint: "Values badal kar save karein.",
 };
 
 const ENGLISH: Copy = {
@@ -284,11 +324,51 @@ const ENGLISH: Copy = {
   medianLabel: "median time",
   serverMetricsDown: "Server totals unavailable.",
   noApi: "no API",
+  editField: "Edit",
+  saveEdit: "Save",
+  fixTranscript: "Fix and retry",
+  transcriptLabel: "What was heard",
+  cloudSpeech: "Cloud speech (Groq)",
+  privacyCloud: "Audio and text are sent to Groq. Demo data only.",
+  startRecording: "Record",
+  stopRecording: "Stop",
+  recording: "Recording…",
+  cloudFailed: "Cloud speech failed. Try the browser recogniser.",
+  engineRules: "Rules",
+  engineAi: "Rules + AI",
+  aiAssistOff: "AI assist: key not set",
+  summaryLabel: "Summary",
+  expandRecord: "Open",
+  collapseRecord: "Close",
+  editRecord: "Edit",
+  noSpeechSpoken: "I did not hear anything. Move closer and speak again.",
+  nothingFoundSpoken: "I could not read that. Try again or use a sample.",
+  recordEditHint: "Change values and save.",
 };
 
 const HINDI: Copy = {
   ...ENGLISH,
   noApi: "API नहीं",
+  editField: "बदलें",
+  saveEdit: "सहेजें",
+  fixTranscript: "ठीक करके दोबारा",
+  transcriptLabel: "जो सुना गया",
+  cloudSpeech: "क्लाउड आवाज़ (Groq)",
+  privacyCloud: "आवाज़ और टेक्स्ट Groq को जाते हैं। केवल डेमो डेटा।",
+  startRecording: "रिकॉर्ड करें",
+  stopRecording: "रोकें",
+  recording: "रिकॉर्ड हो रहा है…",
+  cloudFailed: "क्लाउड आवाज़ नहीं चली। ब्राउज़र वाला आज़माएँ।",
+  engineRules: "नियम",
+  engineAi: "नियम + AI",
+  aiAssistOff: "AI सहायता: कुंजी नहीं है",
+  summaryLabel: "सारांश",
+  expandRecord: "खोलें",
+  collapseRecord: "बंद करें",
+  editRecord: "बदलें",
+  noSpeechSpoken: "आवाज़ नहीं आ रही है। फ़ोन पास लाकर दोबारा बोलिए।",
+  nothingFoundSpoken: "कुछ समझ नहीं आया। दोबारा बोलिए या सैंपल आज़माएँ।",
+  recordEditHint: "मान बदलकर सहेजें।",
   banner: "डेमो केवल। चिकित्सकीय सलाह नहीं।",
   trust: "ऑफ़लाइन सुरक्षित · हिंदी · अंग्रेज़ी · हिंग्लिश · सहायता करता है, निदान नहीं",
   language: "भाषा",

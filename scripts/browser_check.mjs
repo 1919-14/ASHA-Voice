@@ -300,6 +300,69 @@ async function runOffline(send, on) {
   return report;
 }
 
+
+/**
+ * Correct a name on the review screen.
+ *
+ * This is the bug the owner hit with a real microphone: the only editor was a
+ * numeric keypad, so a wrong name could not be fixed. The check types a new name
+ * into the field's own input and reads the card back.
+ */
+async function runEdit(send) {
+  await send("Page.navigate", { url: APP });
+  await sleep(1200);
+  await setViewport(send, 390, 900);
+  await sleep(500);
+
+  await clickByText(send, "Sunita");
+  await waitForText(send, "Aapne kya kaha");
+
+  const editOpened = await evaluate(
+    send,
+    `(() => {
+      const buttons = [...document.querySelectorAll("button")]
+        .filter((b) => b.textContent.trim() === "Badlein");
+      if (!buttons.length) return false;
+      buttons[0].click();
+      return true;
+    })()`,
+  );
+  await sleep(300);
+
+  const typed = await evaluate(
+    send,
+    `(() => {
+      const input = document.querySelector(".fieldcard input");
+      if (!input) return false;
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        "value",
+      ).set;
+      setter.call(input, "Ram");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      return true;
+    })()`,
+  );
+  if (typed) {
+    await clickByText(send, "Save karein");
+    await sleep(400);
+  }
+
+  const text = await bodyText(send);
+  const card = await evaluate(
+    send,
+    `document.querySelector(".fieldcard__value")?.textContent?.trim() ?? ""`,
+  );
+  return {
+    editOpened,
+    typed,
+    card,
+    excerpt: text.replace(/\s+/g, " ").slice(0, 240),
+    showsRam: card === "Ram",
+    stillShowsOldName: text.includes("Sunita"),
+  };
+}
+
 async function main() {
   const mode = process.argv[2] ?? "all";
   const { send, on, close } = await connect();
@@ -314,6 +377,10 @@ async function main() {
     report.layout360 = await measure(send, 360, 800);
     report.layout1280 = await measure(send, 1280, 900);
     await setViewport(send, 390, 900);
+  }
+
+  if (mode === "edit") {
+    report.edit = await runEdit(send);
   }
 
   if (mode === "screens") {

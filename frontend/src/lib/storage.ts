@@ -55,6 +55,7 @@ export function buildVisitRecord(
     readbacks: state.plan.length,
     alerts: state.alerts.map((alert) => alert.rule_id),
     duration_ms: durationMs,
+    summary: "",
     pending: true,
     sync_error: null,
   };
