@@ -114,6 +114,24 @@ class Thresholds(BaseModel):
     amber: float
 
 
+class CapabilitiesOut(BaseModel):
+    """GET /api/capabilities. Booleans only when a key is set; never the key."""
+
+    llm: bool
+    stt: bool
+    llm_model: str
+    stt_model: str
+
+
+class TranscribeResponse(BaseModel):
+    """POST /api/transcribe."""
+
+    text: str
+    language: str | None = None
+    asr_confidence: float | None = None
+    engine: str
+
+
 class MetaOut(BaseModel):
     """Context the UI needs but should not recompute.
 

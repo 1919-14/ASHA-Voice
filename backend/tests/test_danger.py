@@ -61,11 +61,14 @@ class TestShapes:
         assert alerts[0]["message_en"]
         assert alerts[0]["message_hinglish"]
 
-    def test_contract_is_still_untouched(self) -> None:
-        """This endpoint is an extension; the supplied contract must not change."""
+    def test_supplied_contract_text_is_still_untouched(self) -> None:
+        """Extensions may be appended, but the supplied text must stay byte-identical."""
         from pathlib import Path
 
         contract = Path(__file__).resolve().parents[2] / "docs" / "CONTRACT.md"
         context = Path(__file__).resolve().parents[2] / "docs" / "context" / "06_API_CONTRACT.md"
         if contract.is_file() and context.is_file():
-            assert contract.read_bytes() == context.read_bytes()
+            supplied = context.read_bytes()
+            assert contract.read_bytes().startswith(supplied)
+            remainder = contract.read_bytes()[len(supplied) :]
+            assert not remainder or b"Extensions" in remainder

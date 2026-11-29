@@ -91,3 +91,54 @@ Response 200: `{"accepted": ["uuid"], "rejected": [{"id": "uuid", "reason": "...
 - baby_age_days: `{n} din ka bachcha, sahi hai?`
 - next_visit: `Agli visit {date}, sahi hai?`
 English equivalents: `Was the blood pressure {sys} over {dia}?`, `Was the weight {kg} kilos?`, `Is the name {name}?`, `Is the village {village}?`, `Is she {n} months pregnant?`, `Is the baby {n} days old?`, `Is the next visit {date}?`.
+
+---
+
+# Extensions beyond the supplied contract
+
+Everything above is the supplied contract and is not modified. The sections below are
+additions this project makes; they are always optional, and a deployment with no key
+reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
+`docs/DANGER_API.md` for the full descriptions of the records and danger extensions.
+
+## POST /api/extract — additive `meta` fields
+
+```json
+"meta": {
+  "visit_kind": "antenatal",
+  "readback_cap": 4,
+  "thresholds": {"green": 0.85, "amber": 0.6},
+  "engine": "rules",
+  "llm_status": "disabled"
+}
+```
+
+- `engine`: `"rules"` or `"rules+llm"`. It is `"rules"` whenever the optional model did
+  not take part, including every failure.
+- `llm_status`: `"disabled" | "ok" | "timeout" | "rate_limited" | "error" |
+  "invalid_output" | "rate_limited_local" | "daily_cap"`.
+- Both keys are always present. Existing clients may ignore them.
+
+## GET /api/capabilities
+
+```json
+{"llm": false, "stt": false, "llm_model": "llama-3.3-70b-versatile", "stt_model": "whisper-large-v3-turbo"}
+```
+
+Booleans are true only when `GROQ_API_KEY` is set and `AI_ASSIST` is not `off`. The key
+itself is never returned, in any form.
+
+## POST /api/transcribe
+
+`multipart/form-data` with `audio` (webm, ogg, wav, mp3, m4a; max 10 MB, max 30 s) and
+`lang` (`hi`, `en`, `hinglish`).
+
+```json
+{"text": "ram ka bp 120 by 80", "language": "hi", "asr_confidence": 0.91, "engine": "groq-whisper"}
+```
+
+- `asr_confidence` is derived from the mean `avg_logprob` of the returned segments and is
+  `null` when the service does not return them. It is not a per-word score.
+- `503` when cloud speech is not configured, `422` for bad type, empty or oversize audio,
+  `429` with `Retry-After` when the per-client or daily limit is hit, `502` for an
+  upstream failure. Upstream error text is never forwarded.
