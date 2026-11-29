@@ -81,6 +81,9 @@ export interface VisitState {
   error: VisitError | null;
   /** True when the record was saved locally and still needs to sync. */
   pendingSync: boolean;
+  /** "rules" or "rules+llm", from the response. */
+  engine: string;
+  llmStatus: string;
 }
 
 export type VisitAction =
@@ -90,6 +93,9 @@ export type VisitAction =
   | { type: "LISTENING_INTERIM"; text: string }
   | { type: "TRANSCRIPT"; transcript: string; alternatives?: AlternativeInput[]; confidence?: number }
   | { type: "SUBMIT_TEXT"; transcript: string }
+  | { type: "CLOUD_TRANSCRIPT"; transcript: string; confidence?: number | undefined }
+  | { type: "RETRY_TEXT"; transcript: string }
+  | { type: "EDIT_FIELD"; field: string; value: unknown; display: string }
   | { type: "SPEECH_FAILED"; reason: FailureReason }
   | { type: "CANCEL" }
   | { type: "EXTRACT_SUCCEEDED"; response: ExtractResponse }
@@ -138,6 +144,8 @@ export function initialState(
     keypadField: null,
     error: null,
     pendingSync: false,
+    engine: "rules",
+    llmStatus: "disabled",
   };
 }
 
@@ -285,6 +293,48 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
       };
     }
 
+    case "CLOUD_TRANSCRIPT": {
+      if (state.phase !== "idle" && state.phase !== "error") return state;
+      const transcript = action.transcript.trim();
+      if (!transcript) return failureState(state, "no-speech", { interim: "" });
+      return {
+        ...state,
+        phase: "processing",
+        transcript,
+        alternatives: [],
+        asrConfidence: action.confidence,
+        listeningFailures: 0,
+        error: null,
+      };
+    }
+
+    case "RETRY_TEXT": {
+      if (state.phase !== "review") return state;
+      const transcript = action.transcript.trim();
+      if (!transcript) return state;
+      return {
+        ...state,
+        phase: "processing",
+        transcript,
+        alternatives: [],
+        asrConfidence: undefined,
+        error: null,
+      };
+    }
+
+    case "EDIT_FIELD": {
+      if (state.phase !== "review" && state.phase !== "verifying") return state;
+      const fields = replaceField(state.fields, action.field, action.value, action.display);
+      if (state.phase === "verifying" && currentPlanField(state) === action.field) {
+        return afterField({
+          ...state,
+          fields,
+          corrections: state.corrections + 1,
+        });
+      }
+      return { ...state, fields, corrections: state.corrections + 1 };
+    }
+
     case "SPEECH_FAILED": {
       const reason: ErrorReason = speechFailureToReason(action.reason);
       // A second listening failure in a row drops back to IDLE, where the samples live.
@@ -314,6 +364,8 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         plan: response.readback_plan,
         alerts: response.danger_alerts,
         visitKind: response.meta.visit_kind,
+        engine: response.meta.engine ?? "rules",
+        llmStatus: response.meta.llm_status ?? "disabled",
         transcript: response.normalized_transcript || state.transcript,
         index: 0,
         mode: "speaking",

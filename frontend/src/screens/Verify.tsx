@@ -1,4 +1,7 @@
+import { useState, type FormEvent } from "react";
+
 import type { Copy } from "../i18n";
+import { parseCorrection } from "../lib/corrections";
 import { currentField, currentReadback, type VisitState } from "../state/visitMachine";
 import MicIcon from "../components/MicIcon";
 
@@ -11,6 +14,7 @@ export interface VerifyProps {
   onNo: () => void;
   onAnswerVoice: () => void;
   onKeypad: () => void;
+  onCorrect: (value: unknown, display: string) => void;
   onCancel: () => void;
 }
 
@@ -23,15 +27,33 @@ export default function Verify({
   onNo,
   onAnswerVoice,
   onKeypad,
+  onCorrect,
   onCancel,
 }: VerifyProps) {
   const readback = currentReadback(state);
   const field = currentField(state);
+  const [typed, setTyped] = useState("");
+  const [invalid, setInvalid] = useState(false);
+
   const question = readback
     ? state.lang === "en"
       ? readback.prompt_en
       : readback.prompt_hinglish
     : "";
+
+  const submitTyped = (event: FormEvent) => {
+    event.preventDefault();
+    if (!field) return;
+    // Typing is the universal correction path: a name has no keypad.
+    const parsed = parseCorrection(field.field.name, typed);
+    if (!parsed) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    setTyped("");
+    onCorrect(parsed.value, parsed.display);
+  };
 
   return (
     <div className="screen screen--verify">
@@ -57,6 +79,34 @@ export default function Verify({
           {copy.no}
         </button>
       </div>
+
+      <form className="typing" onSubmit={submitTyped}>
+        <label className="row__label" htmlFor="correction">
+          {copy.editField}
+        </label>
+        <div className="typing__row">
+          <input
+            id="correction"
+            className="typing__input"
+            value={typed}
+            onChange={(event) => {
+              setTyped(event.target.value);
+              setInvalid(false);
+            }}
+            placeholder={copy.typePlaceholder}
+            autoComplete="off"
+          />
+          <button type="submit" className="pill pill--solid pill--tight" disabled={!typed.trim()}>
+            {copy.saveEdit}
+          </button>
+        </div>
+      </form>
+
+      {invalid ? (
+        <p className="alert alert--quiet" role="alert">
+          {copy.askCorrect}
+        </p>
+      ) : null}
 
       <div className="verify__tools">
         <button type="button" className="pill pill--outline" onClick={onSpeakAgain}>

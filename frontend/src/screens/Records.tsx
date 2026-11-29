@@ -1,5 +1,8 @@
-import type { VisitRecord } from "../api/types";
+import { useState } from "react";
+
+import type { RecordField, VisitRecord } from "../api/types";
 import type { Copy } from "../i18n";
+import { parseCorrection } from "../lib/corrections";
 
 export interface RecordsProps {
   records: VisitRecord[];
@@ -7,6 +10,10 @@ export interface RecordsProps {
   syncState: "idle" | "syncing" | "ok" | "failed";
   onSyncNow: () => void;
   onRefresh: () => void;
+  onEdit: (
+    record: VisitRecord,
+    patch: { fields: RecordField[]; summary: string; corrections: number },
+  ) => void;
 }
 
 function when(iso: string): string {
@@ -25,8 +32,48 @@ function nameOf(record: VisitRecord): string {
   return name?.display || record.visit_kind;
 }
 
-export default function Records({ records, copy, syncState, onSyncNow, onRefresh }: RecordsProps) {
+export default function Records({
+  records,
+  copy,
+  syncState,
+  onSyncNow,
+  onRefresh,
+  onEdit,
+}: RecordsProps) {
   const pending = records.filter((record) => record.pending).length;
+  const [open, setOpen] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [summary, setSummary] = useState("");
+
+  const startEdit = (record: VisitRecord) => {
+    const values: Record<string, string> = {};
+    for (const field of record.fields) values[field.name] = field.display;
+    setDraft(values);
+    setSummary(record.summary ?? "");
+    setEditing(record.id);
+    setOpen(record.id);
+  };
+
+  const save = (record: VisitRecord) => {
+    const fields: RecordField[] = record.fields.map((field) => {
+      const parsed = parseCorrection(field.name, draft[field.name] ?? field.display);
+      if (!parsed) return field;
+      return {
+        ...field,
+        value: parsed.value,
+        display: parsed.display,
+        status: "green",
+        corrected: true,
+      };
+    });
+    onEdit(record, {
+      fields,
+      summary,
+      corrections: record.corrections + 1,
+    });
+    setEditing(null);
+  };
 
   return (
     <div className="screen screen--records">
@@ -41,23 +88,114 @@ export default function Records({ records, copy, syncState, onSyncNow, onRefresh
         <p className="screen__hint">{copy.recordsEmpty}</p>
       ) : (
         <ul className="records">
-          {records.map((record) => (
-            <li key={record.id} className="recordrow">
-              <div className="recordrow__top">
-                <span className="recordrow__name">{nameOf(record)}</span>
-                <span className={`recordrow__state recordrow__state--${record.pending ? "pending" : "synced"}`}>
-                  {record.pending ? copy.pendingLabel : copy.syncedLabel}
-                </span>
-              </div>
-              <p className="recordrow__meta">
-                {when(record.saved_at)} · {record.fields.length} {copy.fieldsLabel} ·{" "}
-                {record.readbacks} {copy.readbackLabel} · {record.corrections} {copy.correctedLabel}
-              </p>
-              {record.sync_error ? (
-                <p className="recordrow__error">{record.sync_error}</p>
-              ) : null}
-            </li>
-          ))}
+          {records.map((record) => {
+            const expanded = open === record.id;
+            const isEditing = editing === record.id;
+            return (
+              <li key={record.id} className="recordrow">
+                <div className="recordrow__top">
+                  <span className="recordrow__name">{nameOf(record)}</span>
+                  <span
+                    className={`recordrow__state recordrow__state--${record.pending ? "pending" : "synced"}`}
+                  >
+                    {record.pending ? copy.pendingLabel : copy.syncedLabel}
+                  </span>
+                </div>
+                <p className="recordrow__meta">
+                  {when(record.saved_at)} · {record.fields.length} {copy.fieldsLabel} ·{" "}
+                  {record.readbacks} {copy.readbackLabel} · {record.corrections}{" "}
+                  {copy.correctedLabel}
+                </p>
+
+                {record.summary ? (
+                  <p className="record__summary">
+                    <strong>{copy.summaryLabel}:</strong> {record.summary}
+                  </p>
+                ) : null}
+
+                <div className="recordrow__actions">
+                  <button
+                    type="button"
+                    className="linkbtn"
+                    aria-expanded={expanded}
+                    onClick={() => setOpen(expanded ? null : record.id)}
+                  >
+                    {expanded ? copy.collapseRecord : copy.expandRecord}
+                  </button>
+                  <button type="button" className="linkbtn" onClick={() => startEdit(record)}>
+                    {copy.editRecord}
+                  </button>
+                </div>
+
+                {expanded ? (
+                  <div className="record__details">
+                    <p className="screen__hint">
+                      <strong>{copy.transcriptLabel}:</strong> {record.transcript || "—"}
+                    </p>
+
+                    {isEditing ? (
+                      <>
+                        <p className="screen__hint">{copy.recordEditHint}</p>
+                        {record.fields.map((field) => (
+                          <label key={field.name} className="record__field">
+                            <span>{field.name}</span>
+                            <input
+                              className="typing__input"
+                              value={draft[field.name] ?? field.display}
+                              onChange={(event) =>
+                                setDraft((current) => ({
+                                  ...current,
+                                  [field.name]: event.target.value,
+                                }))
+                              }
+                            />
+                          </label>
+                        ))}
+                        <label className="record__field">
+                          <span>{copy.summaryLabel}</span>
+                          <textarea
+                            className="typing__input typing__input--area"
+                            rows={2}
+                            value={summary}
+                            onChange={(event) => setSummary(event.target.value)}
+                          />
+                        </label>
+                        <div className="screen__actions">
+                          <button
+                            type="button"
+                            className="pill pill--solid"
+                            onClick={() => save(record)}
+                          >
+                            {copy.saveEdit}
+                          </button>
+                          <button
+                            type="button"
+                            className="pill pill--outline"
+                            onClick={() => setEditing(null)}
+                          >
+                            {copy.cancel}
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <ul className="record__values">
+                        {record.fields.map((field) => (
+                          <li key={field.name}>
+                            <span>{field.name}</span>
+                            <span>{field.display}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ) : null}
+
+                {record.sync_error ? (
+                  <p className="recordrow__error">{record.sync_error}</p>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
 

@@ -4,16 +4,22 @@ import {
   checkDanger,
   classifyAnswer,
   extractVisit,
+  fetchCapabilities,
   fetchHealth,
   fetchMetrics,
+  fetchSummary,
   postSync,
+  transcribeAudio,
+  updateRecord,
 } from "./api/client";
 import {
   isoToday,
   type AnswerRequest,
+  type Capabilities,
   type Lang,
   type MetricsResponse,
   type NoiseLevel,
+  type RecordField,
   type VisitRecord,
 } from "./api/types";
 import DebugTranscript from "./components/DebugTranscript";
@@ -68,6 +74,9 @@ export default function App() {
   const [capture, setCapture] = useState<TranscriptExport | null>(null);
   const [debugOn, setDebugOn] = useState<boolean>(() => isDebugEnabled());
   const [syncState, setSyncState] = useState<"idle" | "syncing" | "ok" | "failed">("idle");
+  const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [cloudError, setCloudError] = useState(false);
 
   const store = useMemo(() => getStore(), []);
   /** When the visit began, for the median time per record. */
@@ -106,6 +115,22 @@ export default function App() {
   }, []);
 
   useEffect(() => checkHealth(), [checkHealth]);
+
+  // Capabilities are optional and never gate the app: on any failure the default is
+  // "AI assist: key not set" and the browser recogniser stays.
+  useEffect(() => {
+    let cancelled = false;
+    fetchCapabilities()
+      .then((value) => {
+        if (!cancelled) setCapabilities(value);
+      })
+      .catch(() => {
+        if (!cancelled) setCapabilities(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const syncNow = useCallback(async () => {
     setSyncState("syncing");
@@ -224,6 +249,21 @@ export default function App() {
     dispatch({ type: "SPEECH_FAILED", reason });
   }, []);
 
+  const handleCloudAudio = useCallback((blob: Blob) => {
+    setCloudBusy(true);
+    setCloudError(false);
+    transcribeAudio(blob, stateRef.current.lang)
+      .then((result) =>
+        dispatch({
+          type: "CLOUD_TRANSCRIPT",
+          transcript: result.text,
+          confidence: result.asr_confidence ?? undefined,
+        }),
+      )
+      .catch(() => setCloudError(true))
+      .finally(() => setCloudBusy(false));
+  }, []);
+
   const recognition = useSpeechRecognition({
     lang: state.lang,
     onResult: handleResult,
@@ -324,6 +364,20 @@ export default function App() {
     void (async () => {
       const record = buildVisitRecord(current, duration);
 
+      // A summary is written for every visit. If the optional model is slow or
+      // absent the record is still saved; three seconds is the whole budget.
+      const values: Record<string, unknown> = {};
+      for (const entry of current.fields) values[entry.field.name] = entry.value;
+      try {
+        const summarized = await Promise.race([
+          fetchSummary(values, current.visitKind, current.transcript, current.lang),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+        ]);
+        if (summarized) record.summary = summarized.summary;
+      } catch {
+        // Saving must never wait on the summary.
+      }
+
       try {
         await store.save(record);
         await store.enqueue({ id: record.id, queued_at: record.saved_at });
@@ -350,6 +404,62 @@ export default function App() {
       cancelled = true;
     };
   }, [state.phase, store, syncNow]);
+
+  /* ---------- records ---------- */
+
+  const editStoredRecord = useCallback(
+    async (
+      record: VisitRecord,
+      patch: { fields: RecordField[]; summary: string; corrections: number },
+    ) => {
+      const updated: VisitRecord = {
+        ...record,
+        fields: patch.fields,
+        summary: patch.summary,
+        corrections: patch.corrections,
+      };
+      try {
+        await store.save(updated);
+        setLocalRecords((current) =>
+          current.map((entry) => (entry.id === record.id ? updated : entry)),
+        );
+      } catch {
+        // The edit stays on screen even if the device refuses storage.
+      }
+      updateRecord(record.id, patch).catch(() => {
+        // Offline: the local copy is the source of truth until the next sync.
+      });
+    },
+    [store],
+  );
+
+  /* ---------- spoken fallbacks ---------- */
+
+  const lastSpoken = useRef("");
+
+  useEffect(() => {
+    const reason =
+      state.phase === "error" && state.error?.reason === "no-speech"
+        ? "no-speech"
+        : state.phase === "review" && state.fields.length === 0
+          ? "no-fields"
+          : null;
+    if (!reason) return;
+
+    const message = reason === "no-speech" ? copy.noSpeechSpoken : copy.nothingFoundSpoken;
+    const key = `${reason}:${state.transcript}`;
+    if (lastSpoken.current === key) return;
+    lastSpoken.current = key;
+    if (voiceAvailable) speak(message);
+  }, [
+    state.phase,
+    state.error,
+    state.fields.length,
+    state.transcript,
+    copy,
+    voiceAvailable,
+    speak,
+  ]);
 
   /* ---------- actions ---------- */
 
@@ -412,6 +522,10 @@ export default function App() {
     onSubmitText: submitText,
     onLang,
     onNoise,
+    capabilities,
+    cloudBusy,
+    cloudError,
+    onCloudAudio: handleCloudAudio,
     debug: debugPanel,
   };
 
@@ -434,6 +548,10 @@ export default function App() {
           copy={copy}
           onContinue={() => dispatch({ type: "CONTINUE_REVIEW" })}
           onCancel={cancel}
+          onSaveField={(name, value, display) =>
+            dispatch({ type: "EDIT_FIELD", field: name, value, display })
+          }
+          onRetry={(text) => dispatch({ type: "RETRY_TEXT", transcript: text })}
         />
       );
       break;
@@ -450,6 +568,9 @@ export default function App() {
           onAnswerVoice={answerByVoice}
           onKeypad={() =>
             readback ? dispatch({ type: "OPEN_KEYPAD", field: readback.field }) : undefined
+          }
+          onCorrect={(value, display) =>
+            dispatch({ type: "ANSWER", intent: "correct", value, display })
           }
           onCancel={cancel}
         />
@@ -528,6 +649,7 @@ export default function App() {
           void syncNow().then(refreshLocal);
         }}
         onRefresh={() => void refreshLocal()}
+        onEdit={(record, patch) => void editStoredRecord(record, patch)}
       />
     );
   }

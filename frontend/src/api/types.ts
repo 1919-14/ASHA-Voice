@@ -53,6 +53,29 @@ export interface ExtractMeta {
   visit_kind: string;
   readback_cap: number;
   thresholds: { green: number; amber: number };
+  /** Additive: "rules" or "rules+llm". */
+  engine?: string;
+  llm_status?: string;
+}
+
+export interface Capabilities {
+  llm: boolean;
+  stt: boolean;
+  llm_model: string;
+  stt_model: string;
+}
+
+export interface TranscribeResponse {
+  text: string;
+  language: string | null;
+  asr_confidence: number | null;
+  engine: string;
+}
+
+export interface SummaryResponse {
+  summary: string;
+  engine: string;
+  llm_status: string;
 }
 
 export interface ExtractResponse {
@@ -128,6 +151,7 @@ export interface VisitRecord {
   readbacks: number;
   alerts: string[];
   duration_ms: number | null;
+  summary?: string;
   /** Still needs to reach the server. */
   pending: boolean;
   /** Why the server refused it, when it did. */
