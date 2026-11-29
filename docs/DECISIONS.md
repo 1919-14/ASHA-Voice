@@ -119,6 +119,13 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-030: The app shell is never cached, and old records get a summary
+- **Date/phase:** P7, from the owner testing the live Space.
+- **Context:** a browser that had the Space open kept an old `index.html` (FastAPI sent no cache header, unlike nginx in compose), so a deploy was invisible: old UI, old records screen, old answer-by-voice bug. Records saved before summaries existed showed a card with no summary line.
+- **Decision:** serve `index.html` and the SPA fallback with `Cache-Control: no-cache, must-revalidate`; hashed assets stay cacheable. On `GET /api/records`, fill an empty summary with the deterministic local template from the stored fields.
+- **Why:** the shell is the only file that maps a deploy to new asset hashes; and an empty summary line looks like the feature is missing.
+- **Consequences:** a reload after deploy picks up the new build everywhere; old records read as "Sunita — antenatal visit... BP 150/100." without being rewritten.
+
 ## D-029: A failed answer-by-voice never moves the visit
 - **Date/phase:** P7, from the owner's live test.
 - **Context:** on the read-back screen, tapping "Bolkar batao" and saying nothing made the microphone's `no-speech` failure flow through the visit reducer: the first failure showed the error screen, the second dropped to idle, and the draft looked lost.

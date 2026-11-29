@@ -36,6 +36,8 @@ def test_root_serves_the_built_app_when_configured(
     home = client.get("/")
     assert home.status_code == 200
     assert "ASHA-Voice" in home.text
+    # A stale shell would keep pointing at old hashed assets after a deploy.
+    assert home.headers["cache-control"] == "no-cache, must-revalidate"
 
     assert client.get("/assets/app.js").status_code == 200
     assert client.get("/api/health").status_code == 200
@@ -64,6 +66,7 @@ def test_a_client_route_falls_back_to_index(
 
     assert response.status_code == 200
     assert "ASHA-Voice" in response.text
+    assert response.headers["cache-control"] == "no-cache, must-revalidate"
 
 
 def test_a_missing_directory_is_ignored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

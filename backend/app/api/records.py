@@ -29,6 +29,7 @@ from app.schemas import (
     SyncResponse,
 )
 from app.storage import Store
+from app.summary import local_summary
 
 router = APIRouter(tags=["records"])
 
@@ -101,7 +102,18 @@ def update_record(
 def list_records(
     store: Annotated[Store, Depends(get_store)],
 ) -> RecordsResponse:
-    records = [StoredRecord.model_validate(record) for record in store.records()]
+    records: list[StoredRecord] = []
+    for raw in store.records():
+        record = StoredRecord.model_validate(raw)
+        # Records saved before summaries existed have an empty column. The template
+        # is deterministic and local, so fill it here instead of showing a card
+        # with no summary at all.
+        if not record.summary and record.fields:
+            values = {field.name: field.value for field in record.fields}
+            record = record.model_copy(
+                update={"summary": local_summary(values, record.visit_kind)}
+            )
+        records.append(record)
     return RecordsResponse(records=records, count=len(records))
 
 
