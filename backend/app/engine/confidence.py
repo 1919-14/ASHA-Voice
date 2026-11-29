@@ -147,7 +147,7 @@ def score_candidate(
         reasons.extend(agreement_reasons)
     else:
         agreement = candidate.llm_agreement
-        reasons.extend(candidate.notes)
+    reasons.extend(candidate.notes)
 
     lexicon_score = candidate.match_score if candidate.name in ("name", "village") else 1.0
     if lexicon_score < 1.0:

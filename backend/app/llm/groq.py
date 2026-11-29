@@ -158,6 +158,50 @@ class GroqLlmProvider:
 
         return LlmOutcome(parse_message_content(content, today), "ok")
 
+    def summarize(
+        self, fields: dict[str, object], *, transcript: str = "", lang: str = "hinglish"
+    ) -> str | None:
+        """Two plain sentences about the visit, or None when the model fails.
+
+        The model sees only the confirmed values and the note, never a request
+        header; a failure is silent because the template already ran.
+        """
+        body = {
+            "model": self._model,
+            "temperature": 0,
+            "max_tokens": 160,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "Write at most two short sentences in Hinglish summarising an "
+                        "ASHA worker's visit note. Use only the given fields. Do not "
+                        "add advice, diagnoses or anything that was not recorded. "
+                        "Plain text, no JSON, no heading."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {"lang": lang, "fields": fields, "transcript": transcript},
+                        ensure_ascii=False,
+                    ),
+                },
+            ],
+        }
+
+        try:
+            response = self._request("/chat/completions", json_body=body)
+            payload = response.json()
+            content = payload["choices"][0]["message"]["content"]
+        except Exception:  # noqa: BLE001 - the template is the fallback
+            return None
+
+        if not isinstance(content, str):
+            return None
+        text = " ".join(content.split())
+        return text[:600] or None
+
     def transcribe(
         self,
         audio: bytes,

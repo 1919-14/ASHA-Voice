@@ -107,6 +107,20 @@ VILLAGE_STOPWORDS = frozenset(
     }
 )
 
+# A month phrase belongs to the baby when the note is about the baby. Without this,
+# "10 mahine ka bachcha" became a ten-month pregnancy with high confidence.
+BABY_CONTEXT_RE = re.compile(
+    START
+    + r"(?:bachcha|bachche|bachchi|baby|beti|beta|बच्चा|बच्चे|बच्ची|बेटा|बेटी|शिशु|नवजात)"
+    + END
+)
+PREGNANCY_CONTEXT_RE = re.compile(
+    START + r"(?:garbh|garbhvati|pregnan\w*|गर्भ|गर्भवती|प्रेग्नेंट)" + END
+)
+YEARS_RE = re.compile(
+    START + r"(\d{1,2})\s*(?:saal|sal|year|years|साल|वर्ष)" + END
+)
+
 # Explicit visit-type words only. The inferred kind is separate (meta.visit_kind),
 # so an ordinary "7 mahine" note does not invent a visit_type field.
 VISIT_TYPE_RE = re.compile(START + r"(anc|antenatal|postnatal|immunisation|immunization)" + END)
@@ -166,6 +180,43 @@ NAME_STOPWORDS = frozenset(
         "weight",
         "vajan",
         "वजन",
+        # Units: "10 mahine ka bachcha" once produced a patient named Mahine.
+        "mahine",
+        "mahina",
+        "mah",
+        "month",
+        "months",
+        "hafte",
+        "hafta",
+        "week",
+        "weeks",
+        "din",
+        "day",
+        "days",
+        "saal",
+        "sal",
+        "year",
+        "years",
+        "kilo",
+        "kg",
+        "umr",
+        "umar",
+        "महीने",
+        "महीना",
+        "माह",
+        "हफ्ते",
+        "हफ्ता",
+        "सप्ताह",
+        "दिन",
+        "साल",
+        "वर्ष",
+        "किलो",
+        "उम्र",
+        "बीपी",
+        "प्रेशर",
+        "pressure",
+        "blood",
+        "ब्लड",
         # Question words: "Namaste, kya haal hai" is a greeting, not a patient.
         "kya",
         "kaise",
@@ -495,7 +546,38 @@ def extract(raw: str, today: date) -> Extraction:
     _add(candidates, _name(raw))
     _add(candidates, _village(text))
     _add(candidates, _visit_type(text))
-    _add(candidates, _int_field("pregnancy_months", MONTHS_RE, text))
+    baby_context = BABY_CONTEXT_RE.search(text) is not None
+    pregnancy_context = PREGNANCY_CONTEXT_RE.search(text) is not None
+
+    months = _int_field("pregnancy_months", MONTHS_RE, text)
+    if months is not None and baby_context and not pregnancy_context:
+        _add(
+            candidates,
+            FieldCandidate(
+                name="baby_age_days",
+                value=int(months.value) * 30,  # type: ignore[arg-type]
+                span=months.span,
+                match_type="loose",
+                match_score=0.6,
+                notes=("baby_context_months",),
+            ),
+        )
+    else:
+        _add(candidates, months)
+
+    years = _int_field("baby_age_days", YEARS_RE, text)
+    if years is not None and baby_context and not pregnancy_context:
+        years = FieldCandidate(
+            name="baby_age_days",
+            value=int(years.value) * 365,  # type: ignore[arg-type]
+            span=years.span,
+            match_type="loose",
+            match_score=0.6,
+            notes=("baby_context_years",),
+        )
+    if years is not None and baby_context and not pregnancy_context:
+        _add(candidates, years)
+
     _add(candidates, _int_field("pregnancy_weeks", WEEKS_RE, text))
     _add(candidates, _int_field("baby_age_days", BABY_DAYS_RE, text))
     _add(candidates, _blood_pressure(text))
