@@ -465,6 +465,70 @@ async function main() {
     report.shots = [small, wide];
   }
 
+  if (mode === "help") {
+    // The tab label is translated, so find it by its three known words.
+    const clicked = await evaluate(
+      send,
+      `(() => {
+        const tab = [...document.querySelectorAll(".nav__tab")].find((el) =>
+          /^(madad|help|मदद)$/i.test(el.textContent.trim()),
+        );
+        if (!tab) return false;
+        tab.click();
+        return true;
+      })()`,
+    );
+    await sleep(800);
+
+    const audit = JSON.parse(
+      await evaluate(
+        send,
+        `JSON.stringify({
+          steps: document.querySelectorAll(".helpstep").length,
+          markers: document.querySelectorAll(".helpstep__marker").length,
+          images: [...document.querySelectorAll(".helpstep__shot img")].map((img) => ({
+            src: img.getAttribute("src"),
+            loaded: img.complete && img.naturalWidth > 0,
+            width: img.naturalWidth,
+          })),
+        })`,
+      ),
+    );
+
+    report.help = { clicked, ...audit };
+    report.screens = [await capture(send, "docs/screenshots/help-1280.png")];
+
+    // Verification shots of the lower steps stay in the ignored scratch folder.
+    for (const index of [1, 2, 3, 4]) {
+      await evaluate(
+        send,
+        `document.querySelectorAll(".helpstep")[${index}]?.scrollIntoView({ block: "center" })`,
+      );
+      await sleep(300);
+      report.screens.push(await capture(send, `.chrome-check/help-step${index + 1}.png`));
+    }
+
+    // A phone view of the same page: the cards stack, screenshots go full width.
+    await setViewport(send, 390, 900);
+    await evaluate(
+      send,
+      `(() => {
+        const tab = [...document.querySelectorAll(".nav__tab")].find((el) =>
+          /^(madad|help|मदद)$/i.test(el.textContent.trim()),
+        );
+        if (!tab) return false;
+        tab.click();
+        return true;
+      })()`,
+    );
+    await sleep(600);
+    report.screens.push(await capture(send, ".chrome-check/help-390.png"));
+
+    if (!clicked || audit.steps !== 5 || audit.images.some((image) => !image.loaded)) {
+      process.exitCode = 1;
+    }
+  }
+
   if (mode === "samples" || mode === "all") {
     report.samples = [];
     for (const label of ["Sunita", "Meena", "Kavita"]) {

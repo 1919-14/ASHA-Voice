@@ -81,6 +81,7 @@ export interface Copy {
   tabVisit: string;
   tabRecords: string;
   tabMetrics: string;
+  tabHelp: string;
   recordsTitle: string;
   recordsCount: string;
   recordsEmpty: string;
@@ -195,6 +196,7 @@ const HINGLISH: Copy = {
   tabVisit: "Visit",
   tabRecords: "Records",
   tabMetrics: "Metrics",
+  tabHelp: "Madad",
   recordsTitle: "Records",
   recordsCount: "record",
   recordsEmpty: "Abhi koi record nahi. Ek visit bolein.",
@@ -309,6 +311,7 @@ const ENGLISH: Copy = {
   tabVisit: "Visit",
   tabRecords: "Records",
   tabMetrics: "Metrics",
+  tabHelp: "Help",
   recordsTitle: "Records",
   recordsCount: "records",
   recordsEmpty: "No records yet. Record a visit.",
@@ -394,6 +397,7 @@ const HINDI: Copy = {
   tabVisit: "विज़िट",
   tabRecords: "रिकॉर्ड",
   tabMetrics: "आँकड़े",
+  tabHelp: "मदद",
   recordsTitle: "रिकॉर्ड",
   recordsCount: "रिकॉर्ड",
   recordsEmpty: "अभी कोई रिकॉर्ड नहीं। एक विज़िट बोलें।",
