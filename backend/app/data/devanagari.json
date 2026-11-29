@@ -81,6 +81,31 @@
     "गर्भवती": "antenatal",
     "टीका": "immunisation"
   },
+  "relations": {
+    "का": "ka",
+    "की": "ki",
+    "के": "ke",
+    "में": "mein",
+    "से": "se",
+    "और": "aur",
+    "है": "hai",
+    "रहता": "rehta",
+    "रहती": "rehti",
+    "रहने": "rehne",
+    "वाला": "wala",
+    "वाली": "wali",
+    "आई": "aayi",
+    "आया": "aaya"
+  },
+  "blood_pressure": {
+    "ब्लड प्रेशर": "blood pressure",
+    "प्रेशर": "pressure",
+    "बाय": "by",
+    "बाई": "by",
+    "बाइ": "by",
+    "के ऊपर": "ke upar",
+    "के उपर": "ke upar"
+  },
   "affirmation": {
     "हाँ": "haan",
     "हां": "haan",

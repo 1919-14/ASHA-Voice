@@ -119,6 +119,36 @@ def best_fuzzy(
     return str(choices[index]), float(score) / 100.0
 
 
+def best_name(query: str) -> tuple[str, float] | None:
+    """Closest name in the demo list, with stricter rules for short tokens.
+
+    Short tokens are where fuzzy matching produces silent wrong answers: "me"
+    scored above the threshold against "Meena" and turned a village sentence into
+    a patient name. Below four characters only an exact match counts. Four and
+    five characters use plain `ratio`, which does not reward partial overlap the
+    way `WRatio` does.
+    """
+    if not query:
+        return None
+
+    if len(query) < 4:
+        for name in names():
+            if name.lower() == query.lower():
+                return name, 1.0
+        return None
+
+    lowered = [name.lower() for name in names()]
+    scorer = fuzz.ratio if len(query) <= 5 else fuzz.WRatio
+    result = process.extractOne(
+        query.lower(), lowered, scorer=scorer, score_cutoff=FUZZY_THRESHOLD
+    )
+    if result is None:
+        return None
+
+    _match, score, index = result
+    return str(names()[index]), float(score) / 100.0
+
+
 def detect_visit_kind(text: str) -> str:
     """Infer the visit kind from context words.
 
