@@ -131,7 +131,7 @@ during the build.
 - **Context:** "ram kodariya me rehta hai use bp hai uski bp 80/140 hai" gave a village and a red `80/140` BP, and no patient: the name slot only accepted known demo names at the start of a sentence.
 - **Decision:** accept the first token of a sentence as the name when the sentence has the full "<name> [gaon] <village> me rehta/rehti hai" shape, unless that token is the place or a known village. A BP pair whose first number is smaller (diastolic first) is swapped to systolic/diastolic, marked `loose` with the `bp_order_flipped` reason, and always read back.
 - **Why:** a village-only sentence must still not invent a patient, and a worker who says "80/140" means 140 over 80; leaving it invalid and red blocked the visit with no way forward.
-- **Consequences:** "Ram Kodariya me rehta hai" yields name Ram (amber, read back) and village Kodariya; "Rampur khurd me rehta hai" stays a place because Rampur is a known village. The swapped BP is spoken as "140 by 80, sahi hai?" so the correction is audible, never silent.
+- **Consequences:** "Ram Kodariya me rehta hai" yields name Ram (amber, read back) and village Kodariya; "Rampur khurd me rehta hai" stays a place because Rampur is a known village. The swapped BP is spoken as "140 by 80, sahi hai?" so the correction is audible, never silent. The model's BP is normalised the same way, so copying the spoken order cannot make it disagree with a correct rule value.
 
 ## D-026: The supplied contract is appended to, never rewritten
 - **Decision:** keep the supplied bytes, append an "Extensions" section, and assert the supplied prefix in the test.
