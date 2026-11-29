@@ -6,8 +6,9 @@
  * has fetch and WebSocket built in. Used to verify the sample flows end to end
  * against the real backend, and to measure the 360px layout.
  *
- *   1. start Chrome with --remote-debugging-port=9222
- *   2. node scripts/browser_check.mjs [layout|samples|all]
+ *   1. start Chrome with --remote-debugging-port=9222 (add
+ *      --use-fake-ui-for-media-stream --use-fake-device-for-media-stream for `voice`)
+ *   2. node scripts/browser_check.mjs [layout|samples|edit|hindi|voice|all]
  */
 
 import { mkdir, writeFile } from "node:fs/promises";
@@ -363,6 +364,41 @@ async function runEdit(send) {
   };
 }
 
+/**
+ * Answer a read-back by voice with no speech, and check the visit survives.
+ *
+ * Owner's bug: tapping "Bolkar batao", saying nothing, and being sent back to the
+ * first microphone with the draft gone. The screen must stay on the question, keep
+ * the values, and say what happened. Run Chrome with a fake microphone so this is
+ * deterministic (silence, then the 4 s no-speech timer).
+ */
+async function runVoiceFailure(send) {
+  await send("Page.navigate", { url: APP });
+  await sleep(1200);
+  await setViewport(send, 390, 900);
+  await sleep(400);
+
+  await clickByText(send, "Sunita");
+  await waitForText(send, "Aapne kya kaha");
+  await clickByText(send, "Aage badhein");
+  await waitForText(send, "Haan");
+
+  const before = await bodyText(send);
+  await clickByText(send, "Bolkar batao");
+  await sleep(7000);
+
+  const after = await bodyText(send);
+  const has = (text) => after.replace(/\s+/g, " ").includes(text);
+  return {
+    stayedOnVerify: has("Haan") && has("Sawaal"),
+    keptQuestion: has("BP 150"),
+    noteShown: has("Awaaz nahi aayi"),
+    backAtStart: has("Sunita") === false && has("Haan") === false,
+    excerpt: after.replace(/\s+/g, " ").slice(0, 240),
+    beforeExcerpt: before.replace(/\s+/g, " ").slice(0, 120),
+  };
+}
+
 async function main() {
   const mode = process.argv[2] ?? "all";
   const { send, on, close } = await connect();
@@ -381,6 +417,10 @@ async function main() {
 
   if (mode === "edit") {
     report.edit = await runEdit(send);
+  }
+
+  if (mode === "voice") {
+    report.voice = await runVoiceFailure(send);
   }
 
   if (mode === "screens") {

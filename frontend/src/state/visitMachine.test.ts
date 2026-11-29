@@ -274,6 +274,20 @@ describe("review to verification", () => {
     expect(toVerifying().mode).toBe("awaiting");
   });
 
+  it("a failed answer-by-voice never resets the visit", () => {
+    // The owner's bug: tapping "Bolkar batao" and getting no speech sent the app
+    // back to the first microphone and lost the record.
+    const verifying = toVerifying();
+    const still = run(verifying, [
+      { type: "SPEECH_FAILED", reason: "no-speech" },
+      { type: "SPEECH_FAILED", reason: "no-speech" },
+    ]);
+    expect(still.phase).toBe("verifying");
+    expect(still.fields).toHaveLength(verifying.fields.length);
+    expect(still.transcript).toBe(verifying.transcript);
+    expect(still.index).toBe(verifying.index);
+  });
+
   it("exposes the current question in both languages", () => {
     const state = toVerifying();
     expect(currentReadback(state)?.field).toBe("bp");

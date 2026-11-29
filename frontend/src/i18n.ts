@@ -41,6 +41,7 @@ export interface Copy {
   yes: string;
   no: string;
   answerByVoice: string;
+  answerVoiceFailed: string;
   questionLabel: string;
   askCorrect: string;
 
@@ -154,6 +155,7 @@ const HINGLISH: Copy = {
   yes: "Haan",
   no: "Nahi",
   answerByVoice: "Bolkar batao",
+  answerVoiceFailed: "Awaaz nahi aayi. Phir se bolein, ya keypad se likhein.",
   questionLabel: "Sawaal",
   askCorrect: "Sahi value bolein.",
 
@@ -267,6 +269,7 @@ const ENGLISH: Copy = {
   yes: "Yes",
   no: "No",
   answerByVoice: "Answer by voice",
+  answerVoiceFailed: "Didn't catch that. Try again, or type it below.",
   questionLabel: "Question",
   askCorrect: "Please say the correct value.",
 
@@ -424,6 +427,7 @@ const HINDI: Copy = {
   yes: "हाँ",
   no: "नहीं",
   answerByVoice: "बोलकर बताएँ",
+  answerVoiceFailed: "आवाज़ नहीं आई। फिर बोलें, या नीचे लिखें।",
   askCorrect: "सही मान बोलिए।",
   keypadTitle: "संख्या लिखें",
   keypadHint: "बड़े बटन दबाएँ।",

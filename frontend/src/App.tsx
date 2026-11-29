@@ -77,6 +77,7 @@ export default function App() {
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
   const [cloudBusy, setCloudBusy] = useState(false);
   const [cloudError, setCloudError] = useState(false);
+  const [answerVoiceFailed, setAnswerVoiceFailed] = useState(false);
 
   const store = useMemo(() => getStore(), []);
   /** When the visit began, for the median time per record. */
@@ -215,6 +216,7 @@ export default function App() {
     );
 
     if (targetRef.current === "answer") {
+      setAnswerVoiceFailed(false);
       const readback = current.plan[current.index];
       if (!readback) return;
       const field = current.fields.find((entry) => entry.field.name === readback.field);
@@ -246,6 +248,12 @@ export default function App() {
   }, []);
 
   const handleFailure = useCallback((reason: SpeechFailure) => {
+    // A failed answer-by-voice must never move the visit. Treating it like a failed
+    // visit capture used to drop the worker to idle and lose the whole record.
+    if (targetRef.current === "answer" && stateRef.current.phase === "verifying") {
+      setAnswerVoiceFailed(true);
+      return;
+    }
     dispatch({ type: "SPEECH_FAILED", reason });
   }, []);
 
@@ -476,6 +484,7 @@ export default function App() {
   };
 
   const answerByVoice = () => {
+    setAnswerVoiceFailed(false);
     targetRef.current = "answer";
     recognition.start();
   };
@@ -566,6 +575,7 @@ export default function App() {
           onYes={() => dispatch({ type: "ANSWER", intent: "confirm" })}
           onNo={() => dispatch({ type: "ANSWER", intent: "reject" })}
           onAnswerVoice={answerByVoice}
+          voiceError={answerVoiceFailed}
           onKeypad={() =>
             readback ? dispatch({ type: "OPEN_KEYPAD", field: readback.field }) : undefined
           }

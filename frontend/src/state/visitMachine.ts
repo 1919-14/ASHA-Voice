@@ -336,6 +336,10 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
     }
 
     case "SPEECH_FAILED": {
+      // Only a visit capture can fail the flow: from idle (a microphone that fails
+      // before it starts) or listening. A failed answer-by-voice is handled beside
+      // the read-back, so it can never reset the visit or lose the draft.
+      if (!["listening", "idle", "error"].includes(state.phase)) return state;
       const reason: ErrorReason = speechFailureToReason(action.reason);
       // A second listening failure in a row drops back to IDLE, where the samples live.
       if (reason === "no-speech" && state.listeningFailures >= 1) {

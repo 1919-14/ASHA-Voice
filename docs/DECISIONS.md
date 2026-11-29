@@ -119,6 +119,13 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-029: A failed answer-by-voice never moves the visit
+- **Date/phase:** P7, from the owner's live test.
+- **Context:** on the read-back screen, tapping "Bolkar batao" and saying nothing made the microphone's `no-speech` failure flow through the visit reducer: the first failure showed the error screen, the second dropped to idle, and the draft looked lost.
+- **Decision:** the answer capture reports its failure beside the question (`voiceError`), never as `SPEECH_FAILED`; and the reducer ignores `SPEECH_FAILED` outside `idle`, `listening` and `error`, so a late microphone event cannot reset a visit in progress.
+- **Why:** losing a record because the worker paused is the worst failure this product can have; silence must be a retry, not a reset.
+- **Consequences:** the Verify screen stays put with the same values and says "Awaaz nahi aayi. Phir se bolein, ya keypad se likhein." The next tap clears the note. `scripts/browser_check.mjs voice` reproduces the case with a fake microphone and asserts the screen and question survive.
+
 ## D-028: The default model is `openai/gpt-oss-120b`
 - **Date/phase:** P7, found on the live Space.
 - **Context:** Groq shut down `llama-3.3-70b-versatile` for free and developer tiers on 2026-08-16; a key made after that date got HTTP 400 and the API reported only `error`, then `model_unavailable` once the status was named.
