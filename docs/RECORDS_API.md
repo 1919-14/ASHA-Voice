@@ -89,6 +89,14 @@ Every number is computed from the stored rows, never from an incremented counter
 | `readbacks` | int ≥ 0 | |
 | `alerts` | string[] | rule ids that fired |
 | `duration_ms` | int ≥ 0 \| null | time from starting a visit to saving it |
+| `summary` | string ≤ 600 | two sentences, from `POST /api/summarize` |
+
+## Editing a record
+
+`PUT /api/records/{id}` accepts any of `fields`, `summary`, `corrections`. It returns
+`{"id": "...", "updated": true}`, or `updated: false` for an unknown id. The browser
+saves to IndexedDB first, so the records screen works offline; the request is best
+effort. The transcript and original timings are not editable.
 
 ## Storage
 

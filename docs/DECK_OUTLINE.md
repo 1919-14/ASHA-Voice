@@ -40,6 +40,7 @@ device, and it is not clinically validated.
 | Browser speech recognition (Chrome) | Speech in | Typed input and three sample visits already exist; a server-side open-source ASR can be added behind the same interface |
 | Browser speech synthesis voices | Read-back | The question is shown large on screen; an open-source TTS can replace the voice |
 | Docker + open-source libraries (FastAPI, React, rapidfuzz) | Everything else | No paid services anywhere; self-hostable on one small VM |
+| Groq API (optional) | Model extraction, cloud speech, summaries | Off without a key; rules and the browser recogniser carry the demo; swappable provider |
 | Wispr Flow | Build tool and evaluation baseline only | Not a runtime dependency; the app runs without it |
 
 **State the boundary plainly:** offline means **saving and the sync queue**. Extraction

@@ -119,6 +119,32 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-026: The supplied contract is appended to, never rewritten
+- **Decision:** keep the supplied bytes, append an "Extensions" section, and assert the supplied prefix in the test.
+- **Why:** judges compare against the original text; clients need one file.
+- **Consequences:** `docs/CONTRACT.md` starts with the original bytes; detail lives in `docs/RECORDS_API.md` and `docs/DANGER_API.md`.
+
+## D-025: Summaries are local first, model second
+- **Decision:** a deterministic two-sentence Hinglish template always runs; a key upgrades it through `POST /api/summarize`, labelled `rules` or `rules+llm`. Saving waits at most 3 s.
+- **Why:** the keyless path is what judges run, and a save must never block on a network call.
+
+## D-024: Cloud speech confidence is `exp(mean(avg_logprob))`
+- **Decision:** derive it from `segments[].avg_logprob` when present, otherwise return `null`; never call it per-word confidence.
+- **Why:** it is the only number the verbose response carries, and null is honest.
+
+## D-023: The model may add or agree, never silently replace
+- **Decision:** agreement sets `llm_rules_agree`; disagreement keeps the rule value with agreement 0; a model-only value is loose, score 0, `llm_only`, capped at 0.74 and floored at amber so it is read back without forcing the keypad.
+- **Why:** preserves the product thesis and the red-field invariant; thresholds unchanged.
+
+## D-022: Groq behind `LlmProvider` / `SttProvider`, off by default
+- **Decision:** Groq's OpenAI-compatible API, only with `GROQ_API_KEY` and `AI_ASSIST` not `off`. 6 s LLM, 15 s STT, every failure falls back to rules with a status.
+- **Why:** no model download or GPU; another provider is configuration later. Model IDs are defaults and overridable.
+
+## D-021: The existing Docker Space was renamed, not replaced
+- **Decision:** back up `vssksn/sre-memory-agent`, rename to `vssksn/asha-voice`, upload with `delete_patterns="*"`.
+- **Why:** no paid Space needed, and the old project stays in the backup.
+- **Consequences:** the old URL is dead; its settings and secrets need a human review (H-11/H-12).
+
 ## D-020: The UI moves to neumorphism, with darker status and muted tokens than the brief
 - **Date/phase:** after P7, before submission
 - **Context:** Team feedback on the Round 2 UI: the dark "Fluid Signal" theme did not read as clean or appealing, and the chrome took space from the visit. The team supplied a Neumorphism (Soft UI) design system and asked for a layout restructure.

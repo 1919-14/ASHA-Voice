@@ -11,6 +11,10 @@ services:
     environment:
       # Inside the container the database lives on the mounted volume.
       ASHA_DB_PATH: /data/asha.db
+      # Optional AI assist. Empty by default, so `docker compose up --build` still
+      # works with no environment variables and no key.
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      AI_ASSIST: ${AI_ASSIST:-on}
     volumes:
       - asha_data:/data
     healthcheck:

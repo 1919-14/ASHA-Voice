@@ -90,6 +90,41 @@ Free CPU sleeps when idle, so the first load can take up to a minute. Open the d
 block the microphone). Server-side records reset when the Space restarts; records saved
 in the browser stay on the device. Full limits in `docs/LIVE_LINK.md`.
 
+## Optional AI assist (Groq)
+
+The app is complete without it: the rule engine extracts, the browser recognises
+speech, and every sample works with no key. Set a free Groq key to add two optional
+things — a model that reads the transcript alongside the rules, and cloud speech for
+phones whose browser recogniser struggles.
+
+```bash
+export GROQ_API_KEY=gsk_...      # never commit it
+docker compose up --build
+```
+
+`docker compose` passes the key through only if it is already in your environment; the
+compose file itself contains no secret. On the live Space, the key is set by a human in
+**Settings → Variables and secrets → New secret**, name `GROQ_API_KEY`. It is never in
+the repo, the image, a build arg or a test fixture.
+
+What changes with a key:
+
+- `POST /api/extract` runs rules **and** the model. Agreement raises confidence;
+  disagreement keeps the rule value and sends it to read-back; a value only the model
+  produced is amber and read back. The model never overrides a rule silently.
+- `POST /api/transcribe` accepts a 30 s recording and returns text. The UI shows a
+  **Cloud speech (Groq)** toggle and a privacy line: audio and text go to Groq, demo
+  data only.
+- `POST /api/summarize` writes the two-sentence summary on each record. Without a key
+  the same endpoint uses a deterministic Hinglish template, so summaries never disappear.
+- Review shows the engine badge, `Rules` or `Rules + AI`.
+
+Protections on a public deployment: 20 extractions and 6 transcriptions per client per
+minute, global daily caps (500 / 200), a 10 MB and 30 s audio limit, `AI_ASSIST=off` as a
+kill switch, and no upstream error text or key ever returned or logged. Free-plan rate
+limits differ per model and can change; over a limit the rules result is served instead
+of failing the visit. Results are labelled by engine everywhere, including the eval.
+
 ## Screenshots
 
 Home, at laptop size — one cool-grey surface, depth from two opposing shadows:
@@ -124,8 +159,9 @@ with exactly what the recogniser returned.
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q   # 347 passed, 1 skipped
-cd frontend && npm test                                   # 122 passed
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q
+cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine   # 456 passed, 1 skipped
+cd frontend && npm test                                   # 132 passed
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
 
@@ -139,6 +175,8 @@ node scripts/browser_check.mjs layout    # measures the 360px layout, no horizon
 node scripts/browser_check.mjs samples   # runs samples a, b and c through the real UI
 node scripts/browser_check.mjs offline   # blocks only the sync endpoint, checks pending then sync
 node scripts/browser_check.mjs library   # screenshots of the Records and Metrics tabs
+node scripts/browser_check.mjs edit      # corrects a name on Review and reads it back
+node scripts/browser_check.mjs hindi     # fails if any Hindi string fell back to English
 ```
 
 ## How it works
