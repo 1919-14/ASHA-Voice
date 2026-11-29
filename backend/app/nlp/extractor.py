@@ -77,6 +77,15 @@ VILLAGE_REHNE_RE = re.compile(
     + r"\s+(?:ka|ki|का|की)\s+(?:rehne|रहने)\s+(?:wala|wali|वाला|वाली)"
 )
 
+# "Ram Kodariya me rehta hai": the person is named before the place. The shape is
+# required in full, so "Kodariya me rehta hai" still names no patient.
+RESIDENCE_NAME_RE = re.compile(
+    r"^\s*([A-Za-z\u0900-\u097f]{2,})\s+"
+    r"(?:(?:gaon|village|गाँव|गांव)\s+)?"
+    r"([A-Za-z\u0900-\u097f]+)\s+"
+    r"(?:me|mein|main|में)\s+(?:rehta|rehti|rahta|rahti|रहता|रहती)\s+(?:hai|है)"
+)
+
 VILLAGE_STOPWORDS = frozenset(
     {
         "me",
@@ -289,24 +298,37 @@ def _int_field(name: str, regex: re.Pattern[str], text: str) -> FieldCandidate |
     )
 
 
+def _bp_candidate(match: re.Match[str], match_type: MatchType) -> FieldCandidate:
+    """Build the BP candidate, putting a diastolic-first pair back the right way.
+
+    Workers say "80/140" when they mean 140 over 80. Keeping it as spoken made the
+    field invalid and red with no way forward, so the pair is swapped, scored as a
+    loose match and always read back: the value is corrected out loud, never
+    silently.
+    """
+    systolic, diastolic = int(match.group(1)), int(match.group(2))
+    notes: tuple[str, ...] = ()
+    if systolic < diastolic:
+        systolic, diastolic = diastolic, systolic
+        notes = ("bp_order_flipped",)
+        match_type = "loose"
+    return FieldCandidate(
+        name="bp",
+        value={"sys": systolic, "dia": diastolic},
+        span=match.span(),
+        match_type=match_type,
+        notes=notes,
+    )
+
+
 def _blood_pressure(text: str) -> FieldCandidate | None:
     match = BP_STRICT_RE.search(text)
     if match is not None:
-        return FieldCandidate(
-            name="bp",
-            value={"sys": int(match.group(1)), "dia": int(match.group(2))},
-            span=match.span(),
-            match_type="strict",
-        )
+        return _bp_candidate(match, "strict")
     match = BP_LOOSE_RE.search(text)
     if match is None:
         return None
-    return FieldCandidate(
-        name="bp",
-        value={"sys": int(match.group(1)), "dia": int(match.group(2))},
-        span=match.span(),
-        match_type="loose",
-    )
+    return _bp_candidate(match, "loose")
 
 
 def _weight(text: str) -> FieldCandidate | None:
@@ -334,13 +356,18 @@ def _display_name(token: str) -> str:
     return token.capitalize() if token.isascii() else token
 
 
-def _name(raw: str) -> FieldCandidate | None:
+def _name(raw: str, village: str | None = None) -> FieldCandidate | None:
     """The person the note is about, from the shape of the sentence.
 
-    Two positions carry a name: immediately before a relation word ("Ram ka BP") and
-    after a greeting ("Namaste, Sunita"). At the very start of the utterance a token
-    is accepted only when it is a known demo name, which is why "ram kodariya me
-    rehta hai" yields a village and no patient instead of inventing one.
+    Three positions carry a name: before a relation word ("Ram ka BP"), after a
+    greeting ("Namaste, Sunita"), and before a residence phrase ("Ram Kodariya me
+    rehta hai" - the place is excluded, and the full shape is required, so
+    "Kodariya me rehta hai" on its own names no patient).
+
+    Names outside the demo list are kept when the position is unambiguous, with a
+    score of zero so they are always read back. Fuzzy matching is restricted to
+    tokens of four characters or more, and uses `ratio` for four and five, because
+    a short token can otherwise match a name it does not resemble.
 
     Names outside the demo list are kept when the position is unambiguous, with a
     score of zero so they are always read back. Fuzzy matching is restricted to
@@ -384,6 +411,15 @@ def _name(raw: str) -> FieldCandidate | None:
 
         if index == 0:
             weak.append((words[0], len(words) == 1))
+            residence = RESIDENCE_NAME_RE.match(segment)
+            if residence is not None:
+                token = residence.group(1)
+                place_words = set(village.casefold().split()) if village else set()
+                known_places = {place.casefold() for place in lexicon.villages()}
+                # "Rampur khurd me rehta hai" is a two-word village, not "Rampur"
+                # and "Khurd"; a token that is itself a known village is the place.
+                if token.casefold() not in place_words | known_places:
+                    strong.append(token)
 
     candidates = [(token, True, True) for token in strong] + [
         (token, False, allow_unknown) for token, allow_unknown in weak
@@ -543,8 +579,10 @@ def extract(raw: str, today: date) -> Extraction:
     text = normalized.text
     candidates: dict[str, FieldCandidate] = {}
 
-    _add(candidates, _name(raw))
-    _add(candidates, _village(text))
+    village = _village(text)
+    village_value = str(village.value) if village is not None else None
+    _add(candidates, _name(raw, village_value))
+    _add(candidates, village)
     _add(candidates, _visit_type(text))
     baby_context = BABY_CONTEXT_RE.search(text) is not None
     pregnancy_context = PREGNANCY_CONTEXT_RE.search(text) is not None
