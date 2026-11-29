@@ -28,7 +28,9 @@ AI_DAILY_STT_CAP_ENV = "AI_DAILY_STT_CAP"
 
 DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 # Model names change; these are defaults, overridable, and a 404 is handled.
-DEFAULT_LLM_MODEL = "llama-3.3-70b-versatile"
+# Groq shut llama-3.3-70b-versatile down for free and developer tiers on 2026-08-16;
+# the live Space reported model_unavailable until this moved to the replacement.
+DEFAULT_LLM_MODEL = "openai/gpt-oss-120b"
 DEFAULT_STT_MODEL = "whisper-large-v3-turbo"
 DEFAULT_DAILY_LLM_CAP = 500
 DEFAULT_DAILY_STT_CAP = 200

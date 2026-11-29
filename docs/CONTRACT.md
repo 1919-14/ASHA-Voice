@@ -115,14 +115,15 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
 
 - `engine`: `"rules"` or `"rules+llm"`. It is `"rules"` whenever the optional model did
   not take part, including every failure.
-- `llm_status`: `"disabled" | "ok" | "timeout" | "rate_limited" | "error" |
-  "invalid_output" | "rate_limited_local" | "daily_cap"`.
+- `llm_status`: `"disabled" | "ok" | "timeout" | "rate_limited" | "auth_failed" |
+  "model_unavailable" | "upstream_error" | "error" | "invalid_output" |
+  "rate_limited_local" | "daily_cap"`.
 - Both keys are always present. Existing clients may ignore them.
 
 ## GET /api/capabilities
 
 ```json
-{"llm": false, "stt": false, "llm_model": "llama-3.3-70b-versatile", "stt_model": "whisper-large-v3-turbo"}
+{"llm": false, "stt": false, "llm_model": "openai/gpt-oss-120b", "stt_model": "whisper-large-v3-turbo"}
 ```
 
 Booleans are true only when `GROQ_API_KEY` is set and `AI_ASSIST` is not `off`. The key

@@ -69,7 +69,10 @@ node scripts/browser_check.mjs hindi     → {"leaks": [], "devanagari": true}
 ## Optional Groq assist
 
 - `GROQ_API_KEY` only, never in the repo, image, build arg, response or log.
-- LLM: `llama-3.3-70b-versatile`, 6 s timeout, JSON-object mode, strict per-field parsing.
+- LLM: `openai/gpt-oss-120b`, 6 s timeout, JSON-object mode, strict per-field parsing.
+  The first choice, `llama-3.3-70b-versatile`, was shut down for free and developer
+  tiers on 2026-08-16; the live Space reported `model_unavailable` until the default
+  was changed. `GROQ_LLM_MODEL` overrides the default.
 - Speech: `whisper-large-v3-turbo`, 15 s timeout, verbose JSON, confidence from
   `avg_logprob` or null.
 - Merge: agree / disagree / model-only, with model-only capped at 0.74 and read back.

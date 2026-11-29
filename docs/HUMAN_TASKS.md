@@ -107,7 +107,11 @@ Never put the key in the repo, a Dockerfile, a build arg or a screenshot. `AI_AS
 Speak a real note in Hindi and in Hinglish; check the badge says "Rules + AI" and a summary appears on the record.
 
 ### H-18: Confirm the model IDs still exist
-`llama-3.3-70b-versatile` and `whisper-large-v3-turbo` are defaults. Override with `GROQ_LLM_MODEL` / `GROQ_STT_MODEL` if the console shows different names.
+`openai/gpt-oss-120b` and `whisper-large-v3-turbo` are defaults. Groq retired
+`llama-3.3-70b-versatile` for free and developer tiers on 16 August 2026, so a key made
+after that date gets `llm_status: model_unavailable` with the old ID. Override with
+`GROQ_LLM_MODEL` / `GROQ_STT_MODEL` if the console lists different names;
+`GET /api/capabilities` shows what the deployment is using.
 
 ### H-19: Review the new Devanagari entries
 `backend/app/data/devanagari.json` gained relations, BP spellings, numbers 21-99 and symptoms. A Hindi speaker must confirm them (Q-003).

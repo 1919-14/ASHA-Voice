@@ -37,6 +37,16 @@ def rule_candidates(text: str) -> dict[str, FieldCandidate]:
     return extract(text, TODAY).candidates
 
 
+class TestConfig:
+    def test_default_model_is_the_current_replacement(self) -> None:
+        # Groq retired llama-3.3-70b-versatile on 2026-08-16; a key made after that
+        # date got model_unavailable from the live Space. Pin the replacement so a
+        # retired default cannot come back.
+        from app.config import llm_model
+
+        assert llm_model() == "openai/gpt-oss-120b"
+
+
 class TestMerge:
     def test_agreement_keeps_the_rule_value_and_raises_agreement(self) -> None:
         merged = merge_candidates(rule_candidates("sunita ka bp 150/100"), {"bp": bp(150, 100)})

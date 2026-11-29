@@ -126,7 +126,7 @@ class GroqLlmProvider:
         body = {
             "model": self._model,
             "temperature": 0,
-            "max_tokens": 400,
+            "max_tokens": 800,
             "response_format": {"type": "json_object"},
             "messages": [
                 {
@@ -179,7 +179,7 @@ class GroqLlmProvider:
         body = {
             "model": self._model,
             "temperature": 0,
-            "max_tokens": 160,
+                                "max_tokens": 300,
             "messages": [
                 {
                     "role": "system",

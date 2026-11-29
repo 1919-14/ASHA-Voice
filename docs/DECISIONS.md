@@ -119,6 +119,13 @@ during the build.
 - **Why:** the risk is not spread evenly across numbers. A wrong blood pressure, weight, baby age or date changes what happens to the patient; a wrong "seven months" is visible on the record card and is corrected in passing. Option (c) was rejected because it would also make a genuinely doubtful blood pressure green, which is precisely the silent error this product exists to prevent.
 - **Consequences:** sample (a) reads back exactly one field, and the Round 1 claim stays true. The rule lives in `engine/config.py` as `RISK_BEARING_NUMERALS`, with a test pinning it. **This changes a product claim, so it needs team sign-off**; it is recorded as an assumption in Q-001, not as a settled fact.
 
+## D-028: The default model is `openai/gpt-oss-120b`
+- **Date/phase:** P7, found on the live Space.
+- **Context:** Groq shut down `llama-3.3-70b-versatile` for free and developer tiers on 2026-08-16; a key made after that date got HTTP 400 and the API reported only `error`, then `model_unavailable` once the status was named.
+- **Decision:** default to Groq's recommended replacement `openai/gpt-oss-120b`, keep `GROQ_LLM_MODEL` as the override, and raise the completion budget to 800 tokens for the reasoning model.
+- **Why:** a retired default made the optional feature fail silently for every operator, which looks identical to a broken key.
+- **Consequences:** `/api/capabilities` reports the model in use; `llm_status` distinguishes `auth_failed`, `model_unavailable`, `upstream_error` and `rate_limited`, so the next change of model is one variable, not a debugging session.
+
 ## D-027: A name before the village, and a diastolic-first BP, are read back
 - **Date/phase:** P7 feedback from the owner's real test.
 - **Context:** "ram kodariya me rehta hai use bp hai uski bp 80/140 hai" gave a village and a red `80/140` BP, and no patient: the name slot only accepted known demo names at the start of a sentence.
