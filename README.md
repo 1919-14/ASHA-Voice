@@ -59,6 +59,21 @@ including where they miss the Round 1 targets, are in `docs/EVAL_RESULTS.md`:
 
 All of it is simulated: not a field study, not real recogniser accuracy.
 
+### What the finale work adds
+
+| Change | Evidence |
+|---|---|
+| Names and villages match the way people actually say them: phonetic key, then n-gram Dice, then fuzzy, with Devanagari resolving to the canonical demo values | 84.4% → 97.5% on 397 generated variants, 0 of 31 function words matched (`docs/NLP_RESULTS.md`, `python -m eval.nlp_variants`) |
+| The confidence score is calibrated, so "0.85" is not a fake probability | ECE 12.72% → 8.71% on the test split (`docs/EVAL_RESULTS.md`, `python -m eval.calibration`) |
+| The gate's risk is reported with an interval and a figure, not one number | 2.24 read-backs/visit, 11.4% residual silent error, 95% CI 9.2–13.5% (`docs/figs/risk_coverage.svg`) |
+| Every read-back explains itself in one Hinglish and one English sentence, spoken only on **Kyun?** | `docs/CONTRACT.md`, D-025 |
+| A change since the patient's last visit is shown as a quiet notice, never as a danger alert | `docs/CONTRACT.md`, D-027, `backend/tests/test_trends.py` |
+| The one-page HOD brief is generated from the result files, so it cannot drift | `docs/HOD_BRIEF.md`, `python -m eval.hod_brief` |
+
+`docs/PHASE_FINALE_REPORT.md` contains the actual output of every check, regenerated
+with `bash scripts/finale_report.sh`. Work that is not finished is listed in
+`docs/QUESTIONS.md` rather than claimed in this README.
+
 Submission material: `docs/DEMO_SCRIPT.md` (3-minute timeline), `docs/DECK_OUTLINE.md`
 (the four required points), `docs/SUBMISSION_CHECKLIST.md` and `docs/FINAL_REPORT.md`.
 The video, the deck PDF and the form itself are human tasks and are not claimed here.

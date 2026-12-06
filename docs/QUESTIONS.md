@@ -97,3 +97,27 @@ keeps the spoken place as an unknown value (read back) instead of resolving it t
 the demo entry. Names have the same gap in reverse. Transliteration is the job of
 NLP-1 (`phonetic_key`), and until it lands the fixture row for that sentence asserts
 the name and BP but not the village, rather than pretending the mapping exists.
+
+---
+
+## Q-006: F2 tickets that are not built, and what is recorded instead
+
+**Status:** open, deliberately. The finale plan lists twelve F2 tickets. POL-1 (calibration), PROD-1 (explain
+why), PROD-2 (cross-visit notices) and DOC-1b (this docs pass) are complete and
+merged; the eight that are not are listed here rather than half-built or silently dropped, each with the reason and what
+does exist today.
+
+| Ticket | Why not built | What exists instead |
+|---|---|---|
+| POL-2 expected-harm planner | it would retune the read-back order, and its acceptance test is "at least as good as the threshold planner on the test split"; that comparison has to be measured, not assumed | calibration (`prob_correct`), the harm ordering already used by `RISK_ORDER`, and `docs/figs/risk_coverage.svg` as the comparison baseline |
+| POL-4 randomized audits + `/api/quality` | needs an audit rate, a seeded selection, record fields, an endpoint and a metrics card; a partial version would put unverified numbers on the Metrics tab | every number on the Metrics tab is still computed from stored records next to `/api/metrics` |
+| NLP-2 n-gram rescoring | requires a trained language model and an evaluation against an oracle; a toy model would weaken the reported numbers | alternatives already feed the agreement signal; the matching ablation measures what is there |
+| NLP-3 perceptron tagger | a structured perceptron with Viterbi needs its own corpus, training command and held-out evaluation; a rushed model would be unmeasurable | the rule extractor is the cascade's only tier, and its behaviour is pinned by the 84-transcript fixture set |
+| NLP-4 cascade + cost curve | depends on NLP-3 and an LLM key to measure calls saved; without both the curve would be fabricated | the optional LLM path exists, disagreements are amber and read back, and `meta.engine` says which path ran |
+| FED-1 local learning store | needs an IndexedDB schema, alias map, hints in the request and a learning-curve evaluation | corrections are stored per visit and included in the metrics; nothing is learned across visits yet |
+| FED-2 federated analytics | the simulation, two endpoints and a consent toggle are a product of their own; claiming federation without secure aggregation would be misleading | none, deliberately: no data leaves the device today |
+| BENCH-1 benchmark kit | needs a page that records through the Web Speech API, accepts pasted transcripts and a scoring script; human recordings are required before any number is meaningful | `docs/MESSY_TRANSCRIPTS.md` covers the owner's sentences, and `docs/EVAL_RESULTS.md` covers simulated ones |
+
+The safe assumption recorded for every row: **do not claim it**. A deferred ticket is
+better than a half-implemented one in a demo that is judged on whether its numbers hold.
+
