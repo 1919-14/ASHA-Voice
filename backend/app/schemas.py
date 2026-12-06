@@ -73,6 +73,8 @@ class FieldOut(BaseModel):
     status: Status
     reasons: list[str] = Field(default_factory=list)
     needs_readback: bool
+    # Additive (POL-1): calibrated probability that this field is right.
+    prob_correct: float | None = None
 
 
 class ReadbackOut(BaseModel):

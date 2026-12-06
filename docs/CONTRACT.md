@@ -160,3 +160,14 @@ mapped from the field's reason codes (`llm_rules_disagree`, `low_asr_confidence`
 in the question card and speaks it only when the worker taps "Kyun?", never as
 part of the automatic read-back. Both fields default to `""`, so a client that
 ignores them behaves exactly as before.
+
+## Additive: calibrated probability (POL-1)
+
+Each field may carry `prob_correct`, the isotonic-calibrated probability that the
+value is right, fitted on the development split and shipped as
+`backend/app/data/calibration.json`. It is `null` when the mapping file is absent,
+and the raw score is used unchanged in that case. Status thresholds do not move:
+`status` still comes from the raw score, so a client that ignores this field
+behaves exactly as before. On the test split the mapping lowers ECE from 12.72% to
+8.71% (`docs/EVAL_RESULTS.md`, reproduce with `python -m eval.calibration`).
+

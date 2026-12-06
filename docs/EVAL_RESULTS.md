@@ -120,4 +120,30 @@ The interval is a seeded 1000-resample bootstrap over visits; the 0.9
 correction rate itself is an assumption, not something this interval covers.
 <!-- risk-coverage:end -->
 
+<!-- calibration:begin -->
+## Calibration (isotonic, fitted on dev)
+
+Development points: 376. Test points: 374.
+Pool adjacent violators per field type; groups with fewer than
+25 points use the global mapping. Status thresholds are
+unchanged: the calibrated probability is reported next to the raw score.
+
+| ECE on test | value |
+|---|---|
+| raw confidence | 12.72% |
+| calibrated | 8.71% |
+
+Reliability on the test split, raw bins:
+
+| bin | n | mean raw | mean calibrated | observed correct |
+|---|---|---|---|---|
+| 0.0-0.1 | 17 | 0.000 | 0.047 | 0.000 |
+| 0.5-0.6 | 28 | 0.584 | 0.347 | 0.250 |
+| 0.6-0.7 | 79 | 0.657 | 0.572 | 0.557 |
+| 0.7-0.8 | 36 | 0.754 | 0.736 | 0.694 |
+| 0.8-0.9 | 75 | 0.878 | 0.869 | 0.733 |
+| 0.9-1.0 | 139 | 0.952 | 0.910 | 0.827 |
+
+Reproduce: `cd backend && python -m eval.calibration`.
+<!-- calibration:end -->
 

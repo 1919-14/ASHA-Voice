@@ -246,3 +246,8 @@ during the build.
 - **Why:** the read-back must stay one question. Appending the reason to every spoken prompt doubles its length and slows the visit, which is the cost this product exists to cut; the reason is there when the worker wants it.
 - **Order:** when a field has several codes, the most actionable one is shown first (`llm_rules_disagree`, then missing/kin, invalid, ASR, matching, numeral, noise, trend). A field with no code gets a generic sentence rather than an empty line.
 
+## D-026: Calibrate the score, do not move the green line (POL-1)
+- **Decision:** an isotonic mapping per field type, fitted on the development split only, is shipped as `app/data/calibration.json` and exposed as `prob_correct`; the status thresholds keep using the raw score, and the mapping is skipped entirely when the file is missing.
+- **Why:** the score is a weighted sum, so "0.85" was never "85% right". Calibration makes the number honest (ECE 12.72% -> 8.71% on test) without silently retuning a gate that was frozen before the test run; moving the threshold with it would invalidate the risk-coverage numbers.
+- **Groups:** `bp`, `number` (weight, pregnancy, baby age) and `text` (name, village, symptoms, visit kind), with a global curve for groups that have fewer than 25 development points.
+
