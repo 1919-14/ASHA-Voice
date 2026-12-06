@@ -48,6 +48,12 @@ What works right now:
   really syncs, and a Records tab showing synced/pending per visit;
 - a Metrics tab whose every number is computed from the stored records, shown next to
   the server's own totals from `GET /api/metrics`;
+- a device-local learning store: corrected spellings and confirmed names become hints on
+  the next visit, and **Forget learned corrections** clears them;
+- 5% of accepted green fields are read back as audits, with quality reported as a Wilson
+  interval from `GET /api/quality` rather than one unqualified number;
+- a cost-aware rules → tagger → optional-LLM cascade, with `meta.tiers_used` showing which
+  tier actually ran, and a benchmark kit ready for consented real recordings;
 - a **Madad / Help** tab that explains the loop in the chosen language, with numbered
   markers over real screenshots of every screen.
 
@@ -75,6 +81,14 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 | Every read-back explains itself in one Hinglish and one English sentence, spoken only on **Kyun?** | `docs/CONTRACT.md`, D-025 |
 | A change since the patient's last visit is shown as a quiet notice, never as a danger alert | `docs/CONTRACT.md`, D-027, `backend/tests/test_trends.py` |
 | The one-page HOD brief is generated from the result files, so it cannot drift | `docs/HOD_BRIEF.md`, `python -m eval.hod_brief` |
+| A device remembers the spellings its worker corrected and sends them as hints next time | 80.0% → 100.0% on recurred simulated misspellings as 20 aliases accumulate; local IndexedDB only (`docs/NLP_RESULTS.md`, D-033) |
+| Accepted green fields are occasionally audited, so "accepted" is checked rather than assumed | 5% of accepted fields read back inside the 4-question cap; `GET /api/quality` reports Wilson intervals over audited fields (D-030) |
+| The planner can weigh clinical harm, not just confidence, without changing the default | expected-harm 9.14% vs threshold 8.84% silent error, both 2.39 read-backs; opt-in via `PLANNER=expected_harm` (D-029) |
+| ASR alternatives are reranked with a domain trigram model before extraction | 61.0% first choice, 61.0% rescored, 61.3% oracle on 90 simulated cases; shipped as plumbing, **no gain claimed** (D-031) |
+| A small perceptron tagger is a recovery tier, not a replacement for rules | 96.1% entity F1 on held-out synthetic text, but 59.5% name/village F1 on the 84 messy fixtures vs 100% rules, so it only runs in the cascade (D-032) |
+| Rules → tagger → optional model is a measured cost curve | 66.7% of simulated visits called the model at 0.85; 33.3% never left the rules; 100% name/BP accuracy; messy fixtures called it on 13.1% (D-032) |
+| Anonymous correction counts can be shared, off by default, only for 3+ reporting devices | 0% published with no sharing, 30.8–35.5% true-key coverage at epsilon 1/2/5, 100% centralised upper bound; simulation, no secure aggregation (D-034) |
+| A consented real-speech benchmark can be run without building tooling | `tools/benchmark/` recorder + 10-minute script + scorer; **no human recordings or WER yet** (`docs/BENCHMARK_RESULTS.md`, D-035) |
 
 `docs/PHASE_FINALE_REPORT.md` contains the actual output of every check, regenerated
 with `bash scripts/finale_report.sh`. Work that is not finished is listed in
@@ -250,19 +264,41 @@ node scripts/browser_check.mjs voice     # silent answer-by-voice keeps the read
 
 ## How it works
 
-```
-Browser  ── SpeechRecognition / speechSynthesis / localStorage
-   │
-   ▼
-nginx (port 8080)  ── serves the React build, proxies /api/ unchanged
-   │
-   ▼
-FastAPI (port 8000)  ── language core, confidence, rules, read-back planner
-```
+![ASHA-Voice architecture: capture, understand, extract, decide, ask and check, then confirm](docs/figs/architecture.svg)
 
-The core is a rule engine, not a model: deterministic, testable, no key, no download.
-The dialogue is a pure reducer in `frontend/src/state/visitMachine.ts`; screens render
-`state.phase` and never decide the next step themselves.
+Six stages, one request contract. The browser captures and confirms; the API extracts,
+scores and checks. The core is a rule engine, not a model: deterministic, testable, no
+key, no download. The dialogue is a pure reducer in `frontend/src/state/visitMachine.ts`;
+screens render `state.phase` and never decide the next step themselves.
+
+1. **Capture (browser).** Speech, typed text or a demo sample. The microphone stays open
+   across pauses, every phrase is kept, and the worker taps **Done** when the note is
+   complete. Language and stated noise travel with the request.
+2. **Understand (NLP-2 + FED-1).** The API reranks the recogniser's alternatives with a
+   domain trigram model, normalises numbers, spellings and Devanagari, then applies aliases
+   this device learned from earlier corrections. A local hint cannot overwrite a value
+   plainly present in the note.
+3. **Extract (rules).** A deterministic engine produces candidates for name, village, BP,
+   pregnancy, baby age, symptoms, weight, conditions and next visit. It always runs and
+   needs no key; candidates are not facts until they are scored.
+4. **Decide (score + NLP-4 cascade).** Each candidate gets confidence, green/check/wrong
+   status and a reason. If a required field (name or BP) is still unsettled, the tagger may
+   recover a lexicon-resolved name; only then, if still unresolved, the optional LLM is
+   called inside a rate limit. `meta.tiers_used` makes the choice visible.
+5. **Ask and check (planner + safety).** At most four read-backs, including
+   condition-aware asks and a 5% audit of accepted fields. Danger rules run here and again
+   on the confirmed values; cross-visit changes are quiet notices, not alerts.
+6. **Confirm (browser).** Only uncertain fields are spoken, with yes/no, keypad or voice
+   correction and **Kyun?** for the reason. A red field cannot be saved unconfirmed. The
+   visit is stored in IndexedDB and queued until sync.
+
+**The loop that compounds:** corrections from a saved visit become aliases and confirmed
+names in the local store. The next request carries them as hints; the API never stores
+them, and **Forget learned corrections** removes them.
+
+**Optional, outside the main path:** FED-2 can share clipped, noised counts (off by
+default, published only for keys reported by 3+ devices); BENCH-1 supplies a recorder, a
+10-minute script and a scorer. There are no human recordings yet, so no WER is claimed.
 
 ### What the browser does and does not tell us
 
@@ -276,6 +312,23 @@ numeral penalty and plausibility. This project never claims per-word confidence.
 Extraction runs on the local api container (decision D-001), so **offline covers saving
 records and the sync queue**, not extraction. That limitation is stated here, in the
 demo, and on the deck rather than left for a judge to discover.
+
+## Where this goes next
+
+This is a working foundation, not a finish line. The next useful steps are the ones the
+current evidence points at:
+
+- **Record real speech.** BENCH-1 is ready; the first honest WER and field-accuracy table
+  needs consenting ASHA speakers, not more synthetic prompts.
+- **Stress the tagger outside the cascade.** A larger, hand-checked messy corpus would
+  decide whether it ever earns a broader role than recovery.
+- **Privacy that matches the claim.** FED-2 uses local noise plus a k threshold. Secure
+  aggregation and a real consent/retention design come before any wider sharing.
+- **More languages and dialects.** The rules and lexicon are demo-scale; a reviewed
+  Hindi/Marathi vocabulary and real code-switching data are the bottleneck, not the UI.
+- **Field pilot.** Measure time per visit, read-back acceptance, audit drift and sync
+  reliability with workers, then re-tune thresholds on that data rather than the
+  simulated split.
 
 ## Repository map
 

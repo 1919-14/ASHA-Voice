@@ -100,24 +100,21 @@ the name and BP but not the village, rather than pretending the mapping exists.
 
 ---
 
-## Q-006: F2 tickets that are not built, and what is recorded instead
+## Q-006: F2 delivery status
 
-**Status:** open, deliberately. The finale plan lists twelve F2 tickets. POL-1 (calibration), PROD-1 (explain
-why), PROD-2 (cross-visit notices) and DOC-1b (this docs pass) are complete and
-merged; the eight that are not are listed here rather than half-built or silently dropped, each with the reason and what
-does exist today.
+**Status:** closed for delivery. Every ticket in the finale plan is built and merged to
+`finale`; the open work is measurement and human review, not missing code. These are the
+same caveats the evaluation docs carry.
 
-| Ticket | Why not built | What exists instead |
+| Ticket | Status | What exists, and what it does not claim |
 |---|---|---|
-| POL-2 expected-harm planner | it would retune the read-back order, and its acceptance test is "at least as good as the threshold planner on the test split"; that comparison has to be measured, not assumed | calibration (`prob_correct`), the harm ordering already used by `RISK_ORDER`, and `docs/figs/risk_coverage.svg` as the comparison baseline |
-| POL-4 randomized audits + `/api/quality` | needs an audit rate, a seeded selection, record fields, an endpoint and a metrics card; a partial version would put unverified numbers on the Metrics tab | every number on the Metrics tab is still computed from stored records next to `/api/metrics` |
-| NLP-2 n-gram rescoring | requires a trained language model and an evaluation against an oracle; a toy model would weaken the reported numbers | alternatives already feed the agreement signal; the matching ablation measures what is there |
-| NLP-3 perceptron tagger | a structured perceptron with Viterbi needs its own corpus, training command and held-out evaluation; a rushed model would be unmeasurable | the rule extractor is the cascade's only tier, and its behaviour is pinned by the 84-transcript fixture set |
-| NLP-4 cascade + cost curve | depends on NLP-3 and an LLM key to measure calls saved; without both the curve would be fabricated | the optional LLM path exists, disagreements are amber and read back, and `meta.engine` says which path ran |
-| FED-1 local learning store | needs an IndexedDB schema, alias map, hints in the request and a learning-curve evaluation | corrections are stored per visit and included in the metrics; nothing is learned across visits yet |
-| FED-2 federated analytics | the simulation, two endpoints and a consent toggle are a product of their own; claiming federation without secure aggregation would be misleading | none, deliberately: no data leaves the device today |
-| BENCH-1 benchmark kit | needs a page that records through the Web Speech API, accepts pasted transcripts and a scoring script; human recordings are required before any number is meaningful | `docs/MESSY_TRANSCRIPTS.md` covers the owner's sentences, and `docs/EVAL_RESULTS.md` covers simulated ones |
+| POL-2 expected-harm planner | delivered, opt-in | Expected-harm mode is measured (9.14% vs 8.84% threshold silent error, both 2.39 read-backs). It is not the default because it did not win. |
+| POL-4 randomized audits | delivered | 5% of accepted green fields are audited inside the cap; `/api/quality` reports quality with Wilson intervals. |
+| NLP-2 n-gram rescoring | delivered | Trigram reranking is in the request path. It tied the first alternative (61.0% vs 61.0%, oracle 61.3%), so no accuracy gain is claimed. |
+| NLP-3 perceptron tagger | delivered, cascade-only | 96.1% entity F1 on held-out synthetic text, 59.5% on messy name/village fixtures versus 100% rules; it is a recovery tier, never a parallel extractor. |
+| NLP-4 cascade + cost curve | delivered | Rules → tagger → optional LLM with `tiers_used`/`llm_called`. 66.7% call rate at 0.85 in simulation; always-LLM accuracy is unmeasured without a key. |
+| FED-1 local learning store | delivered | IndexedDB aliases and hints, forget action, and a simulated learning curve (80.0% → 100.0%). No field study. |
+| FED-2 federated analytics | delivered, simulation only | Two endpoints, k ≥ 3 publishing and an off-by-default toggle. No secure aggregation; it is analytics, not federated learning. |
+| BENCH-1 benchmark kit | delivered; measurement open | Recorder, 10-minute seeded script and scorer exist. **No human recordings exist, so no WER is reported.** |
 
-The safe assumption recorded for every row: **do not claim it**. A deferred ticket is
-better than a half-implemented one in a demo that is judged on whether its numbers hold.
-
+The rule remains: if a number has not been measured, it is not in the README as a result.
