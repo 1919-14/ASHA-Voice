@@ -45,3 +45,8 @@ build/
 
 # Local Chrome profile used by scripts/browser_check.mjs
 .chrome-check/
+
+# BENCH-1 recordings contain patient names; never commit them
+tools/benchmark/recordings/
+tools/benchmark/*.wav
+tools/benchmark/*.webm
