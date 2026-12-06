@@ -637,6 +637,7 @@ export default function App() {
           state={state}
           copy={copy}
           micSupported={recognition.supported}
+          voiceAvailable={voiceAvailable}
           onSpeakAgain={() => (voiceAvailable ? speak(question) : undefined)}
           onWhy={() => (voiceAvailable && why ? speak(why) : undefined)}
           onYes={() => dispatch({ type: "ANSWER", intent: "confirm" })}

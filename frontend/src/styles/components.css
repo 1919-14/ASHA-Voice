@@ -635,9 +635,10 @@
 }
 
 .trends {
-  padding: 14px 18px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .trends__title {
