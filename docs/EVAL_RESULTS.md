@@ -120,6 +120,8 @@ The interval is a seeded 1000-resample bootstrap over visits; the 0.9
 correction rate itself is an assumption, not something this interval covers.
 <!-- risk-coverage:end -->
 
+
+
 <!-- calibration:begin -->
 ## Calibration (isotonic, fitted on dev)
 
@@ -146,4 +148,6 @@ Reliability on the test split, raw bins:
 
 Reproduce: `cd backend && python -m eval.calibration`.
 <!-- calibration:end -->
+
+
 
