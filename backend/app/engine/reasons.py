@@ -72,6 +72,14 @@ REASONS: dict[str, tuple[str, str]] = {
         "Saal se din banaye gaye.",
         "The age was converted from years to days.",
     ),
+    "condition_bp_missing": (
+        "Is mareez ko BP ki bimari hai, isliye aaj ka BP pooch rahe hain.",
+        "This patient has a blood-pressure condition, so today's BP is being asked.",
+    ),
+    "condition_sugar_missing": (
+        "Is mareez ko sugar ki bimari hai, isliye aaj ka sugar pooch rahe hain.",
+        "This patient has diabetes, so today's blood sugar is being asked.",
+    ),
     "bp_missing": (
         "Note me BP nahi mila.",
         "No blood pressure was found in the note.",
@@ -110,6 +118,8 @@ PRIORITY: tuple[str, ...] = (
     "trend_bp_change",
     "trend_pregnancy_decrease",
     "trend_baby_age",
+    "condition_bp_missing",
+    "condition_sugar_missing",
     "bp_missing",
     "patient_name_missing",
     "llm_only",

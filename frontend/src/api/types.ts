@@ -35,6 +35,8 @@ export interface ReadbackOut {
   /** Additive (PROD-1): why this field is being asked. Optional for old payloads. */
   why_hinglish?: string;
   why_en?: string;
+  /** Additive (PROD-4): a missing-condition ask may be declined with a reason. */
+  skippable?: boolean;
 }
 
 export interface TrendNotice {
@@ -72,6 +74,9 @@ export interface ExtractMeta {
   llm_status?: string;
   /** Additive: the patient was named only by relation, e.g. "Ramesh ki wife". */
   kin_reference?: { head: string | null; relation: string } | null;
+  /** Additive (PROD-4): the patient's active conditions after this note. */
+  conditions_active?: string[];
+  conditions_resolved?: string[];
 }
 
 export interface Capabilities {
@@ -113,6 +118,15 @@ export interface AlternativeInput {
  * Optional members are `| undefined` on purpose: `exactOptionalPropertyTypes` is on,
  * and the caller has an `undefined` in hand when the value did not come from a mic.
  */
+/** The same patient's last saved visit; the server ignores it for a different patient. */
+export interface PriorVisit {
+  name?: string | null;
+  village?: string | null;
+  conditions?: string[];
+  bp?: { sys: number; dia: number } | null;
+  blood_sugar?: number | null;
+}
+
 export interface ExtractRequest {
   transcript: string;
   alternatives?: AlternativeInput[] | undefined;
@@ -120,6 +134,7 @@ export interface ExtractRequest {
   lang: Lang;
   noise_level: NoiseLevel;
   today: string;
+  prior?: PriorVisit | undefined;
 }
 
 export interface AnswerRequest {
@@ -165,6 +180,10 @@ export interface VisitRecord {
   noise_level: string;
   asr_confidence: number | null;
   fields: RecordField[];
+  /** PROD-4: the patient's conditions after this visit. */
+  conditions_active?: string[];
+  /** PROD-4: questions the worker declined, with the reason she gave. */
+  skipped?: { field: string; reason: string }[];
   corrections: number;
   readbacks: number;
   alerts: string[];

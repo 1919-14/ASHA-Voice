@@ -349,6 +349,48 @@ describe("answering the read-back", () => {
   });
 });
 
+describe("skipping a condition ask", () => {
+  const payload = response({
+    fields: [
+      field("name", { value: "Sunita", display: "Sunita", status: "green" }),
+      field("blood_sugar", { status: "amber" }),
+    ],
+    readback_plan: [{ ...readback("blood_sugar"), skippable: true }],
+  });
+
+  it("advances and stores the reason", () => {
+    const next = visitReducer(toVerifying(payload), {
+      type: "SKIP_FIELD",
+      field: "blood_sugar",
+      reason: "  is patient ko sugar nahi hai  ",
+    });
+    expect(next.skipped).toEqual([
+      { field: "blood_sugar", reason: "is patient ko sugar nahi hai" },
+    ]);
+    expect(next.phase).toBe("checking");
+  });
+
+  it("refuses a skip without a reason", () => {
+    const next = visitReducer(toVerifying(payload), {
+      type: "SKIP_FIELD",
+      field: "blood_sugar",
+      reason: "   ",
+    });
+    expect(next.skipped).toEqual([]);
+    expect(next.phase).toBe("verifying");
+  });
+
+  it("ignores a skip outside verification", () => {
+    const next = visitReducer(toReview(payload), {
+      type: "SKIP_FIELD",
+      field: "blood_sugar",
+      reason: "no sugar",
+    });
+    expect(next.skipped).toEqual([]);
+    expect(next.phase).toBe("review");
+  });
+});
+
 describe("keypad", () => {
   it("accepts an entry, marks it corrected and advances", () => {
     const keypad = run(toVerifying(), [{ type: "ANSWER", intent: "unclear" }, { type: "ANSWER", intent: "unclear" }]);

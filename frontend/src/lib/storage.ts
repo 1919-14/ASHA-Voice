@@ -5,7 +5,7 @@
  * tested without a browser.
  */
 
-import type { VisitRecord } from "../api/types";
+import type { PriorVisit, VisitRecord } from "../api/types";
 import type { VisitState } from "../state/visitMachine";
 
 const DEBUG_KEY = "asha:debug";
@@ -50,6 +50,8 @@ export function buildVisitRecord(
       status: entry.status,
       corrected: entry.corrected,
     })),
+    skipped: state.skipped,
+    conditions_active: state.conditionsActive,
     corrections: state.corrections,
     // The whole plan is asked before a record can be saved.
     readbacks: state.plan.length,
@@ -102,5 +104,33 @@ export function transcriptExport(input: TranscriptExportInput): TranscriptExport
     alternatives: input.alternatives ?? [],
     asr_confidence: input.confidence ?? null,
     lang: input.lang,
+  };
+}
+
+
+/**
+ * The previous visit's patient state, sent with the next extraction so the server
+ * only asks about a missing reading when this patient actually has the condition.
+ * It is the newest record on the device; a different patient is ignored server-side.
+ */
+export function priorFromRecord(record: VisitRecord | undefined): PriorVisit | null {
+  if (!record) return null;
+  const value = (name: string) =>
+    record.fields.find((entry) => entry.name === name)?.value;
+  const text = (name: string) => {
+    const raw = value(name);
+    return typeof raw === "string" ? raw : null;
+  };
+  const bp = value("bp");
+  const sugar = value("blood_sugar");
+  return {
+    name: text("name"),
+    village: text("village"),
+    conditions: record.conditions_active ?? [],
+    bp:
+      bp && typeof bp === "object" && "sys" in bp && "dia" in bp
+        ? { sys: Number(bp.sys), dia: Number(bp.dia) }
+        : null,
+    blood_sugar: typeof sugar === "number" ? sugar : null,
   };
 }

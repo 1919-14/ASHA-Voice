@@ -20,15 +20,17 @@ READBACK_CAP = 4
 # village name, and a wrong name matters more than a wrong symptom list.
 RISK_ORDER: dict[str, int] = {
     "bp": 0,
-    "next_visit": 1,
-    "weight_kg": 2,
-    "baby_age_days": 3,
-    "pregnancy_weeks": 4,
-    "pregnancy_months": 5,
-    "name": 6,
-    "village": 7,
-    "visit_type": 8,
-    "symptoms": 9,
+    "blood_sugar": 1,
+    "next_visit": 2,
+    "weight_kg": 3,
+    "baby_age_days": 4,
+    "pregnancy_weeks": 5,
+    "pregnancy_months": 6,
+    "name": 7,
+    "village": 8,
+    "visit_type": 9,
+    "conditions": 10,
+    "symptoms": 11,
 }
 
 
@@ -43,6 +45,8 @@ class ReadbackItem:
     # PROD-1: why this field is being asked. Shown on screen; spoken only on tap.
     why_hinglish: str = ""
     why_en: str = ""
+    # PROD-4: only a missing-condition ask can be declined with a reason.
+    skippable: bool = False
 
 
 def risk_rank(field_name: str) -> int:
@@ -61,6 +65,10 @@ def prompt_hinglish(field: ScoredField) -> str:
         return f"BP {value['sys']} by {value['dia']}, sahi hai?"
     if name == "weight_kg":
         return f"Vajan {display} kilo, sahi hai?"
+    if name == "blood_sugar":
+        return f"Sugar {display}, sahi hai?"
+    if name == "conditions":
+        return f"Purani bimari {display}, sahi hai?"
     if name == "name":
         return f"Naam {display}, sahi hai?"
     if name == "village":
@@ -84,6 +92,10 @@ def prompt_english(field: ScoredField) -> str:
         return f"Was the blood pressure {value['sys']} over {value['dia']}?"
     if name == "weight_kg":
         return f"Was the weight {display} kilos?"
+    if name == "blood_sugar":
+        return f"Was the blood sugar {display}?"
+    if name == "conditions":
+        return f"Known conditions: {display}. Is that right?"
     if name == "name":
         return f"Is the name {display}?"
     if name == "village":

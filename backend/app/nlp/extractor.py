@@ -60,6 +60,13 @@ BP_LOOSE_RE = re.compile(START + r"(\d{2,3})\s*/\s*(\d{2,3})" + END)
 WEIGHT_RE = re.compile(
     START + r"(?:weight|vajan|wajan|वजन)" + END + r"\D{0,10}?(\d{1,3}(?:\.\d)?)"
 )
+SUGAR_RE = re.compile(
+    START
+    + r"(?:sugar|shugar|blood\s+sugar|sugar\s+level|शुगर|ब्लड\s+शुगर|खून\s+में\s+शुगर)"
+    + END
+    + r"\D{0,12}?(\d{2,3})"
+)
+# The same "named then value" shape as weight; a bare number near "sugar" is enough.
 WEIGHT_KILO_RE = re.compile(
     START + r"(\d{1,3}(?:\.\d)?)\s*(?:kilo|kg|किलो)" + END
 )
@@ -293,6 +300,8 @@ class Extraction:
     visit_kind: str = "general"
     # Set when the note names the patient only by relation ("Ramesh ki wife").
     kin_reference: dict[str, str | None] | None = None
+    # Conditions the note says are over; the client drops them from the profile.
+    resolved_conditions: tuple[str, ...] = ()
 
 
 def _add(
@@ -345,6 +354,70 @@ def _blood_pressure(text: str) -> FieldCandidate | None:
     if match is None:
         return None
     return _bp_candidate(match, "loose")
+
+
+def _blood_sugar(text: str) -> FieldCandidate | None:
+    match = SUGAR_RE.search(text)
+    if match is None:
+        return None
+    return FieldCandidate(
+        name="blood_sugar",
+        value=int(match.group(1)),
+        span=match.span(),
+        match_type="strict",
+    )
+
+
+CONDITION_PATTERNS: dict[str, str] = {
+    "diabetes": r"(?:sugar|shugar|diabetes|madhumeh|शुगर|मधुमेह)",
+    "hypertension": r"(?:bp|b\s+p|blood\s+pressure|pressure|hypertension|बीपी|रक्तचाप)",
+    "thyroid": r"(?:thyroid|थायरॉइड|थायराइड)",
+    "stroke": r"(?:stroke|paralysis|lakwa|लकवा|स्ट्रोक)",
+    "heart_attack": r"(?:heart\s+attack|dil\s+ka\s+daura|हार्ट\s+अटैक|दिल\s+का\s+दौरा)",
+}
+
+
+# Explicit "no longer has it" phrases. "Sugar control me hai" is NOT a cure: a
+# controlled diabetic still has diabetes and still needs the reading.
+CURE_PATTERN = (
+    r"(?:theek|thik)\s+(?:ho\s+)?gay[ai]"
+    r"|cured|khatam\s*(?:ho\s*)?gay[ai]?|ab\s+nahi\s+hai"
+    r"|ठीक\s*(?:हो\s*)?(?:गय[ीा]|गई)|अब\s+नहीं\s+है"
+)
+
+
+def _cured_conditions(text: str) -> tuple[str, ...]:
+    """Conditions the note says are over, so the profile can drop them."""
+    cured: list[str] = []
+    for code, pattern in CONDITION_PATTERNS.items():
+        clause = re.search(pattern + r"[^.।]{0,40}?(?:" + CURE_PATTERN + r")", text)
+        if clause is not None:
+            cured.append(code)
+    return tuple(sorted(cured))
+
+
+def _conditions(text: str) -> FieldCandidate | None:
+    """Conditions the patient is said to have, not the values measured for them.
+
+    A keyword followed by a number is a reading ("sugar 250", "bp 180/100"), not a
+    condition; that is the only distinction this needs. A patient with diabetes
+    and hypertension simply says "unhe sugar aur bp hai".
+    """
+    cured = set(_cured_conditions(text))
+    found: list[str] = []
+    for code, pattern in CONDITION_PATTERNS.items():
+        if code in cured:
+            continue
+        if re.search(pattern + r"(?!\s*(?:hai\s*)?\d)", text):
+            found.append(code)
+    if not found:
+        return None
+    return FieldCandidate(
+        name="conditions",
+        value=sorted(found),
+        span=(0, len(text)),
+        match_type="strict",
+    )
 
 
 def _weight(text: str) -> FieldCandidate | None:
@@ -400,6 +473,8 @@ class NameGuess:
 
     candidate: FieldCandidate | None = None
     kin_reference: dict[str, str | None] | None = None
+    # Conditions the note says are over; the client drops them from the profile.
+    resolved_conditions: tuple[str, ...] = ()
 
 
 def _tokens(raw: str) -> list[tuple[str, int]]:
@@ -845,6 +920,8 @@ def extract(raw: str, today: date) -> Extraction:
     _add(candidates, _int_field("baby_age_days", BABY_DAYS_RE, text))
     _add(candidates, _blood_pressure(text))
     _add(candidates, _weight(text))
+    _add(candidates, _blood_sugar(text))
+    _add(candidates, _conditions(text))
     _add(candidates, _symptoms(text))
     _add(candidates, _next_visit(text, today))
 
@@ -853,4 +930,5 @@ def extract(raw: str, today: date) -> Extraction:
         candidates=candidates,
         visit_kind=lexicon.detect_visit_kind(text),
         kin_reference=person.kin_reference,
+        resolved_conditions=_cured_conditions(text),
     )

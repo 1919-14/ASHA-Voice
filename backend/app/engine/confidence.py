@@ -58,6 +58,15 @@ def display_value(name: str, value: Any) -> str:
         return f"{value['sys']}/{value['dia']}"
     if name == "symptoms":
         return ", ".join(str(code) for code in value)
+    if name == "conditions":
+        labels = {
+            "diabetes": "Sugar",
+            "hypertension": "BP",
+            "thyroid": "Thyroid",
+            "stroke": "Stroke",
+            "heart_attack": "Heart attack",
+        }
+        return ", ".join(labels.get(str(code), str(code)) for code in value)
     if isinstance(value, bool):
         return "yes" if value else "no"
     if isinstance(value, int | float):
