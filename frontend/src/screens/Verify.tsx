@@ -45,9 +45,13 @@ export default function Verify({
 
   const submitTyped = (event: FormEvent) => {
     event.preventDefault();
-    if (!field) return;
+    // A read-back can ask for a field the extractor never produced, such as a
+    // missing name or BP. The typed answer is the only way to supply it, so the
+    // parse target comes from the plan when the field list has nothing to match.
+    const target = field?.field.name ?? readback?.field;
+    if (!target) return;
     // Typing is the universal correction path: a name has no keypad.
-    const parsed = parseCorrection(field.field.name, typed);
+    const parsed = parseCorrection(target, typed);
     if (!parsed) {
       setInvalid(true);
       return;

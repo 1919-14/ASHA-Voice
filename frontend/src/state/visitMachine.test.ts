@@ -555,3 +555,29 @@ describe("reset and settings", () => {
     expect(visitReducer(state, { type: "CANCEL" })).toBe(state);
   });
 });
+
+describe("a field the plan asks for but the extractor did not produce", () => {
+  it("stores a typed answer instead of dropping it", () => {
+    const payload = response({
+      fields: [
+        field("bp", { value: { sys: 150, dia: 100 }, display: "150/100", status: "amber" }),
+      ],
+      readback_plan: [readback("name")],
+    });
+    const state = toVerifying(payload);
+    expect(state.fields.some((entry) => entry.field.name === "name")).toBe(false);
+
+    const next = visitReducer(state, {
+      type: "ANSWER",
+      intent: "correct",
+      value: "Sunita",
+      display: "Sunita",
+    });
+
+    const name = next.fields.find((entry) => entry.field.name === "name");
+    expect(name?.value).toBe("Sunita");
+    expect(name?.resolved).toBe(true);
+    // The only question is settled, so the visit moves on to the danger re-check.
+    expect(next.phase).toBe("checking");
+  });
+});
