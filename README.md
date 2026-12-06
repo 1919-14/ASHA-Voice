@@ -264,7 +264,7 @@ node scripts/browser_check.mjs voice     # silent answer-by-voice keeps the read
 
 ## How it works
 
-![ASHA-Voice architecture: capture, understand, extract, decide, ask and check, then confirm](docs/figs/architecture.svg)
+[![ASHA-Voice architecture: capture, understand, extract, decide, ask and check, then confirm](docs/figs/architecture.png)](docs/figs/architecture.svg)
 
 Six stages, one request contract. The browser captures and confirms; the API extracts,
 scores and checks. The core is a rule engine, not a model: deterministic, testable, no
@@ -291,6 +291,20 @@ screens render `state.phase` and never decide the next step themselves.
 6. **Confirm (browser).** Only uncertain fields are spoken, with yes/no, keypad or voice
    correction and **Kyun?** for the reason. A red field cannot be saved unconfirmed. The
    visit is stored in IndexedDB and queued until sync.
+
+### Under the hood, stage by stage
+
+| Stage | Where the code lives | What actually happens |
+|---|---|---|
+| Capture | `frontend/src/App.tsx`, `hooks/useSpeechRecognition.ts` | Every phrase is kept until Done; the request carries the transcript, up to 3 alternatives, one utterance confidence, language, noise, today, the last visit and local hints. |
+| Understand | `backend/app/nlp/ngram.py`, `normalizer.py`, `api/extract.py` | Rerank alternatives with 0.45 ASR + 0.45 trigram + 0.10 plausibility; normalise number words, spellings, BP separators and symptoms; apply device aliases before rules. |
+| Extract | `backend/app/nlp/extractor.py` | Deterministic regex + lexicon candidates for every field, with span, strict/loose match, score and notes. The first candidate per field wins; unknown villages are kept for read-back. |
+| Decide | `engine/confidence.py`, `engine/cascade.py`, `llm/merge.py` | `0.35*ASR + 0.25*match + 0.20*agreement + 0.20*lexicon`, ×0.9 for risk-bearing numbers. Green ≥0.85 (noisy 0.92), amber ≥0.60. Tagger only for a missing name; optional LLM only if still unsettled; rules stay authoritative. |
+| Ask & check | `engine/planner.py`, `audit.py`, `rules.py`, `trends.py` | Only non-green fields are planned, riskiest first, capped at 4. With spare room, 5% of green fields are audited. Danger rules run here and again on confirmed values; cross-visit changes are separate quiet notices. |
+| Confirm & save | `state/visitMachine.ts`, `lib/storage.ts`, `lib/learning.ts` | A pure reducer handles yes/no/correction/keypad; two unclear answers open the keypad; any unresolved red field must be fixed. Save writes IndexedDB first, then queues sync; corrections update the local hint store. |
+
+For the exact formulas, thresholds, file functions and a worked example with real output,
+see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 **The loop that compounds:** corrections from a saved visit become aliases and confirmed
 names in the local store. The next request carries them as hints; the API never stores
