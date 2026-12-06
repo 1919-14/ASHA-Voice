@@ -154,6 +154,22 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
 - `prior` is ignored unless the normalised name and village match the current note, so
   sending the newest saved visit is safe.
 
+## Additive: config-driven measurements (D-036)
+
+`POST /api/extract` may return fields beyond the original field list when a configured
+measurement is present, for example `temp_c`, `heart_rate`, `spo2` or
+`respiratory_rate`. These fields carry optional `label_en`, `label_hinglish` and `unit`
+alongside the normal `name`, `value`, `display`, `confidence`, `status`, `reasons` and
+`needs_readback`. Older clients ignore the labels and fall back to the field name.
+
+`POST /api/answer` accepts any of these field names and parses a spoken numeric answer
+with the measurement's own parser. Unknown field names return `unclear`, not a 422.
+
+If a note records a symptom that requires a measurement (`fever` requires `temp_c`) and
+the measurement is missing, the read-back plan includes a non-skippable question for it.
+Temperature is stored in Celsius; an explicit Fahrenheit unit, or an unstated value
+above 45, is converted and noted.
+
 ## Additive: simulated federated analytics (FED-2)
 
 `POST /api/fed/report` accepts `{"device_id": "...", "epsilon": 1.0, "entries":

@@ -14,6 +14,7 @@ from typing import Any
 
 from app.engine import calibration, config, reasons
 from app.engine.confidence import ScoredField
+from app.nlp import measurements
 
 READBACK_CAP = 4
 
@@ -85,6 +86,9 @@ def _symptoms_text(value: Any) -> str:
 
 def prompt_hinglish(field: ScoredField) -> str:
     name, value, display = field.name, field.value, field.display
+    measured = measurements.prompt(name, "hinglish", display)
+    if measured is not None:
+        return measured
     if name == "bp":
         return f"BP {value['sys']} by {value['dia']}, sahi hai?"
     if name == "weight_kg":
@@ -112,6 +116,9 @@ def prompt_hinglish(field: ScoredField) -> str:
 
 def prompt_english(field: ScoredField) -> str:
     name, value, display = field.name, field.value, field.display
+    measured = measurements.prompt(name, "en", display)
+    if measured is not None:
+        return measured
     if name == "bp":
         return f"Was the blood pressure {value['sys']} over {value['dia']}?"
     if name == "weight_kg":

@@ -17,6 +17,10 @@ export interface Health {
 
 export interface FieldOut {
   name: string;
+  /** DYNAMIC: labels supplied by the measurement registry; absent on old payloads. */
+  label_en?: string | null;
+  label_hinglish?: string | null;
+  unit?: string | null;
   value: unknown;
   display: string;
   confidence: number;
@@ -202,6 +206,9 @@ export function isoToday(now: Date = new Date()): string {
 
 export interface RecordField {
   name: string;
+  label_en?: string | null;
+  label_hinglish?: string | null;
+  unit?: string | null;
   value: unknown;
   display: string;
   status: string;

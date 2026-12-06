@@ -16,6 +16,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from app.nlp import measurements
+
 RULES_DIR = Path(__file__).resolve().parent.parent / "rules"
 
 
@@ -80,8 +82,11 @@ def is_plausible(name: str, value: Any, today: date) -> bool:
     """Could this value occur in a real visit?
 
     Unknown fields are accepted: this layer rejects nonsense, it does not police
-    fields it has no range for.
+    fields it has no range for. Configured measurements carry their own range.
     """
+    measured = measurements.is_plausible(name, value)
+    if measured is not None:
+        return measured
     rules = plausibility_rules()
     rule = rules.get(name)
     if rule is None:

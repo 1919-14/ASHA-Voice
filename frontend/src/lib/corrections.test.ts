@@ -12,6 +12,14 @@ describe("parseCorrection", () => {
     expect(parseCorrection("bp", "120-80")?.display).toBe("120/80");
   });
 
+  it("normalises a typed temperature to Celsius", () => {
+    expect(parseCorrection("temp_c", "102")).toEqual({ value: 38.9, display: "38.9°C" });
+    expect(parseCorrection("temp_c", "38.5 C")).toEqual({
+      value: 38.5,
+      display: "38.5°C",
+    });
+  });
+
   it("reads a name as text, which the keypad could never do", () => {
     expect(parseCorrection("name", "Ram")?.value).toBe("Ram");
     expect(parseCorrection("village", "Kodariya")?.value).toBe("Kodariya");

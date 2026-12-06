@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import type { RecordField, VisitRecord } from "../api/types";
-import type { Copy } from "../i18n";
+import { fieldLabel, type Copy } from "../i18n";
+import type { Lang } from "../api/types";
 import { parseCorrection } from "../lib/corrections";
 
 export interface RecordsProps {
@@ -138,7 +139,7 @@ export default function Records({
                         <p className="screen__hint">{copy.recordEditHint}</p>
                         {record.fields.map((field) => (
                           <label key={field.name} className="record__field">
-                            <span>{field.name}</span>
+                            <span>{fieldLabel(field, record.lang as Lang)}</span>
                             <input
                               className="typing__input"
                               value={draft[field.name] ?? field.display}
@@ -181,7 +182,7 @@ export default function Records({
                       <ul className="record__values">
                         {record.fields.map((field) => (
                           <li key={field.name}>
-                            <span>{field.name}</span>
+                            <span>{fieldLabel(field, record.lang as Lang)}</span>
                             <span>{field.display}</span>
                           </li>
                         ))}

@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Literal
 
-from app.nlp import honorifics, lexicon
+from app.nlp import honorifics, lexicon, measurements
 from app.nlp.normalizer import NormalizedText, normalize
 from app.nlp.patterns import END, START
 from app.nlp.phonetic import phonetic_key, transliterate
@@ -924,6 +924,19 @@ def extract(raw: str, today: date) -> Extraction:
     _add(candidates, _conditions(text))
     _add(candidates, _symptoms(text))
     _add(candidates, _next_visit(text, today))
+    # Config-driven measurements: adding a vital is a JSON edit, not a new branch
+    # here. The first match per field wins, like every other candidate.
+    for found in measurements.parse_all(text):
+        _add(
+            candidates,
+            FieldCandidate(
+                name=found.name,
+                value=found.value,
+                span=found.span,
+                match_type="strict",
+                notes=found.notes,
+            ),
+        )
 
     return Extraction(
         normalized=normalized,

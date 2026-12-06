@@ -566,8 +566,23 @@ const FIELD_LABELS: Record<string, { hinglish: string; en: string }> = {
   temp_c: { hinglish: "Bukhar (°C)", en: "Temperature (°C)" },
 };
 
-/** Human name for a field, falling back to the raw key rather than hiding it. */
-export function fieldLabel(name: string, lang: Lang): string {
+type LabelledField = {
+  name: string;
+  label_en?: string | null;
+  label_hinglish?: string | null;
+};
+
+/**
+ * Human name for a field. Config-driven measurements carry their labels from the
+ * server, so adding a vital is not also a frontend release. Unknown fields fall
+ * back to the raw key rather than disappearing.
+ */
+export function fieldLabel(field: string | LabelledField, lang: Lang): string {
+  const name = typeof field === "string" ? field : field.name;
+  if (typeof field !== "string") {
+    const supplied = lang === "en" ? field.label_en : field.label_hinglish;
+    if (supplied) return supplied;
+  }
   const entry = FIELD_LABELS[name];
   if (!entry) return name;
   return lang === "en" ? entry.en : entry.hinglish;

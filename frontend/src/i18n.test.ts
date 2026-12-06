@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { copyFor } from "./i18n";
+import { copyFor, fieldLabel } from "./i18n";
 import { SAMPLES } from "./samples";
 
 const DEVANAGARI = /[\u0900-\u097F]/;
@@ -44,5 +44,21 @@ describe("Hindi copy", () => {
 
   it("keeps Hinglish as Hinglish, not Hindi", () => {
     expect(copyFor("hinglish").language).toBe("Bhasha");
+  });
+});
+
+describe("dynamic field labels", () => {
+  it("uses labels supplied by the measurement registry", () => {
+    const field = {
+      name: "temp_c",
+      label_en: "Temperature",
+      label_hinglish: "Bukhar (temp)",
+    };
+    expect(fieldLabel(field, "en")).toBe("Temperature");
+    expect(fieldLabel(field, "hinglish")).toBe("Bukhar (temp)");
+  });
+
+  it("falls back to the raw key for a field it has never seen", () => {
+    expect(fieldLabel("blood_lactate", "en")).toBe("blood_lactate");
   });
 });

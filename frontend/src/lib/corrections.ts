@@ -6,6 +6,8 @@
  * shapes: "120/80", "120 by 80", "55.5", "sar dard, bukhar".
  */
 
+import { parseTemperature } from "./temperature";
+
 export interface Correction {
   value: unknown;
   display: string;
@@ -16,6 +18,10 @@ const NUMERIC = new Set([
   "pregnancy_weeks",
   "baby_age_days",
   "weight_kg",
+  "temp_c",
+  "heart_rate",
+  "spo2",
+  "respiratory_rate",
 ]);
 
 export function parseCorrection(field: string, text: string): Correction | null {
@@ -38,6 +44,10 @@ export function parseCorrection(field: string, text: string): Correction | null 
       .filter(Boolean);
     if (codes.length === 0) return null;
     return { value: codes, display: codes.join(", ") };
+  }
+
+  if (field === "temp_c") {
+    return parseTemperature(trimmed);
   }
 
   if (NUMERIC.has(field)) {

@@ -23,6 +23,7 @@ from app.engine.rules import evaluate_danger, is_plausible
 from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
+from app.nlp import measurements
 from app.nlp.extractor import FieldCandidate, extract
 from app.nlp.ngram import rescore
 from app.schemas import (
@@ -323,6 +324,23 @@ def extract_response(
                 )
             )
 
+    # A recorded symptom can require a measurement. "Fever" without a
+    # temperature is an incomplete fever record, so ask for it now. The field is
+    # added by the normal read-back answer path and stored like any other.
+    for required in measurements.required_for_symptoms(values.get("symptoms")):
+        if has(required.name):
+            continue
+        asks.append(
+            ReadbackItem(
+                field=required.name,
+                prompt_hinglish=required.missing_prompt("hinglish"),
+                prompt_en=required.missing_prompt("en"),
+                priority=1,
+                why_hinglish=reasons.REASONS["measurement_missing"][0],
+                why_en=reasons.REASONS["measurement_missing"][1],
+            )
+        )
+
     # Nothing extracted at all means the note was junk, not a visit with holes.
     # That case keeps the "nothing found" path instead of interrogating the worker.
     if asks and scored:
@@ -394,6 +412,9 @@ def extract_response(
                     if calibration.available()
                     else None
                 ),
+                label_en=measurements.label(field.name, "en"),
+                label_hinglish=measurements.label(field.name, "hinglish"),
+                unit=measurements.unit(field.name),
             )
             for field in scored
         ],
@@ -445,7 +466,7 @@ def extract_response(
     )
 
 
-@router.post("/extract", response_model=ExtractResponse)
+@router.post("/extract", response_model=ExtractResponse, response_model_exclude_none=True)
 def post_extract(request: ExtractRequest, http_request: Request) -> ExtractResponse:
     """HTTP entry point: the client address is available for the AI rate limit."""
     return extract_response(request, http_request)

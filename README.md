@@ -54,6 +54,11 @@ What works right now:
   interval from `GET /api/quality` rather than one unqualified number;
 - a cost-aware rules → tagger → optional-LLM cascade, with `meta.tiers_used` showing which
   tier actually ran, and a benchmark kit ready for consented real recordings;
+- config-driven measurements: temperature, heart rate, SpO₂ and breathing rate are
+  extracted from the note, read back and stored like any other field; adding a vital is
+  a JSON entry, not a new code path;
+- a fever with no temperature is treated as incomplete and asks **“Temperature kitna
+  tha?”** before the record can continue;
 - a **Madad / Help** tab that explains the loop in the chosen language, with numbered
   markers over real screenshots of every screen.
 
@@ -87,6 +92,7 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 | ASR alternatives are reranked with a domain trigram model before extraction | 61.0% first choice, 61.0% rescored, 61.3% oracle on 90 simulated cases; shipped as plumbing, **no gain claimed** (D-031) |
 | A small perceptron tagger is a recovery tier, not a replacement for rules | 96.1% entity F1 on held-out synthetic text, but 59.5% name/village F1 on the 84 messy fixtures vs 100% rules, so it only runs in the cascade (D-032) |
 | Rules → tagger → optional model is a measured cost curve | 66.7% of simulated visits called the model at 0.85; 33.3% never left the rules; 100% name/BP accuracy; messy fixtures called it on 13.1% (D-032) |
+| Measurements are data, not hardcoded branches | "sugar 250, BP 140/100, fever 120 degree" records sugar 250, BP 140/100 and **48.9°C** (120°F converted), all read back; temperature, heart rate, SpO₂ and breathing rate come from one JSON registry (`docs/ARCHITECTURE.md`, D-036) |
 | Anonymous correction counts can be shared, off by default, only for 3+ reporting devices | 0% published with no sharing, 30.8–35.5% true-key coverage at epsilon 1/2/5, 100% centralised upper bound; simulation, no secure aggregation (D-034) |
 | A consented real-speech benchmark can be run without building tooling | `tools/benchmark/` recorder + 10-minute script + scorer; **no human recordings or WER yet** (`docs/BENCHMARK_RESULTS.md`, D-035) |
 
@@ -298,9 +304,9 @@ screens render `state.phase` and never decide the next step themselves.
 |---|---|---|
 | Capture | `frontend/src/App.tsx`, `hooks/useSpeechRecognition.ts` | Every phrase is kept until Done; the request carries the transcript, up to 3 alternatives, one utterance confidence, language, noise, today, the last visit and local hints. |
 | Understand | `backend/app/nlp/ngram.py`, `normalizer.py`, `api/extract.py` | Rerank alternatives with 0.45 ASR + 0.45 trigram + 0.10 plausibility; normalise number words, spellings, BP separators and symptoms; apply device aliases before rules. |
-| Extract | `backend/app/nlp/extractor.py` | Deterministic regex + lexicon candidates for every field, with span, strict/loose match, score and notes. The first candidate per field wins; unknown villages are kept for read-back. |
+| Extract | `backend/app/nlp/extractor.py`, `nlp/measurements.py`, `data/measurements.json` | Deterministic regex + lexicon candidates for every field, plus config-driven measurements (temperature, heart rate, SpO₂, breathing rate). The first candidate per field wins; unknown villages are kept for read-back. |
 | Decide | `engine/confidence.py`, `engine/cascade.py`, `llm/merge.py` | `0.35*ASR + 0.25*match + 0.20*agreement + 0.20*lexicon`, ×0.9 for risk-bearing numbers. Green ≥0.85 (noisy 0.92), amber ≥0.60. Tagger only for a missing name; optional LLM only if still unsettled; rules stay authoritative. |
-| Ask & check | `engine/planner.py`, `audit.py`, `rules.py`, `trends.py` | Only non-green fields are planned, riskiest first, capped at 4. With spare room, 5% of green fields are audited. Danger rules run here and again on confirmed values; cross-visit changes are separate quiet notices. |
+| Ask & check | `engine/planner.py`, `audit.py`, `rules.py`, `trends.py`, `api/extract.py` | Only non-green fields are planned, riskiest first, capped at 4. A recorded fever with no temperature adds “Temperature kitna tha?”. With spare room, 5% of green fields are audited. Danger rules run here and again on confirmed values; cross-visit changes are separate quiet notices. |
 | Confirm & save | `state/visitMachine.ts`, `lib/storage.ts`, `lib/learning.ts` | A pure reducer handles yes/no/correction/keypad; two unclear answers open the keypad; any unresolved red field must be fixed. Save writes IndexedDB first, then queues sync; corrections update the local hint store. |
 
 For the exact formulas, thresholds, file functions and a worked example with real output,

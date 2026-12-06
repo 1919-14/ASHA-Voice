@@ -98,7 +98,7 @@ def update_record(
     return RecordUpdated(id=record_id, updated=updated)
 
 
-@router.get("/records", response_model=RecordsResponse)
+@router.get("/records", response_model=RecordsResponse, response_model_exclude_none=True)
 def list_records(
     store: Annotated[Store, Depends(get_store)],
 ) -> RecordsResponse:

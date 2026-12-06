@@ -149,6 +149,24 @@ keeps the first candidate for each field (`_add` only writes when the name is ab
 Each `FieldCandidate` carries `span`, `match_type` (`strict`/`loose`), `match_score`,
 optional `llm_agreement` and notes. Candidates are **not** facts yet.
 
+### 6.1 Measurements are configuration, not code
+
+Hardcoding a branch per vital does not scale, and dropping a value because no field was
+invented for it is worse. Measurements therefore live in
+[`app/data/measurements.json`](../backend/app/data/measurements.json) and
+[`app/nlp/measurements.py`](../backend/app/nlp/measurements.py) loads them.
+
+Each entry supplies its English/Hinglish labels, unit, plausibility range, regex
+patterns, read-back prompts and a missing-value prompt. Today the registry covers
+`temp_c`, `heart_rate`, `spo2` and `respiratory_rate`; adding another is a JSON edit.
+Extraction, scoring, display, planning, answer parsing and persisted labels all read the
+same registry, so a new measurement does not need a new frontend field map.
+
+Temperature is canonicalised to Celsius. An explicit Fahrenheit unit, or a value above
+45 with no unit, is converted and noted. This is why “fever 120 degree” becomes
+`48.9°C` rather than disappearing; if the value is outside the configured range it is
+red and must be corrected, never silently accepted.
+
 ## 7. Stage 4 — Decide (`app/engine/confidence.py`, `cascade.py`, `llm/merge.py`)
 
 ### 7.1 Score
@@ -211,6 +229,12 @@ Prompts are generated in Hinglish and English from the field and value, and the 
 comes from the field's reasons (`reasons.why`). Missing name is always added; missing BP
 or sugar is added only when the patient's profile/conditions make it relevant. A
 condition ask can be skipped only with a reason, and that reason is saved.
+
+The registry can also declare that a symptom requires a measurement. `fever` requires
+`temp_c`: if the note says “bukhar” but gives no temperature, the plan asks
+**“Temperature kitna tha?”** with the reason `measurement_missing`. That question is not
+skippable. The answer is parsed by the same measurement config and added to the record,
+so a fever cannot produce a fever-only entry with no temperature.
 
 ### 8.2 Audits (POL-4)
 
@@ -289,10 +313,12 @@ and the server cannot verify that a device actually added noise.
 3. **Only uncertainty is asked.** Non-green fields plus at most one 5% audit; hard cap 4.
 4. **No fake precision.** No per-word ASR confidence, and an uncalibrated score is never
    shown as a probability.
-5. **Optional means optional.** LLM/tagger failures leave the rule result standing.
-6. **Local first.** The record is saved on the device before sync; the queue clears only
+5. **A symptom that requires a measurement asks for it.** Fever without a temperature is
+   an incomplete record, not a finished one.
+6. **Optional means optional.** LLM/tagger failures leave the rule result standing.
+7. **Local first.** The record is saved on the device before sync; the queue clears only
    on a server answer.
-7. **Measured or labelled.** Every number in the docs is either reproduced by a script or
+8. **Measured or labelled.** Every number in the docs is either reproduced by a script or
    explicitly marked simulated.
 
 ## 13. Code map
@@ -303,6 +329,7 @@ and the server cannot verify that a device actually added noise.
 | Request/response types, client | `frontend/src/api/types.ts`, `frontend/src/api/client.ts` |
 | Reranking | `backend/app/nlp/ngram.py` |
 | Normalisation, numbers, lexicon | `backend/app/nlp/normalizer.py`, `numbers.py`, `lexicon.py`, `phonetic.py` |
+| Dynamic measurements | `backend/app/data/measurements.json`, `backend/app/nlp/measurements.py` |
 | Extraction, candidates | `backend/app/nlp/extractor.py` |
 | Confidence, status, calibration | `backend/app/engine/confidence.py`, `calibration.py`, `config.py` |
 | Tagger, cascade, LLM merge | `backend/app/nlp/tagger.py`, `backend/app/engine/cascade.py`, `backend/app/llm/merge.py` |
@@ -335,3 +362,7 @@ and the server cannot verify that a device actually added noise.
 - FED-2 is a simulation with a k threshold, not secure aggregation.
 - Extraction needs the API container; **offline** covers saving and sync, not extraction.
 - Danger rules are illustrative demo rules, not clinical guidance.
+- Dynamic measurements are single-valued per visit today: “BP 140/100, then 150/90” keeps
+  the first reading. Repeated/time-series readings need an explicit representation.
+- Temperature unit inference uses 45°C as the boundary: a number above it is treated as
+  Fahrenheit. An explicit unit always wins.

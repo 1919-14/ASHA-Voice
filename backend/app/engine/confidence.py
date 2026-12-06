@@ -18,6 +18,7 @@ from datetime import date
 from typing import Any
 
 from app.engine import config
+from app.nlp import measurements
 from app.nlp.extractor import FieldCandidate, extract
 from app.nlp.numbers import render_number
 
@@ -54,6 +55,9 @@ class ScoredField:
 
 def display_value(name: str, value: Any) -> str:
     """How a value is shown and spoken."""
+    measured = measurements.display_value(name, value)
+    if measured is not None:
+        return measured
     if name == "bp":
         return f"{value['sys']}/{value['dia']}"
     if name == "symptoms":
@@ -170,7 +174,10 @@ def score_candidate(
     )
 
     penalty = 1.0
-    if candidate.name in config.RISK_BEARING_NUMERALS:
+    if (
+        candidate.name in config.RISK_BEARING_NUMERALS
+        or measurements.is_measurement(candidate.name)
+    ):
         penalty = config.NUMERAL_PENALTY
         reasons.append("numeral_penalty")
 

@@ -17,7 +17,7 @@ from app.nlp import lexicon
 from app.nlp.numbers import devanagari_digits_to_ascii, replace_number_words
 
 # Punctuation that carries no meaning here. "Danda" is the Devanagari full stop.
-PUNCTUATION_RE = re.compile(r"[,.!?;:\u0964\"'()\[\]{}]")
+PUNCTUATION_RE = re.compile(r"[,!?;:\u0964\"'()\[\]{}]")
 SPACE_RE = re.compile(r"\s+")
 
 # A blood pressure spoken as "150 by 100", "150 bai 100", "150 ke upar 100",
@@ -48,6 +48,7 @@ def normalize(raw: str) -> NormalizedText:
     # Devanagari digits first, so the punctuation and number passes see ASCII.
     text = devanagari_digits_to_ascii(text)
     text = PUNCTUATION_RE.sub(" ", text)
+    text = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", text)
     text = SPACE_RE.sub(" ", text).strip()
 
     # Symptoms before numbers: "doodh nahi pee raha" must not be read as a number

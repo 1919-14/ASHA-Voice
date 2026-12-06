@@ -1,0 +1,71 @@
+{
+  "_note": "Add a measurement here, not in Python. Patterns run on normalised text and must expose the value as group 1 and an optional unit as group 2. Ranges are plausibility bounds, not clinical advice.",
+  "measurements": {
+    "temp_c": {
+      "label_en": "Temperature",
+      "label_hinglish": "Bukhar (temp)",
+      "unit": "°C",
+      "value_type": "decimal",
+      "min": 30,
+      "max": 50,
+      "patterns": [
+        "(?:temperature|temp|fever)\\s*(?:is|hai|:)?\\s*(\\d{2,3}(?:\\.\\d+)?)\\s*(?:degree|deg|°)?\\s*(c|f|celsius|fahrenheit)?",
+        "(?:तापमान|बुखार|बुख़ार)\\s*(?:है|:)?\\s*(\\d{2,3}(?:\\.\\d+)?)\\s*(?:डिग्री)?\\s*(c|f)?"
+      ],
+      "prompt_en": "Was the temperature {display}?",
+      "prompt_hinglish": "Temperature {display}, sahi hai?",
+      "missing_prompt_en": "What was the temperature?",
+      "missing_prompt_hinglish": "Temperature kitna tha?"
+    },
+    "heart_rate": {
+      "label_en": "Heart rate",
+      "label_hinglish": "Dhadkan (bpm)",
+      "unit": "bpm",
+      "value_type": "integer",
+      "min": 30,
+      "max": 250,
+      "patterns": [
+        "(?:heart\\s*rate|pulse|dhadkan|धड़कन)\\s*(?:is|hai|:)?\\s*(\\d{2,3})\\s*(?:bpm|per\\s*minute)?"
+      ],
+      "prompt_en": "Was the heart rate {display}?",
+      "prompt_hinglish": "Dhadkan {display}, sahi hai?",
+      "missing_prompt_en": "What was the heart rate?",
+      "missing_prompt_hinglish": "Dhadkan kitni thi?"
+    },
+    "spo2": {
+      "label_en": "SpO2",
+      "label_hinglish": "Oxygen (SpO2)",
+      "unit": "%",
+      "value_type": "integer",
+      "min": 50,
+      "max": 100,
+      "patterns": [
+        "(?:spo2|sp\\s*o2|oxygen\\s*saturation|oxygen|o2\\s*sat|ऑक्सीजन)\\s*(?:is|hai|:)?\\s*(\\d{2,3})\\s*%?"
+      ],
+      "prompt_en": "Was the oxygen saturation {display}?",
+      "prompt_hinglish": "Oxygen {display}, sahi hai?",
+      "missing_prompt_en": "What was the oxygen saturation?",
+      "missing_prompt_hinglish": "Oxygen kitna tha?"
+    },
+    "respiratory_rate": {
+      "label_en": "Respiratory rate",
+      "label_hinglish": "Saans ki gati",
+      "unit": "/min",
+      "value_type": "integer",
+      "min": 5,
+      "max": 80,
+      "patterns": [
+        "(?:respiratory\\s*rate|breathing\\s*rate|saans\\s*ki\\s*gati|श्वसन\\s*दर)\\s*(?:is|hai|:)?\\s*(\\d{1,2})\\s*(?:per\\s*minute|/min)?"
+      ],
+      "prompt_en": "Was the breathing rate {display}?",
+      "prompt_hinglish": "Saans ki gati {display}, sahi hai?",
+      "missing_prompt_en": "What was the breathing rate?",
+      "missing_prompt_hinglish": "Saans ki gati kitni thi?"
+    }
+  },
+  "required_with_symptoms": {
+    "fever": [
+      "temp_c"
+    ]
+  }
+}
