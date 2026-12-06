@@ -9,6 +9,8 @@ export interface VerifyProps {
   state: VisitState;
   copy: Copy;
   micSupported: boolean;
+  /** Kyun? speaks the reason; without a voice the sentence is already on screen. */
+  voiceAvailable: boolean;
   onSpeakAgain: () => void;
   onWhy: () => void;
   onYes: () => void;
@@ -24,6 +26,7 @@ export default function Verify({
   state,
   copy,
   micSupported,
+  voiceAvailable,
   onSpeakAgain,
   onWhy,
   onYes,
@@ -132,7 +135,12 @@ export default function Verify({
         </button>
 
         {why ? (
-          <button type="button" className="pill pill--outline" onClick={onWhy}>
+          <button
+            type="button"
+            className="pill pill--outline"
+            onClick={onWhy}
+            disabled={!voiceAvailable}
+          >
             {copy.whyLabel}
           </button>
         ) : null}
