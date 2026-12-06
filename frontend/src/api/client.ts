@@ -17,6 +17,8 @@ import type {
   DangerResponse,
   ExtractRequest,
   ExtractResponse,
+  FedLexicon,
+  FedReport,
   Health,
   MetricsResponse,
   QualityResponse,
@@ -97,6 +99,18 @@ export function fetchRecords(): Promise<RecordsResponse> {
 
 export function fetchMetrics(): Promise<MetricsResponse> {
   return requestJson<MetricsResponse>("/api/metrics");
+}
+
+export function postFedReport(report: FedReport): Promise<{ accepted: number }> {
+  return requestJson<{ accepted: number }>("/api/fed/report", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(report),
+  });
+}
+
+export function fetchFedLexicon(): Promise<FedLexicon> {
+  return requestJson<FedLexicon>("/api/fed/lexicon");
 }
 
 export function fetchQuality(): Promise<QualityResponse> {

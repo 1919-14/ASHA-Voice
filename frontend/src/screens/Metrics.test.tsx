@@ -34,6 +34,8 @@ function renderMetrics(value: QualityResponse | null) {
       quality={value}
       learned={2}
       onForgetLearning={() => undefined}
+      sharing={false}
+      onToggleSharing={() => undefined}
       copy={copyFor("en")}
       onRefresh={() => undefined}
     />,

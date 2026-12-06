@@ -381,6 +381,43 @@ class SyncResponse(BaseModel):
     rejected: list[RejectedRecord] = Field(default_factory=list)
 
 
+class FedEntry(BaseModel):
+    """FED-2: one noisy count a simulated device reports."""
+
+    key: str = Field(min_length=1, max_length=100)
+    kind: str = Field(default="field", max_length=40)
+    count: int = Field(default=0, ge=0, le=100_000)
+
+
+class FedReport(BaseModel):
+    device_id: str = Field(min_length=1, max_length=100)
+    epsilon: float = Field(default=1.0, gt=0, le=100)
+    entries: list[FedEntry] = Field(default_factory=list, max_length=100)
+
+
+class FedReportAck(BaseModel):
+    accepted: int
+    device_id: str
+
+
+class FedLexiconEntry(BaseModel):
+    key: str
+    kind: str
+    devices: int
+    count: int
+
+
+class FedLexiconResponse(BaseModel):
+    """Only entries reported by at least `k` devices are published."""
+
+    entries: list[FedLexiconEntry] = Field(default_factory=list)
+    devices: int = 0
+    threshold: int = 3
+    note: str = (
+        "Simulated federated analytics: noisy local counts, no secure aggregation."
+    )
+
+
 class QualityResponse(BaseModel):
     """POL-4: estimated silent-error rate among accepted fields."""
 

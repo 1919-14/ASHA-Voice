@@ -117,6 +117,9 @@ export interface Copy {
   learnedEmpty: string;
   learnedCountLabel: string;
   forgetLearning: string;
+  shareLabel: string;
+  shareToggle: string;
+  shareHint: string;
   noApi: string;
   editField: string;
   saveEdit: string;
@@ -250,6 +253,9 @@ const HINGLISH: Copy = {
   learnedEmpty: "Abhi kuch nahi seekha.",
   learnedCountLabel: "confirm kiye naam/gaon ya spelling",
   forgetLearning: "Seekha hua bhool jayein",
+  shareLabel: "Ginti share karein (simulation)",
+  shareToggle: "Ginti share karein",
+  shareHint: "Band rehta hai. Chalu karne par sirf ginti jaati hai, naam nahi. Teen device se kam par kuch publish nahi hota. Yeh federated learning nahi hai.",
   noApi: "no API",
   editField: "Badlein",
   saveEdit: "Save karein",
@@ -383,6 +389,9 @@ const ENGLISH: Copy = {
   learnedEmpty: "Nothing learned yet.",
   learnedCountLabel: "confirmed names, villages or spellings",
   forgetLearning: "Forget learned corrections",
+  shareLabel: "Share counts (simulation)",
+  shareToggle: "Share anonymous correction counts",
+  shareHint: "Off by default. When on, only counts leave this device, never names. Nothing is published from fewer than three devices. This is analytics, not federated learning.",
   noApi: "no API",
   editField: "Edit",
   saveEdit: "Save",
@@ -479,6 +488,9 @@ const HINDI: Copy = {
   learnedEmpty: "अभी कुछ नहीं सीखा।",
   learnedCountLabel: "पुष्ट नाम, गाँव या वर्तनी",
   forgetLearning: "सीखा हुआ भुला दें",
+  shareLabel: "गिनती साझा करें (सिमुलेशन)",
+  shareToggle: "बिना नाम की गिनती साझा करें",
+  shareHint: "डिफ़ॉल्ट रूप से बंद। चालू करने पर सिर्फ़ गिनती जाती है, नाम नहीं। तीन से कम डिवाइस पर कुछ प्रकाशित नहीं होता। यह फ़ेडरेटेड लर्निंग नहीं है।",
   headline: "बोलें। हम सुनेंगे।",
   subheadline: "विज़िट के बारे में बोलें, हम सिर्फ़ ज़रूरी बात पूछेंगे।",
   mic: "बोलें",

@@ -130,6 +130,32 @@ export interface PriorVisit {
 }
 
 /** FED-1: local corrections sent with a request. Optional and additive. */
+export interface FedEntry {
+  key: string;
+  kind: string;
+  count: number;
+}
+
+export interface FedReport {
+  device_id: string;
+  epsilon: number;
+  entries: FedEntry[];
+}
+
+export interface FedLexiconEntry {
+  key: string;
+  kind: string;
+  devices: number;
+  count: number;
+}
+
+export interface FedLexicon {
+  entries: FedLexiconEntry[];
+  devices: number;
+  threshold: number;
+  note: string;
+}
+
 export interface LexiconHints {
   aliases: Record<string, string>;
   names: string[];
