@@ -129,25 +129,56 @@ def extract_response(
 
     plan = list(plan_readbacks(scored))
     kin = extraction.kin_reference
-    if kin is not None and not any(field.name == "name" for field in scored):
-        # The note named the patient only through someone else. Ask for the name
-        # inside the same cap of four, before the risky fields it outranks.
-        head = kin.get("head")
-        relation = str(kin.get("relation") or "")
-        reference = f"{head} ki {relation}" if head else relation
-        plan = [
+
+    def has(field_name: str) -> bool:
+        return any(field.name == field_name for field in scored)
+
+    # Missing required fields are asked, not left blank. A record with no patient
+    # name or no blood pressure is not a record the worker can act on, and the
+    # worker is the only one who knows the answer. These asks share the cap of
+    # four with the risky fields; BP outranks everything, then the name.
+    asks: list[ReadbackItem] = []
+    if not has("bp"):
+        asks.append(
             ReadbackItem(
-                field="name",
-                prompt_hinglish=f"Mareez ka naam kya hai? ({reference})",
-                prompt_en=(
-                    f"What is the patient's name? (the {relation} of {head})"
-                    if head
-                    else f"What is the patient's name? (her {relation})"
-                ),
+                field="bp",
+                prompt_hinglish="BP kitna tha?",
+                prompt_en="What was the blood pressure?",
                 priority=1,
-            ),
-            *plan,
-        ][:READBACK_CAP]
+            )
+        )
+
+    if not has("name"):
+        if kin is not None:
+            head = kin.get("head")
+            relation = str(kin.get("relation") or "")
+            reference = f"{head} ki {relation}" if head else relation
+            asks.append(
+                ReadbackItem(
+                    field="name",
+                    prompt_hinglish=f"Mareez ka naam kya hai? ({reference})",
+                    prompt_en=(
+                        f"What is the patient's name? (the {relation} of {head})"
+                        if head
+                        else f"What is the patient's name? (her {relation})"
+                    ),
+                    priority=1,
+                )
+            )
+        else:
+            asks.append(
+                ReadbackItem(
+                    field="name",
+                    prompt_hinglish="Mareez ka naam kya hai?",
+                    prompt_en="What is the patient's name?",
+                    priority=1,
+                )
+            )
+
+    # Nothing extracted at all means the note was junk, not a visit with holes.
+    # That case keeps the "nothing found" path instead of interrogating the worker.
+    if asks and scored:
+        plan = [*asks, *plan][:READBACK_CAP]
         plan = [replace(item, priority=index + 1) for index, item in enumerate(plan)]
     alerts = evaluate_danger(
         {name: candidate.value for name, candidate in candidates.items()},

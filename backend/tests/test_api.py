@@ -89,7 +89,11 @@ class TestSamples:
 
     def test_sample_b_reads_back_the_baby_age(self) -> None:
         payload = extract(SAMPLE_B)
-        assert [item["field"] for item in payload["readback_plan"]] == ["baby_age_days"]
+        # The sample has no BP, and a missing required field is asked (PROD-3).
+        assert [item["field"] for item in payload["readback_plan"]] == [
+            "bp",
+            "baby_age_days",
+        ]
 
     def test_sample_c_raises_no_alert(self) -> None:
         assert extract(SAMPLE_C)["danger_alerts"] == []
