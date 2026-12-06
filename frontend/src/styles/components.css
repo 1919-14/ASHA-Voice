@@ -634,6 +634,14 @@
   color: var(--ink-muted);
 }
 
+.verify__why {
+  max-width: 46ch;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
 .verify__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1074,7 +1082,15 @@
     border-radius: var(--radius-lg);
   }
 
-  .verify__actions {
+  .verify__why {
+  max-width: 46ch;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.verify__actions {
     grid-template-columns: 1fr;
   }
 }

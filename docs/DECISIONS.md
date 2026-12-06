@@ -240,3 +240,9 @@ during the build.
 - **Decision:** inside the name resolver, a fuzzy score below 0.9 keeps the spoken words with a zero score, so the field is read back instead of renamed.
 - **Why:** inventing a person is worse than asking about one. "Sunitha" still resolves to Sunita (above 0.9); only the marginal matches change.
 - **Consequences:** slightly more read-backs for genuinely mispronounced names, which is the product's intended trade.
+
+## D-025: A reason is shown, not read out (PROD-1)
+- **Decision:** each read-back item carries `why_hinglish`/`why_en` from a fixed code-to-sentence map; the card always shows the sentence, and speech only happens on an explicit "Kyun?" tap.
+- **Why:** the read-back must stay one question. Appending the reason to every spoken prompt doubles its length and slows the visit, which is the cost this product exists to cut; the reason is there when the worker wants it.
+- **Order:** when a field has several codes, the most actionable one is shown first (`llm_rules_disagree`, then missing/kin, invalid, ASR, matching, numeral, noise, trend). A field with no code gets a generic sentence rather than an empty line.
+

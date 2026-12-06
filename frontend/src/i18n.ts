@@ -41,6 +41,7 @@ export interface Copy {
   needsCheck: string;
 
   hearAgain: string;
+  whyLabel: string;
   yes: string;
   no: string;
   answerByVoice: string;
@@ -159,6 +160,7 @@ const HINGLISH: Copy = {
   needsCheck: "Check karna hai",
 
   hearAgain: "Dobara sunein",
+  whyLabel: "Kyun?",
   yes: "Haan",
   no: "Nahi",
   answerByVoice: "Bolkar batao",
@@ -277,6 +279,7 @@ const ENGLISH: Copy = {
   needsCheck: "Needs a check",
 
   hearAgain: "Hear it again",
+  whyLabel: "Why?",
   yes: "Yes",
   no: "No",
   answerByVoice: "Answer by voice",
@@ -440,6 +443,7 @@ const HINDI: Copy = {
   confidence: "भरोसा",
   needsCheck: "जाँचना है",
   hearAgain: "दोबारा सुनें",
+  whyLabel: "क्यों?",
   yes: "हाँ",
   no: "नहीं",
   answerByVoice: "बोलकर बताएँ",

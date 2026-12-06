@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from app.engine import reasons
 from app.engine.confidence import ScoredField
 
 READBACK_CAP = 4
@@ -39,6 +40,9 @@ class ReadbackItem:
     prompt_hinglish: str
     prompt_en: str
     priority: int
+    # PROD-1: why this field is being asked. Shown on screen; spoken only on tap.
+    why_hinglish: str = ""
+    why_en: str = ""
 
 
 def risk_rank(field_name: str) -> int:
@@ -104,12 +108,17 @@ def plan_readbacks(
     pending = [field for field in fields if field.needs_readback]
     pending.sort(key=lambda field: (risk_rank(field.name), field.confidence))
 
-    return [
-        ReadbackItem(
-            field=field.name,
-            prompt_hinglish=prompt_hinglish(field),
-            prompt_en=prompt_english(field),
-            priority=index + 1,
+    items: list[ReadbackItem] = []
+    for index, field in enumerate(pending[:cap]):
+        hinglish, english = reasons.why(field.reasons)
+        items.append(
+            ReadbackItem(
+                field=field.name,
+                prompt_hinglish=prompt_hinglish(field),
+                prompt_en=prompt_english(field),
+                priority=index + 1,
+                why_hinglish=hinglish,
+                why_en=english,
+            )
         )
-        for index, field in enumerate(pending[:cap])
-    ]
+    return items

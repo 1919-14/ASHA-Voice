@@ -344,6 +344,11 @@ export default function App() {
       ? readback.prompt_en
       : readback.prompt_hinglish
     : "";
+  const why = readback
+    ? state.lang === "en"
+      ? (readback.why_en ?? "")
+      : (readback.why_hinglish ?? "")
+    : "";
   const { available: voiceAvailable, speak } = speech;
 
   useEffect(() => {
@@ -633,6 +638,7 @@ export default function App() {
           copy={copy}
           micSupported={recognition.supported}
           onSpeakAgain={() => (voiceAvailable ? speak(question) : undefined)}
+          onWhy={() => (voiceAvailable && why ? speak(why) : undefined)}
           onYes={() => dispatch({ type: "ANSWER", intent: "confirm" })}
           onNo={() => dispatch({ type: "ANSWER", intent: "reject" })}
           onAnswerVoice={answerByVoice}

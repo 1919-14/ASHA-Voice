@@ -10,6 +10,7 @@ export interface VerifyProps {
   copy: Copy;
   micSupported: boolean;
   onSpeakAgain: () => void;
+  onWhy: () => void;
   onYes: () => void;
   onNo: () => void;
   onAnswerVoice: () => void;
@@ -24,6 +25,7 @@ export default function Verify({
   copy,
   micSupported,
   onSpeakAgain,
+  onWhy,
   onYes,
   onNo,
   onAnswerVoice,
@@ -41,6 +43,14 @@ export default function Verify({
     ? state.lang === "en"
       ? readback.prompt_en
       : readback.prompt_hinglish
+    : "";
+
+  // PROD-1: the reason is always readable, but only spoken when asked. Reading it
+  // out automatically would turn one question into two.
+  const why = readback
+    ? state.lang === "en"
+      ? (readback.why_en ?? "")
+      : (readback.why_hinglish ?? "")
     : "";
 
   const submitTyped = (event: FormEvent) => {
@@ -70,6 +80,8 @@ export default function Verify({
       </h1>
 
       {field ? <p className="verify__current">{field.display}</p> : null}
+
+      {why ? <p className="verify__why">{why}</p> : null}
 
       {state.mode === "ask-correct" ? (
         <p className="alert alert--quiet" role="alert">
@@ -118,6 +130,12 @@ export default function Verify({
         <button type="button" className="pill pill--outline" onClick={onSpeakAgain}>
           {copy.hearAgain}
         </button>
+
+        {why ? (
+          <button type="button" className="pill pill--outline" onClick={onWhy}>
+            {copy.whyLabel}
+          </button>
+        ) : null}
 
         <button
           type="button"
