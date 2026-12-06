@@ -14,7 +14,7 @@ from fastapi import APIRouter, Request
 
 from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
-from app.engine import calibration, reasons
+from app.engine import calibration, reasons, trends
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
 from app.engine.planner import READBACK_CAP, ReadbackItem, plan_readbacks
@@ -31,6 +31,7 @@ from app.schemas import (
     MetaOut,
     ReadbackOut,
     Thresholds,
+    TrendNoticeOut,
 )
 
 router = APIRouter(tags=["extract"])
@@ -187,6 +188,19 @@ def extract_response(
     if asks and scored:
         plan = [*asks, *plan][:READBACK_CAP]
         plan = [replace(item, priority=index + 1) for index, item in enumerate(plan)]
+    # Cross-visit checks use the last saved visit only when it is plausibly the
+    # same patient; they are notices next to the field, not danger alerts.
+    trend_rows = (
+        trends.notices(
+            {name: candidate.value for name, candidate in candidates.items()},
+            request.prior.model_dump(),
+            today,
+        )
+        if request.prior is not None
+        else []
+    )
+    trend_codes = {row.field: row.code for row in trend_rows}
+
     alerts = evaluate_danger(
         {name: candidate.value for name, candidate in candidates.items()},
         extraction.visit_kind,
@@ -201,7 +215,8 @@ def extract_response(
                 display=field.display,
                 confidence=field.confidence,
                 status=field.status,
-                reasons=list(field.reasons),
+                reasons=list(field.reasons)
+                + ([trend_codes[field.name]] if field.name in trend_codes else []),
                 needs_readback=field.needs_readback,
                 prob_correct=(
                     calibration.prob_correct(field.name, field.confidence)
@@ -221,6 +236,17 @@ def extract_response(
                 why_en=item.why_en,
             )
             for item in plan
+        ],
+        trend_notices=[
+            TrendNoticeOut(
+                field=row.field,
+                reason_code=row.code,
+                previous=row.previous,
+                current=row.current,
+                message_hinglish=row.message_hinglish,
+                message_en=row.message_en,
+            )
+            for row in trend_rows
         ],
         danger_alerts=[alert_out(alert) for alert in alerts],
         meta=MetaOut(

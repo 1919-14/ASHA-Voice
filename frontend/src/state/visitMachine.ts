@@ -18,6 +18,7 @@ import type {
   NoiseLevel,
   ReadbackOut,
   Status,
+  TrendNotice,
 } from "../api/types";
 import type { SpeechFailure } from "../lib/speech";
 
@@ -69,6 +70,8 @@ export interface VisitState {
   fields: FieldState[];
   plan: ReadbackOut[];
   alerts: DangerAlert[];
+  /** Cross-visit notices; shown, never treated as danger (PROD-2). */
+  trendNotices: TrendNotice[];
   visitKind: string;
   /** Index into `plan` of the question being asked. */
   index: number;
@@ -135,6 +138,7 @@ export function initialState(
     fields: [],
     plan: [],
     alerts: [],
+    trendNotices: [],
     visitKind: "general",
     index: 0,
     mode: "speaking",
@@ -391,6 +395,7 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         fields: toFieldStates(response.fields),
         plan: response.readback_plan,
         alerts: response.danger_alerts,
+        trendNotices: response.trend_notices ?? [],
         visitKind: response.meta.visit_kind,
         engine: response.meta.engine ?? "rules",
         llmStatus: response.meta.llm_status ?? "disabled",

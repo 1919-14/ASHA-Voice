@@ -37,6 +37,16 @@ const EXTRACT_RESPONSE: ExtractResponse = {
       why_en: "This is a number, so it is being checked again.",
     },
   ],
+  trend_notices: [
+    {
+      field: "bp",
+      reason_code: "trend_bp_change",
+      previous: "130/85",
+      current: "150/100",
+      message_hinglish: "Pichhli visit se BP 130/85 se 150/100 hua hai. Confirm karein.",
+      message_en: "Blood pressure changed from 130/85 to 150/100 since the last visit.",
+    },
+  ],
   danger_alerts: [
     {
       rule_id: "preg_high_bp_headache",
@@ -149,6 +159,10 @@ describe("sample flow against a mocked backend", () => {
     expect(screen.getByText("150/100")).toBeInTheDocument();
     // Green field is listed but will not be asked about.
     expect(screen.getByText("Sunita")).toBeInTheDocument();
+    // PROD-2: a cross-visit change is shown as a notice, not a danger banner.
+    expect(
+      screen.getByText("Pichhli visit se BP 130/85 se 150/100 hua hai. Confirm karein."),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Aage badhein" }));
 

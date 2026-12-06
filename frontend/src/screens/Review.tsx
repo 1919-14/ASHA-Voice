@@ -66,6 +66,19 @@ export default function Review({
         </p>
       </header>
 
+      {state.trendNotices.length > 0 ? (
+        <section className="trends" aria-label={copy.trendLabel}>
+          <p className="trends__title">{copy.trendLabel}</p>
+          <ul className="trends__list">
+            {state.trendNotices.map((notice) => (
+              <li key={`${notice.field}-${notice.reason_code}`} className="trends__item">
+                {state.lang === "en" ? notice.message_en : notice.message_hinglish}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {state.fields.length === 0 ? (
         <>
           <p className="alert" role="alert">

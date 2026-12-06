@@ -93,6 +93,7 @@ export interface Copy {
   syncedLabel: string;
   fieldsLabel: string;
   readbackLabel: string;
+  trendLabel: string;
   correctedLabel: string;
   refresh: string;
   metricsTitle: string;
@@ -212,6 +213,7 @@ const HINGLISH: Copy = {
   syncedLabel: "synced",
   fieldsLabel: "fields",
   readbackLabel: "poochha",
+  trendLabel: "Pichhli visit se badlav",
   correctedLabel: "badla",
   refresh: "Refresh",
   metricsTitle: "Metrics",
@@ -331,6 +333,7 @@ const ENGLISH: Copy = {
   syncedLabel: "synced",
   fieldsLabel: "fields",
   readbackLabel: "read back",
+  trendLabel: "Change since the last visit",
   correctedLabel: "corrected",
   refresh: "Refresh",
   metricsTitle: "Metrics",
@@ -417,6 +420,7 @@ const HINDI: Copy = {
   syncedLabel: "सिंक हुआ",
   fieldsLabel: "फ़ील्ड",
   readbackLabel: "पूछे गए",
+  trendLabel: "पिछली विज़िट से बदलाव",
   correctedLabel: "बदले",
   refresh: "ताज़ा करें",
   metricsTitle: "आँकड़े",
