@@ -7,11 +7,12 @@ behaviour, not tuning: a worker will not sit through ten questions.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from app.engine import reasons
+from app.engine import calibration, config, reasons
 from app.engine.confidence import ScoredField
 
 READBACK_CAP = 4
@@ -51,6 +52,27 @@ class ReadbackItem:
 
 def risk_rank(field_name: str) -> int:
     return RISK_ORDER.get(field_name, len(RISK_ORDER))
+
+
+def harm_weight(field_name: str) -> float:
+    """What a silent mistake in this field costs. A clinician assumption."""
+    return config.HARM_WEIGHTS.get(field_name, config.DEFAULT_HARM)
+
+
+def expected_harm(field: ScoredField) -> float:
+    """(1 - P(correct)) * harm: the cost of not asking about this field."""
+    probability = (
+        calibration.prob_correct(field.name, field.confidence)
+        if calibration.available()
+        else field.confidence
+    )
+    return (1.0 - probability) * harm_weight(field.name)
+
+
+def planner_mode() -> str:
+    """PLANNER=threshold|expected_harm, defaulting to the measured winner."""
+    mode = os.environ.get("PLANNER", "").strip().lower()
+    return mode if mode in {"threshold", "expected_harm"} else config.DEFAULT_PLANNER
 
 
 def _symptoms_text(value: Any) -> str:
@@ -114,11 +136,29 @@ def prompt_english(field: ScoredField) -> str:
 
 
 def plan_readbacks(
-    fields: Sequence[ScoredField], cap: int = READBACK_CAP
+    fields: Sequence[ScoredField],
+    cap: int = READBACK_CAP,
+    mode: str | None = None,
 ) -> list[ReadbackItem]:
-    """Non-green fields, riskiest first, at most `cap`."""
+    """Non-green fields, riskiest first, at most `cap`.
+
+    `threshold` is the original risk-ordered gate. `expected_harm` ranks by
+    (1 - P(correct)) * harm and drops asks below a tuned threshold, while every
+    red field is still asked so it cannot be saved unconfirmed.
+    """
     pending = [field for field in fields if field.needs_readback]
-    pending.sort(key=lambda field: (risk_rank(field.name), field.confidence))
+    chosen_mode = mode or planner_mode()
+    if chosen_mode == "expected_harm":
+        scored = [(expected_harm(field), field) for field in pending]
+        kept = [
+            (score, field)
+            for score, field in scored
+            if score >= config.HARM_THRESHOLD or field.status == config.STATUS_RED
+        ]
+        kept.sort(key=lambda item: (-item[0], item[1].confidence))
+        pending = [field for _score, field in kept]
+    else:
+        pending.sort(key=lambda field: (risk_rank(field.name), field.confidence))
 
     items: list[ReadbackItem] = []
     for index, field in enumerate(pending[:cap]):

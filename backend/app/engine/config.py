@@ -56,3 +56,31 @@ LLM_ONLY_CAP: Final = 0.74
 STATUS_GREEN: Final = "green"
 STATUS_AMBER: Final = "amber"
 STATUS_RED: Final = "red"
+
+# POL-2: what a silent mistake costs, relative to an unnamed field. These are
+# clinician assumptions, not measurements, and they are the only weights the
+# expected-harm planner uses.
+HARM_WEIGHTS: Final[dict[str, float]] = {
+    "bp": 3.0,
+    "blood_sugar": 3.0,
+    "danger_symptoms": 3.0,
+    "symptoms": 2.0,
+    "pregnancy_months": 2.0,
+    "baby_age_days": 2.0,
+    "weight_kg": 2.0,
+    "next_visit": 1.5,
+    "conditions": 1.5,
+    "name": 1.0,
+    "village": 1.0,
+}
+DEFAULT_HARM: Final = 1.0
+
+# Below this expected harm a non-green field is not worth a question. Red fields
+# are always asked, whatever the score, because they cannot be saved unconfirmed.
+HARM_THRESHOLD: Final = 0.10
+
+# PLANNER=threshold is the shipped default. eval/planner_compare.py measured the
+# expected-harm ordering at 9.14% harm-weighted silent error against 8.84% for this
+# one on the test split, so expected_harm is available but not the default until a
+# later measurement is at least as good (POL-2 acceptance).
+DEFAULT_PLANNER: Final = "threshold"

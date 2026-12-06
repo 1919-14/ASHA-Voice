@@ -149,5 +149,17 @@ Reliability on the test split, raw bins:
 Reproduce: `cd backend && python -m eval.calibration`.
 <!-- calibration:end -->
 
+<!-- planner:begin -->
+## Expected-harm planner (POL-2, test split)
+
+90 visits, cap 4, simulated corpus.
+
+| Planner | Harm-weighted silent error | Read-backs per visit |
+|---|---|---|
+| Threshold | 8.84% | 2.39 |
+| Expected harm | 9.14% | 2.39 |
+
+Measured winner: **threshold**. Expected harm becomes the default only if it is at least as good as the threshold planner on this split; `PLANNER=expected_harm` enables it for a trial. Harm weights are clinician assumptions, not measurements.
+<!-- planner:end -->
 
 

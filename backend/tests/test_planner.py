@@ -153,3 +153,59 @@ class TestPrompts:
         scored = field("visit_type", "anc")
         assert prompt_hinglish(scored) == "anc, sahi hai?"
         assert prompt_english(scored) == "Is anc correct?"
+
+
+class TestExpectedHarm:
+    """POL-2: rank by cost, never by harm alone and never past the guarantees."""
+
+    def test_harm_outranks_a_slightly_more_confident_cheap_field(self) -> None:
+        plan = plan_readbacks(
+            [
+                field("name", "Sunita", confidence=0.70),
+                field("bp", {"sys": 150, "dia": 100}, confidence=0.80),
+            ],
+            mode="expected_harm",
+        )
+        assert [item.field for item in plan] == ["bp", "name"]
+
+    def test_a_trivial_ask_below_the_threshold_is_dropped(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr("app.engine.config.HARM_THRESHOLD", 0.9)
+        plan = plan_readbacks(
+            [field("village", "Rampur", confidence=0.84)], mode="expected_harm"
+        )
+        assert plan == []
+
+    def test_red_is_asked_even_below_the_threshold(self) -> None:
+        plan = plan_readbacks(
+            [field("bp", {"sys": 400, "dia": 300}, status="red", confidence=0.99)],
+            mode="expected_harm",
+        )
+        assert [item.field for item in plan] == ["bp"]
+
+    def test_green_is_never_asked(self) -> None:
+        assert plan_readbacks(
+            [field("bp", {"sys": 120, "dia": 80}, status="green", confidence=0.99)],
+            mode="expected_harm",
+        ) == []
+
+    def test_cap_still_applies(self) -> None:
+        fields = [
+            field("bp", {"sys": 150, "dia": 100}, confidence=0.5),
+            field("blood_sugar", 250, confidence=0.5),
+            field("weight_kg", 55.0, confidence=0.5),
+            field("baby_age_days", 10, confidence=0.5),
+            field("name", "Sunita", confidence=0.5),
+        ]
+        assert len(plan_readbacks(fields, mode="expected_harm")) == READBACK_CAP
+
+    def test_env_flag_selects_the_planner(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from app.engine.planner import planner_mode
+
+        monkeypatch.setenv("PLANNER", "threshold")
+        assert planner_mode() == "threshold"
+        monkeypatch.setenv("PLANNER", "expected_harm")
+        assert planner_mode() == "expected_harm"
+        monkeypatch.setenv("PLANNER", "nonsense")
+        assert planner_mode() == "threshold"
