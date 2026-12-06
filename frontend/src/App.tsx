@@ -9,6 +9,7 @@ import {
   fetchMetrics,
   fetchQuality,
   fetchSummary,
+  postFedReport,
   postSync,
   transcribeAudio,
   updateRecord,
@@ -35,6 +36,7 @@ import {
   type SpeechFailure,
 } from "./lib/speech";
 import { getStore } from "./lib/db";
+import { isSharing, reportFor, setSharing } from "./lib/federated";
 import {
   EMPTY_LEARNING,
   forgetLearning,
@@ -115,6 +117,7 @@ export default function App() {
   const [serverMetricsError, setServerMetricsError] = useState(false);
   const [serverQuality, setServerQuality] = useState<QualityResponse | null>(null);
   const [learning, setLearning] = useState<LearningState>(EMPTY_LEARNING);
+  const [sharing, setSharingState] = useState(() => isSharing());
 
   const copy = copyFor(state.lang);
 
@@ -457,7 +460,11 @@ export default function App() {
         await store.save(record);
         await store.enqueue({ id: record.id, queued_at: record.saved_at });
         // FED-1: corrections on this visit become local hints for the next one.
-        void rememberVisit(current.fields).then(setLearning);
+        void rememberVisit(current.fields).then((next) => {
+          setLearning(next);
+          // FED-2: off by default; only an explicit opt-in posts anything.
+          if (isSharing()) void postFedReport(reportFor(next.corrections)).catch(() => undefined);
+        });
       } catch {
         // Storing failed (private browsing, quota). The flow still finishes; the
         // queue check below decides what the Saved screen may claim.
@@ -781,6 +788,11 @@ export default function App() {
         serverError={serverMetricsError}
         quality={serverQuality}
         learned={learnedCount(learning)}
+        sharing={sharing}
+        onToggleSharing={() => {
+          setSharing(!sharing);
+          setSharingState(!sharing);
+        }}
         onForgetLearning={() => {
           void forgetLearning().then(() => setLearning(EMPTY_LEARNING));
         }}

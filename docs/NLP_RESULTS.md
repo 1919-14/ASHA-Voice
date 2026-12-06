@@ -171,6 +171,24 @@ The generator is seeded and shared with the NLP-1 ablation; this is a
 simulation of device-local corrections, not a measured field result.
 <!-- learning:end -->
 
+<!-- federated:begin -->
+## Simulated federated analytics (FED-2)
 
+40 simulated devices, 120 fields, clip 10, k=3. Noise is Laplacian on the device; counts are summed by the server.
 
+| Setting | Published keys | Coverage | Median count error |
+|---|---|---|---|
+| No sharing | 0 | 0.0% | n/a |
+| Federated, epsilon=1 | 33 | 30.8% | 18.2% |
+| Federated, epsilon=2 | 34 | 31.8% | 12.5% |
+| Federated, epsilon=5 | 38 | 35.5% | 0.0% |
+| Centralised, exact | 107 | 100.0% | 0.0% |
+
+Coverage counts only true keys published; the noise can also invent a count
+for a key a device really reported, which the k gate does not evaluate for
+truth. That is why this is described as analytics, not learning, and why the
+UI default is off.
+
+Reproduce with `python -m eval.federated` (seeded).
+<!-- federated:end -->
 

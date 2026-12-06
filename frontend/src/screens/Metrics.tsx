@@ -9,6 +9,8 @@ export interface MetricsProps {
   quality: QualityResponse | null;
   learned: number;
   onForgetLearning: () => void;
+  sharing: boolean;
+  onToggleSharing: () => void;
   copy: Copy;
   onRefresh: () => void;
 }
@@ -29,6 +31,8 @@ export default function Metrics({
   quality,
   learned,
   onForgetLearning,
+  sharing,
+  onToggleSharing,
   copy,
   onRefresh,
 }: MetricsProps) {
@@ -96,6 +100,13 @@ export default function Metrics({
           {copy.qualityDrift}
         </p>
       ) : null}
+
+      <h2 className="metrics__group">{copy.shareLabel}</h2>
+      <label className="metrics__toggle">
+        <input type="checkbox" checked={sharing} onChange={onToggleSharing} />
+        <span>{copy.shareToggle}</span>
+      </label>
+      <p className="screen__hint">{copy.shareHint}</p>
 
       <h2 className="metrics__group">{copy.learnedLabel}</h2>
       <p className="screen__hint">

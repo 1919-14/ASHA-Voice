@@ -154,6 +154,16 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
 - `prior` is ignored unless the normalised name and village match the current note, so
   sending the newest saved visit is safe.
 
+## Additive: simulated federated analytics (FED-2)
+
+`POST /api/fed/report` accepts `{"device_id": "...", "epsilon": 1.0, "entries":
+[{"key": "bp", "kind": "field", "count": 2}]}`. `GET /api/fed/lexicon?k=3` returns only
+keys reported by at least `k` distinct devices (2 <= k <= 10), with the summed count and
+device count. Reports replace the same device's earlier entry. This is simulated
+analytics, not federated learning: there is no secure aggregation, and the server
+cannot verify that counts arriving from a device are noisy. The UI switch is off by
+default.
+
 ## Additive: local lexicon hints (FED-1)
 
 `POST /api/extract` accepts an optional `lexicon_hints` object:
