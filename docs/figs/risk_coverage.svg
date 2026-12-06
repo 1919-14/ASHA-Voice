@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" font-family="system-ui, sans-serif">
+<rect width="720" height="420" fill="#ffffff"/>
+<text x="70" y="18" font-size="14" font-weight="600">Residual silent error against read-back budget</text>
+<line x1="70" y1="360.0" x2="696" y2="360.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="364.0" font-size="11" text-anchor="end" fill="#475569">0%</text>
+<line x1="70" y1="312.9" x2="696" y2="312.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="316.9" font-size="11" text-anchor="end" fill="#475569">5%</text>
+<line x1="70" y1="265.7" x2="696" y2="265.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="269.7" font-size="11" text-anchor="end" fill="#475569">10%</text>
+<line x1="70" y1="218.6" x2="696" y2="218.6" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="222.6" font-size="11" text-anchor="end" fill="#475569">15%</text>
+<line x1="70" y1="171.4" x2="696" y2="171.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="175.4" font-size="11" text-anchor="end" fill="#475569">20%</text>
+<line x1="70" y1="124.3" x2="696" y2="124.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="128.3" font-size="11" text-anchor="end" fill="#475569">25%</text>
+<line x1="70" y1="77.1" x2="696" y2="77.1" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="81.1" font-size="11" text-anchor="end" fill="#475569">30%</text>
+<line x1="70" y1="30.0" x2="696" y2="30.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="60" y="34.0" font-size="11" text-anchor="end" fill="#475569">35%</text>
+<line x1="70" y1="30" x2="70" y2="360" stroke="#334155" stroke-width="1"/>
+<line x1="70" y1="360" x2="696" y2="360" stroke="#334155" stroke-width="1"/>
+<text x="70.0" y="378" font-size="11" text-anchor="middle" fill="#475569">0</text>
+<text x="148.2" y="378" font-size="11" text-anchor="middle" fill="#475569">1</text>
+<text x="226.5" y="378" font-size="11" text-anchor="middle" fill="#475569">2</text>
+<text x="304.8" y="378" font-size="11" text-anchor="middle" fill="#475569">3</text>
+<text x="383.0" y="378" font-size="11" text-anchor="middle" fill="#475569">4</text>
+<text x="461.2" y="378" font-size="11" text-anchor="middle" fill="#475569">5</text>
+<text x="539.5" y="378" font-size="11" text-anchor="middle" fill="#475569">6</text>
+<text x="617.8" y="378" font-size="11" text-anchor="middle" fill="#475569">7</text>
+<text x="696.0" y="378" font-size="11" text-anchor="middle" fill="#475569">8</text>
+<text x="383.0" y="406" font-size="12" text-anchor="middle" fill="#334155">read-backs per visit</text>
+<polyline points="70.0,37.3 148.2,107.4 226.5,178.2 304.8,250.0 383.0,318.2 461.2,327.7 539.5,327.7 617.8,327.7 696.0,327.7" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="70.0,37.3 148.2,162.1 226.5,241.5 304.8,280.1 383.0,327.7 461.2,327.7 539.5,327.7 617.8,327.7 696.0,327.7" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<polyline points="70.0,52.4 148.2,163.1 226.5,236.5 304.8,289.1 383.0,318.2 461.2,329.2 539.5,329.2 617.8,329.2 696.0,329.2" fill="none" stroke="#0f766e" stroke-width="2"/>
+<circle cx="226.5" cy="252.9" r="5" fill="#b91c1c"/>
+<text x="236.5" y="244.9" font-size="11" fill="#b91c1c">shipped gate (2.24 read-backs)</text>
+<line x1="516" y1="42" x2="536" y2="42" stroke="#94a3b8" stroke-width="3"/>
+<text x="544" y="46" font-size="11" fill="#334155">random</text>
+<line x1="516" y1="62" x2="536" y2="62" stroke="#1d4ed8" stroke-width="3"/>
+<text x="544" y="66" font-size="11" fill="#334155">lowest confidence</text>
+<line x1="516" y1="82" x2="536" y2="82" stroke="#0f766e" stroke-width="3"/>
+<text x="544" y="86" font-size="11" fill="#334155">harm-weighted</text>
+</svg>

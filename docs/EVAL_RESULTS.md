@@ -90,3 +90,34 @@ in the numbers above.
 ```
 docker compose run --rm api python -m eval.run
 ```
+
+<!-- risk-coverage:begin -->
+## Risk-coverage (test split)
+
+90 visits, 374 extracted fields.
+Residual silent error counts a wrong field that is not read back as 1.0 and a
+read-back wrong field as 0.1, so a read-back is assumed to fix 90% of mistakes.
+
+| Read-backs per visit | Random (baseline) | Lowest confidence | Harm-weighted |
+|---|---|---|---|
+| 0 | 34.2% | 34.2% | 32.6% |
+| 1 | 26.8% | 21.0% | 20.9% |
+| 2 | 19.3% | 12.6% | 13.1% |
+| 3 | 11.7% | 8.5% | 7.5% |
+| 4 | 4.4% | 3.4% | 4.4% |
+| 5 | 3.4% | 3.4% | 3.3% |
+| 6 | 3.4% | 3.4% | 3.3% |
+| 7 | 3.4% | 3.4% | 3.3% |
+| 8 | 3.4% | 3.4% | 3.3% |
+
+The shipped gate reads back **2.24** fields per visit and leaves
+**11.4%** of fields silently wrong (95% CI 9.2%–13.5%), harm-weighted 10.9%.
+This is residual risk, not the same number as the gate table above: that
+table counts a read-back as a fix and reports exposure (`silent_error_rate`),
+while this counts what a read-back still misses one time in ten.
+Figure: `docs/figs/risk_coverage.svg` (written by this script).
+The interval is a seeded 1000-resample bootstrap over visits; the 0.9
+correction rate itself is an assumption, not something this interval covers.
+<!-- risk-coverage:end -->
+
+
