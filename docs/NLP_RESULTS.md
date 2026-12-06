@@ -93,3 +93,18 @@ The score is a relative ranking inside a tiny demo lexicon. It is not a claim
 about recognition accuracy on real audio, and the honest evaluation is the
 scripted transcripts, not this table.
 
+<!-- ngram:begin -->
+## N-gram rescoring (NLP-2, simulated)
+
+90 visit-noise cases on the frozen test split.
+The corpus is generated from the domain lists; alternatives are simulated.
+
+| Strategy | Field accuracy per visit |
+|---|---|
+| Rules on first alternative | 61.0% |
+| Rescored best alternative (shipped) | 61.0% |
+| Oracle over alternatives (upper bound) | 61.3% |
+
+Rescoring combines ASR confidence, the smoothed trigram log-likelihood and a domain-plausibility term. The oracle is labelled simulated and is not achievable in production; no human recordings exist for this comparison.
+<!-- ngram:end -->
+

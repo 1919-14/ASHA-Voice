@@ -23,6 +23,7 @@ from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
 from app.nlp.extractor import extract
+from app.nlp.ngram import rescore
 from app.schemas import (
     ExtractRequest,
     ExtractResponse,
@@ -68,7 +69,37 @@ def extract_response(
     """
     today = request.today or date.today()
 
-    extraction = extract(request.transcript, today)
+    # NLP-2: when the recogniser offers alternatives, rank them with the domain
+    # n-gram model and use the best one. Every alternative text is still kept for
+    # the agreement signal, so one confident-but-wrong reading cannot win alone.
+    texts = list(
+        dict.fromkeys(
+            [request.transcript, *(alternative.text for alternative in request.alternatives)]
+        )
+    )
+    if len(texts) > 1:
+        # Deduplication means the scores must be looked up by text, not by index.
+        asr_by_text: dict[str, float] = {
+            request.transcript: (
+                request.asr_confidence
+                if request.asr_confidence is not None and request.asr_confidence > 0
+                else DEFAULT_ASR_CONFIDENCE
+            )
+        }
+        for alternative in request.alternatives:
+            asr_by_text[alternative.text] = max(
+                asr_by_text.get(alternative.text, 0.0),
+                alternative.confidence or 0.0,
+            )
+        ranked = rescore(
+            texts,
+            [asr_by_text[text] for text in texts],
+            default_asr=DEFAULT_ASR_CONFIDENCE,
+        )
+        best_text = ranked[0].text if ranked else request.transcript
+    else:
+        best_text = request.transcript
+    extraction = extract(best_text, today)
     candidates = extraction.candidates
     engine = "rules"
     llm_status = "disabled"
@@ -101,7 +132,9 @@ def extract_response(
                     candidates = merge_candidates(candidates, outcome.values)
                     engine = "rules+llm"
 
-    alternatives = [alternative.text for alternative in request.alternatives]
+    # Agreement is about the readings that lost; including the chosen text would
+    # make every value agree with itself.
+    alternatives = [text for text in texts if text != best_text]
     # Browsers report 0 when they have no confidence for an utterance, and a 0
     # would make every field look unsure. 0, NaN and negative all mean "missing",
     # so the documented default is used instead.
