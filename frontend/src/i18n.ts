@@ -42,6 +42,10 @@ export interface Copy {
 
   hearAgain: string;
   whyLabel: string;
+  skipLabel: string;
+  skipReasonLabel: string;
+  skipReasonPlaceholder: string;
+  skipSave: string;
   yes: string;
   no: string;
   answerByVoice: string;
@@ -162,6 +166,10 @@ const HINGLISH: Copy = {
 
   hearAgain: "Dobara sunein",
   whyLabel: "Kyun?",
+  skipLabel: "Skip karein",
+  skipReasonLabel: "Kyun nahi? (reason likhein)",
+  skipReasonPlaceholder: "Jaise: is patient ko BP nahi hai",
+  skipSave: "Skip save karein",
   yes: "Haan",
   no: "Nahi",
   answerByVoice: "Bolkar batao",
@@ -282,6 +290,10 @@ const ENGLISH: Copy = {
 
   hearAgain: "Hear it again",
   whyLabel: "Why?",
+  skipLabel: "Skip",
+  skipReasonLabel: "Why not? (enter a reason)",
+  skipReasonPlaceholder: "For example: this patient does not have BP",
+  skipSave: "Save skip",
   yes: "Yes",
   no: "No",
   answerByVoice: "Answer by voice",
@@ -448,6 +460,10 @@ const HINDI: Copy = {
   needsCheck: "जाँचना है",
   hearAgain: "दोबारा सुनें",
   whyLabel: "क्यों?",
+  skipLabel: "छोड़ें",
+  skipReasonLabel: "क्यों नहीं? (कारण लिखें)",
+  skipReasonPlaceholder: "जैसे: इस मरीज़ को बीपी नहीं है",
+  skipSave: "कारण के साथ छोड़ें",
   yes: "हाँ",
   no: "नहीं",
   answerByVoice: "बोलकर बताएँ",
@@ -494,6 +510,8 @@ const FIELD_LABELS: Record<string, { hinglish: string; en: string }> = {
   pregnancy_weeks: { hinglish: "Hafte", en: "Pregnancy (weeks)" },
   bp: { hinglish: "BP", en: "Blood pressure" },
   weight_kg: { hinglish: "Vajan (kilo)", en: "Weight (kg)" },
+  blood_sugar: { hinglish: "Sugar", en: "Blood sugar" },
+  conditions: { hinglish: "Purani bimari", en: "Known conditions" },
   baby_age_days: { hinglish: "Bachche ki umar (din)", en: "Baby age (days)" },
   symptoms: { hinglish: "Lakshan", en: "Symptoms" },
   next_visit: { hinglish: "Agli visit", en: "Next visit" },

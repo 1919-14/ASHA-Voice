@@ -80,7 +80,11 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 with `bash scripts/finale_report.sh`. Work that is not finished is listed in
 `docs/QUESTIONS.md` rather than claimed in this README.
 
-### Feature update: the visit explains itself, and remembers the last one
+### Condition-aware asks (PROD-4)
+
+The visit now asks only what this patient actually has. The note "Sunita ji ko sugar aur BP hai" adds both conditions to her profile; the next visit asks for sugar only because she has diabetes, and asks for BP only because she has hypertension. Missing name is always asked. A condition the note says is cured ("sugar theek ho gaya") leaves the profile and is not asked about again until she says it is back; "sugar control me hai" is not a cure. A condition ask can be skipped only with a reason, and that reason is saved with the visit.
+
+## Feature update: the visit explains itself, and remembers the last one
 
 Two things were added after the first submission, and both are visible in the flow
 rather than only in the API.

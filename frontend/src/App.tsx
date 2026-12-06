@@ -33,7 +33,13 @@ import {
   type SpeechFailure,
 } from "./lib/speech";
 import { getStore } from "./lib/db";
-import { buildVisitRecord, isDebugEnabled, setDebugEnabled, transcriptExport } from "./lib/storage";
+import {
+  buildVisitRecord,
+  isDebugEnabled,
+  priorFromRecord,
+  setDebugEnabled,
+  transcriptExport,
+} from "./lib/storage";
 import { sessionMetrics } from "./lib/metrics";
 import { syncQueue } from "./lib/sync";
 import type { TranscriptExport } from "./lib/storage";
@@ -323,6 +329,9 @@ export default function App() {
       lang,
       noise_level: noise,
       today: isoToday(),
+      // The newest saved visit is the only one that could be this patient; the
+      // server checks the name and village and ignores it otherwise.
+      prior: priorFromRecord(localRecords[0]) ?? undefined,
     })
       .then((response) => {
         if (!cancelled) dispatch({ type: "EXTRACT_SUCCEEDED", response });
@@ -334,7 +343,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [phase, transcript, alternatives, asrConfidence, lang, noise]);
+  }, [phase, transcript, alternatives, asrConfidence, lang, noise, localRecords]);
 
   /* ---------- spoken read-back ---------- */
 
@@ -640,6 +649,9 @@ export default function App() {
           voiceAvailable={voiceAvailable}
           onSpeakAgain={() => (voiceAvailable ? speak(question) : undefined)}
           onWhy={() => (voiceAvailable && why ? speak(why) : undefined)}
+          onSkip={(reason) =>
+            dispatch({ type: "SKIP_FIELD", field: readback?.field ?? "", reason })
+          }
           onYes={() => dispatch({ type: "ANSWER", intent: "confirm" })}
           onNo={() => dispatch({ type: "ANSWER", intent: "reject" })}
           onAnswerVoice={answerByVoice}

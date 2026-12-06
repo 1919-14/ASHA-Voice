@@ -1,28 +1,32 @@
 {
-  "bp": {
-    "sys_min": 70,
-    "sys_max": 250,
-    "dia_min": 40,
-    "dia_max": 150,
-    "require_sys_gt_dia": true
-  },
-  "weight_kg": {
-    "min": 1,
-    "max": 150
-  },
-  "pregnancy_months": {
-    "min": 1,
-    "max": 10
-  },
-  "pregnancy_weeks": {
-    "min": 4,
-    "max": 42
-  },
-  "baby_age_days": {
-    "min": 0,
-    "max": 365
-  },
-  "next_visit": {
-    "not_in_past": true
-  }
+ "bp": {
+  "sys_min": 70,
+  "sys_max": 250,
+  "dia_min": 40,
+  "dia_max": 150,
+  "require_sys_gt_dia": true
+ },
+ "weight_kg": {
+  "min": 1,
+  "max": 150
+ },
+ "pregnancy_months": {
+  "min": 1,
+  "max": 10
+ },
+ "pregnancy_weeks": {
+  "min": 4,
+  "max": 42
+ },
+ "baby_age_days": {
+  "min": 0,
+  "max": 365
+ },
+ "next_visit": {
+  "not_in_past": true
+ },
+ "blood_sugar": {
+  "min": 30,
+  "max": 600
+ }
 }

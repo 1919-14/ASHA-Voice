@@ -70,6 +70,10 @@ export interface VisitState {
   fields: FieldState[];
   plan: ReadbackOut[];
   alerts: DangerAlert[];
+  /** The patient's active conditions after this note (PROD-4). */
+  conditionsActive: string[];
+  /** Questions declined with a reason; saved with the record, never hidden. */
+  skipped: { field: string; reason: string }[];
   /** Cross-visit notices; shown, never treated as danger (PROD-2). */
   trendNotices: TrendNotice[];
   visitKind: string;
@@ -106,6 +110,7 @@ export type VisitAction =
   | { type: "CONTINUE_REVIEW" }
   | { type: "PROMPT_SPOKEN" }
   | { type: "ANSWER"; intent: Intent; value?: unknown; display?: string | undefined }
+  | { type: "SKIP_FIELD"; field: string; reason: string }
   | { type: "OPEN_KEYPAD"; field: string }
   | { type: "CLOSE_KEYPAD" }
   | { type: "KEYPAD_SUBMIT"; field: string; value: unknown; display: string }
@@ -138,6 +143,8 @@ export function initialState(
     fields: [],
     plan: [],
     alerts: [],
+    conditionsActive: [],
+    skipped: [],
     trendNotices: [],
     visitKind: "general",
     index: 0,
@@ -396,6 +403,7 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         plan: response.readback_plan,
         alerts: response.danger_alerts,
         trendNotices: response.trend_notices ?? [],
+        conditionsActive: response.meta.conditions_active ?? [],
         visitKind: response.meta.visit_kind,
         engine: response.meta.engine ?? "rules",
         llmStatus: response.meta.llm_status ?? "disabled",
@@ -466,6 +474,18 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         return { ...state, phase: "keypad", keypadField: fieldName, unclearCount };
       }
       return { ...state, mode: "awaiting", unclearCount };
+    }
+
+    case "SKIP_FIELD": {
+      if (state.phase !== "verifying") return state;
+      const fieldName = currentPlanField(state);
+      if (!fieldName) return state;
+      const reason = action.reason.trim();
+      if (!reason) return state;
+      return afterField({
+        ...state,
+        skipped: [...state.skipped, { field: fieldName, reason }],
+      });
     }
 
     case "OPEN_KEYPAD": {

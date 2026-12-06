@@ -26,6 +26,8 @@ FieldName = Literal[
     "baby_age_days",
     "bp",
     "weight_kg",
+    "blood_sugar",
+    "conditions",
     "symptoms",
     "next_visit",
 ]
@@ -54,6 +56,10 @@ class PriorVisit(BaseModel):
     bp: dict[str, int] | None = None
     pregnancy_months: float | None = None
     baby_age_days: float | None = None
+    blood_sugar: float | None = None
+    # The patient's known conditions ("diabetes", "hypertension", "thyroid", ...).
+    # Only these are asked about when a value is missing (PROD-4).
+    conditions: list[str] = Field(default_factory=list)
 
 
 class ExtractRequest(BaseModel):
@@ -99,6 +105,9 @@ class ReadbackOut(BaseModel):
     # Additive (PROD-1): one sentence the worker can read or hear on request.
     why_hinglish: str = ""
     why_en: str = ""
+    # Additive (PROD-4): the worker may decline the question with a reason when
+    # the patient does not have this condition; the reason is stored, not ignored.
+    skippable: bool = False
 
 
 class TrendNoticeOut(BaseModel):
@@ -202,6 +211,12 @@ class MetaOut(BaseModel):
     llm_status: str = "disabled"
     # Additive: present only when the note names the patient by relation.
     kin_reference: KinReference | None = None
+    # Additive (PROD-4): the patient's active condition profile after this note,
+    # and any conditions the note says are cured. The client stores the active
+    # list and sends it back as `prior.conditions`; a cured condition is never
+    # asked about again until the patient says it is back.
+    conditions_active: list[str] = Field(default_factory=list)
+    conditions_resolved: list[str] = Field(default_factory=list)
 
 
 class ExtractResponse(BaseModel):
@@ -247,6 +262,13 @@ class FieldRecord(BaseModel):
     corrected: bool = False
 
 
+class SkippedField(BaseModel):
+    """A declined question and the worker's reason. Never silently dropped."""
+
+    field: str = Field(min_length=1, max_length=40)
+    reason: str = Field(min_length=1, max_length=300)
+
+
 class RecordIn(BaseModel):
     """A visit record, keyed by the browser-generated id."""
 
@@ -258,6 +280,10 @@ class RecordIn(BaseModel):
     noise_level: NoiseLevel = "low"
     asr_confidence: float | None = None
     fields: list[FieldRecord] = Field(default_factory=list)
+    skipped: list[SkippedField] = Field(default_factory=list)
+    # PROD-4: the patient's conditions after this visit, so the next visit asks
+    # only what this patient actually has.
+    conditions_active: list[str] = Field(default_factory=list)
     corrections: int = 0
     readbacks: int = 0
     alerts: list[str] = Field(default_factory=list)

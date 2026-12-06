@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS records (
     duration_ms     INTEGER,
     alerts_json     TEXT NOT NULL DEFAULT '[]',
     fields_json     TEXT NOT NULL DEFAULT '[]',
+    conditions_json TEXT NOT NULL DEFAULT '[]',
     summary         TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS records_saved_at ON records (saved_at);
@@ -79,6 +80,10 @@ class Store:
                     connection.execute(
                         "ALTER TABLE records ADD COLUMN summary TEXT NOT NULL DEFAULT ''"
                     )
+                if "conditions_json" not in columns:
+                    connection.execute(
+                        "ALTER TABLE records ADD COLUMN conditions_json TEXT NOT NULL DEFAULT '[]'"
+                    )
                 self._initialised = True
             yield connection
             connection.commit()
@@ -99,8 +104,8 @@ class Store:
                 INSERT INTO records (
                     id, saved_at, received_at, visit_kind, transcript, lang, noise_level,
                     asr_confidence, corrections, readbacks, duration_ms, alerts_json,
-                    fields_json, summary
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    fields_json, conditions_json, summary
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record["id"],
@@ -116,6 +121,7 @@ class Store:
                     record.get("duration_ms"),
                     json.dumps(record.get("alerts", []), ensure_ascii=False),
                     json.dumps(record.get("fields", []), ensure_ascii=False),
+                    json.dumps(record.get("conditions_active", []), ensure_ascii=False),
                     record.get("summary", ""),
                 ),
             )
@@ -195,4 +201,5 @@ class Store:
         record = dict(row)
         record["alerts"] = json.loads(record.pop("alerts_json") or "[]")
         record["fields"] = json.loads(record.pop("fields_json") or "[]")
+        record["conditions_active"] = json.loads(record.pop("conditions_json") or "[]")
         return record

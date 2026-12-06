@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import type { Copy } from "../i18n";
 import { parseCorrection } from "../lib/corrections";
@@ -13,6 +13,8 @@ export interface VerifyProps {
   voiceAvailable: boolean;
   onSpeakAgain: () => void;
   onWhy: () => void;
+  /** PROD-4: decline a condition ask, with a reason that is saved. */
+  onSkip: (reason: string) => void;
   onYes: () => void;
   onNo: () => void;
   onAnswerVoice: () => void;
@@ -29,6 +31,7 @@ export default function Verify({
   voiceAvailable,
   onSpeakAgain,
   onWhy,
+  onSkip,
   onYes,
   onNo,
   onAnswerVoice,
@@ -41,6 +44,17 @@ export default function Verify({
   const field = currentField(state);
   const [typed, setTyped] = useState("");
   const [invalid, setInvalid] = useState(false);
+  const [skipOpen, setSkipOpen] = useState(false);
+  const [skipReason, setSkipReason] = useState("");
+  const [skipInvalid, setSkipInvalid] = useState(false);
+
+  // A new question starts from a clean skip form, never with the last reason.
+  const currentFieldName = readback?.field;
+  useEffect(() => {
+    setSkipOpen(false);
+    setSkipReason("");
+    setSkipInvalid(false);
+  }, [currentFieldName]);
 
   const question = readback
     ? state.lang === "en"
@@ -74,6 +88,17 @@ export default function Verify({
     onCorrect(parsed.value, parsed.display);
   };
 
+  const submitSkip = (event: FormEvent) => {
+    event.preventDefault();
+    // A skip without a reason is a silent drop, which is what this product exists
+    // to avoid; the reason is required and stored with the visit.
+    if (!skipReason.trim()) {
+      setSkipInvalid(true);
+      return;
+    }
+    onSkip(skipReason.trim());
+  };
+
   return (
     <div className="screen screen--verify">
       <p className="screen__kicker">{copy.questionLabel}</p>
@@ -85,6 +110,41 @@ export default function Verify({
       {field ? <p className="verify__current">{field.display}</p> : null}
 
       {why ? <p className="verify__why">{why}</p> : null}
+
+      {readback?.skippable ? (
+        skipOpen ? (
+          <form className="typing verify__skip" onSubmit={submitSkip}>
+            <label className="row__label" htmlFor="skip-reason">
+              {copy.skipReasonLabel}
+            </label>
+            <div className="typing__row">
+              <input
+                id="skip-reason"
+                className="typing__input"
+                value={skipReason}
+                onChange={(event) => {
+                  setSkipReason(event.target.value);
+                  setSkipInvalid(false);
+                }}
+                placeholder={copy.skipReasonPlaceholder}
+                autoComplete="off"
+              />
+              <button type="submit" className="pill pill--solid pill--tight">
+                {copy.skipSave}
+              </button>
+            </div>
+            {skipInvalid ? (
+              <p className="alert alert--quiet" role="alert">
+                {copy.skipReasonLabel}
+              </p>
+            ) : null}
+          </form>
+        ) : (
+          <button type="button" className="linkbtn" onClick={() => setSkipOpen(true)}>
+            {copy.skipLabel}
+          </button>
+        )
+      ) : null}
 
       {state.mode === "ask-correct" ? (
         <p className="alert alert--quiet" role="alert">

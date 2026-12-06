@@ -37,7 +37,7 @@ NUMERAL_PENALTY: Final = 0.9
 # penalising both would read back two fields for sample (a) and contradict the
 # Round 1 claim that only blood pressure is read back.
 RISK_BEARING_NUMERALS: Final[frozenset[str]] = frozenset(
-    {"bp", "weight_kg", "baby_age_days", "next_visit"}
+    {"bp", "weight_kg", "baby_age_days", "next_visit", "blood_sugar"}
 )
 
 GREEN_THRESHOLD: Final = 0.85

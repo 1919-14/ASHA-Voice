@@ -135,20 +135,57 @@ def extract_response(
     def has(field_name: str) -> bool:
         return any(field.name == field_name for field in scored)
 
-    # Missing required fields are asked, not left blank. A record with no patient
-    # name or no blood pressure is not a record the worker can act on, and the
-    # worker is the only one who knows the answer. These asks share the cap of
-    # four with the risky fields; BP outranks everything, then the name.
+    # A missing value is only asked when this patient is known to have the
+    # condition it belongs to. Asking every patient for sugar or BP is unwanted
+    # work: a person without diabetes does not need a sugar question.
+    values = {name: candidate.value for name, candidate in candidates.items()}
+    profile: set[str] = set()
+    known_patient = False
+    if request.prior is not None:
+        prior_dump = request.prior.model_dump()
+        if trends.same_patient(values, prior_dump):
+            known_patient = True
+            profile.update(request.prior.conditions)
+            if request.prior.bp:
+                profile.add("hypertension")
+            if request.prior.blood_sugar is not None:
+                profile.add("diabetes")
+    # What the patient says now also counts, even on a first visit. A cure
+    # removes the condition from the profile: a resolved illness is not asked
+    # about again until the patient is affected by it once more.
+    current_conditions = {str(code) for code in values.get("conditions") or []}
+    resolved = set(extraction.resolved_conditions)
+    profile -= resolved
+    profile.update(current_conditions)
+
     asks: list[ReadbackItem] = []
     if not has("bp"):
+        bp_code = "condition_bp_missing" if "hypertension" in profile else "bp_missing"
+        # A known patient with no BP condition is not asked. A first visit, or a
+        # different patient, still asks once, and the worker can skip it.
+        if not (known_patient and "hypertension" not in profile):
+            asks.append(
+                ReadbackItem(
+                    field="bp",
+                    prompt_hinglish="BP kitna tha?",
+                    prompt_en="What was the blood pressure?",
+                    priority=1,
+                    why_hinglish=reasons.REASONS[bp_code][0],
+                    why_en=reasons.REASONS[bp_code][1],
+                    skippable=True,
+                )
+            )
+
+    if not has("blood_sugar") and "diabetes" in profile:
         asks.append(
             ReadbackItem(
-                field="bp",
-                prompt_hinglish="BP kitna tha?",
-                prompt_en="What was the blood pressure?",
+                field="blood_sugar",
+                prompt_hinglish="Sugar kitna tha?",
+                prompt_en="What was the blood sugar?",
                 priority=1,
-                why_hinglish=reasons.REASONS["bp_missing"][0],
-                why_en=reasons.REASONS["bp_missing"][1],
+                why_hinglish=reasons.REASONS["condition_sugar_missing"][0],
+                why_en=reasons.REASONS["condition_sugar_missing"][1],
+                skippable=True,
             )
         )
 
@@ -234,6 +271,7 @@ def extract_response(
                 priority=item.priority,
                 why_hinglish=item.why_hinglish,
                 why_en=item.why_en,
+                skippable=item.skippable,
             )
             for item in plan
         ],
@@ -264,6 +302,8 @@ def extract_response(
                 if kin is not None
                 else None
             ),
+            conditions_active=sorted(profile),
+            conditions_resolved=sorted(resolved),
         ),
     )
 
