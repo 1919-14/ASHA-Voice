@@ -252,7 +252,7 @@ with exactly what the recogniser returned.
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
 cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 784 passed, 1 skipped
 cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine
-cd frontend && npm test                                    # 174 passed
+cd frontend && npm test                                    # 177 passed
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
 
