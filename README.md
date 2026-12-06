@@ -37,6 +37,12 @@ What works right now:
 - spoken read-back of the uncertain fields only, with yes / no / correction by voice, a
   keypad after two unclear answers, and a rule that a red field can never be saved
   unconfirmed;
+- every read-back says **why** in one short Hinglish and English sentence, shown on the
+  question card and spoken only when the worker taps **Kyun?**, so the prompt stays one
+  question;
+- a change since the same patient's last saved visit — blood pressure moving beyond the
+  clinician delta, pregnancy months going backwards or jumping, a baby's age not fitting
+  the previous date — is shown as a quiet notice on review, never as a danger alert;
 - danger alerts on the four seeded rules, always with "assists, never diagnoses";
 - records saved in the browser (IndexedDB) with an offline queue, a **Sync now** that
   really syncs, and a Records tab showing synced/pending per visit;
@@ -73,6 +79,32 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 `docs/PHASE_FINALE_REPORT.md` contains the actual output of every check, regenerated
 with `bash scripts/finale_report.sh`. Work that is not finished is listed in
 `docs/QUESTIONS.md` rather than claimed in this README.
+
+### Feature update: the visit explains itself, and remembers the last one
+
+Two things were added after the first submission, and both are visible in the flow
+rather than only in the API.
+
+![Review screen with a change-since-last-visit notice](docs/screenshots/review-trend-1280.png)
+
+When the note is for the same patient as the last saved visit, the review screen says
+what changed — here `BP 130/85` to `150/100` — in the same quiet panel as the rest of
+the record. It is deliberately **not** a danger banner: a difference between visits is a
+reason to look, not a diagnosis. The check only runs when the normalised name and the
+phonetic village key agree, so two different patients are never compared.
+
+![Verify screen with a reason under the question](docs/screenshots/verify-why-1280.png)
+
+Every read-back now carries its reason, in one short sentence, under the value it is
+asking about. It is read out automatically only if the worker taps **Kyun?**: appending
+the reason to every spoken prompt would turn one question into two, which is the cost
+this product exists to cut. Where the browser has no speech voice the button is disabled
+rather than dead, and the sentence stays on screen.
+
+![The Kyun? button with a voice available](docs/screenshots/verify-kyun-1280.png)
+
+The screenshots are captured from the running app in Chrome, with the API response
+pinned so the state is reproducible; they are not mockups.
 
 Submission material: `docs/DEMO_SCRIPT.md` (3-minute timeline), `docs/DECK_OUTLINE.md`
 (the four required points), `docs/SUBMISSION_CHECKLIST.md` and `docs/FINAL_REPORT.md`.
