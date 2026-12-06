@@ -123,6 +123,14 @@ docker compose run --rm api python -m eval.run
 Prints the tables and rewrites `docs/EVAL_RESULTS.md`; the same command twice gives the
 same numbers.
 
+### Real-speech benchmark kit (BENCH-1)
+
+`tools/benchmark/` contains a static recording page, a seeded 100-prompt (10-minute)
+script, and an offline WER/field scorer. **There are no human recordings yet**, so
+`docs/BENCHMARK_RESULTS.md` reports no WER and no field accuracy. The page records via
+the browser's speech recognition or accepts pasted transcripts, keeps responses in
+local storage, and exports a CSV; nothing is uploaded by the page.
+
 ## Run it
 
 ```bash
