@@ -69,7 +69,12 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The live deployment is commit `d571941`.
+fever. The live deployment is commit `392f7e7`.
+
+The Metrics transparency panel was verified against this URL at 1280×900 and 390×900:
+the dialog is 920px wide on desktop and 370px on mobile, Escape closes it, and the
+390px document has no horizontal overflow. The panel shows 0 reporting devices and 0
+published keys on this fresh Space; that is the in-memory simulation, not real workers.
 
 ## Backup of the previous Space
 
