@@ -120,6 +120,27 @@ export interface Copy {
   shareLabel: string;
   shareToggle: string;
   shareHint: string;
+  transparencyOpen: string;
+  transparencyTitle: string;
+  transparencyIntro: string;
+  transparencyClose: string;
+  transparencyWhatLeaves: string;
+  transparencyWhatLeavesBody: string;
+  transparencyFleet: string;
+  transparencyFleetBody: string;
+  transparencyDevices: string;
+  transparencyThreshold: string;
+  transparencyPublished: string;
+  transparencyFleetEmpty: string;
+  transparencyFleetNote: string;
+  transparencyFleetDown: string;
+  transparencyBenchmarks: string;
+  transparencyBenchmarksBody: string;
+  transparencyReadbacksPerVisit: string;
+  transparencyAutoAcceptedRate: string;
+  transparencyLocal: string;
+  transparencyLocalBody: string;
+  transparencyFooter: string;
   noApi: string;
   editField: string;
   saveEdit: string;
@@ -256,6 +277,33 @@ const HINGLISH: Copy = {
   shareLabel: "Ginti share karein (simulation)",
   shareToggle: "Ginti share karein",
   shareHint: "Band rehta hai. Chalu karne par sirf ginti jaati hai, naam nahi. Teen device se kam par kuch publish nahi hota. Yeh federated learning nahi hai.",
+  transparencyOpen: "System khula karein",
+  transparencyTitle: "Poora system khula",
+  transparencyIntro:
+    "Yahan dikhta hai ki kya naapa jaata hai, kya device se bahar jaata hai, aur kya abhi simulation hai.",
+  transparencyClose: "Band karein",
+  transparencyWhatLeaves: "Device se kya bahar jaata hai",
+  transparencyWhatLeavesBody:
+    "Sirf transcript text (aur cloud awaaz on ho to audio) server jaata hai. Naam, gaon aur patient data tumhare device par rehta hai. Correction counts sirf tab jaate hain jab tum share on karo — bina naam ke.",
+  transparencyFleet: "Saare workers (federated analytics)",
+  transparencyFleetBody:
+    "Server par sirf anonymous counts. Teen device se kam par kuch publish nahi hota.",
+  transparencyDevices: "devices reporting",
+  transparencyThreshold: "k threshold",
+  transparencyPublished: "published keys",
+  transparencyFleetEmpty: "Abhi koi key 3 devices tak nahi pahunchi.",
+  transparencyFleetNote:
+    "Yeh federated learning nahi hai. Koi model train nahi hota, secure aggregation nahi hai.",
+  transparencyFleetDown: "Federated totals nahi mile.",
+  transparencyBenchmarks: "Stored records se benchmarks",
+  transparencyBenchmarksBody:
+    "Yeh numbers is demo ke stored records se live bane hain. Clinical validation nahi.",
+  transparencyReadbacksPerVisit: "read-backs per visit",
+  transparencyAutoAcceptedRate: "auto-accepted",
+  transparencyLocal: "Is device par",
+  transparencyLocalBody:
+    "Corrections se spelling aur naam yaad rehte hain, agla extraction behtar hota hai. Kabhi bhi bhool sakte hain.",
+  transparencyFooter: "Demo data only. Koi real patient data nahi. Not medical advice.",
   noApi: "no API",
   editField: "Badlein",
   saveEdit: "Save karein",
@@ -392,6 +440,33 @@ const ENGLISH: Copy = {
   shareLabel: "Share counts (simulation)",
   shareToggle: "Share anonymous correction counts",
   shareHint: "Off by default. When on, only counts leave this device, never names. Nothing is published from fewer than three devices. This is analytics, not federated learning.",
+  transparencyOpen: "Open system transparency",
+  transparencyTitle: "Full system transparency",
+  transparencyIntro:
+    "Here is exactly what is measured, what leaves the device, and what is still simulated.",
+  transparencyClose: "Close",
+  transparencyWhatLeaves: "What leaves this device",
+  transparencyWhatLeavesBody:
+    "Only the transcript text (and audio if cloud speech is on) is sent to the server. Names, villages and patient details stay on your device. Correction counts leave only when you turn sharing on — without names.",
+  transparencyFleet: "Across all workers (federated analytics)",
+  transparencyFleetBody:
+    "The server holds anonymous counts only. Nothing is published from fewer than three devices.",
+  transparencyDevices: "devices reporting",
+  transparencyThreshold: "k threshold",
+  transparencyPublished: "published keys",
+  transparencyFleetEmpty: "No key has reached 3 devices yet.",
+  transparencyFleetNote:
+    "This is not federated learning. No model is trained and there is no secure aggregation.",
+  transparencyFleetDown: "Federated totals unavailable.",
+  transparencyBenchmarks: "Benchmarks from stored records",
+  transparencyBenchmarksBody:
+    "These numbers are computed live from this demo's stored records. They are not clinical validation.",
+  transparencyReadbacksPerVisit: "read-backs per visit",
+  transparencyAutoAcceptedRate: "auto-accepted",
+  transparencyLocal: "On this device",
+  transparencyLocalBody:
+    "Corrections teach local spelling and names so the next extraction is better. You can forget them at any time.",
+  transparencyFooter: "Demo data only. No real patient data. Not medical advice.",
   noApi: "no API",
   editField: "Edit",
   saveEdit: "Save",
@@ -418,6 +493,33 @@ const ENGLISH: Copy = {
 const HINDI: Copy = {
   ...ENGLISH,
   noApi: "API नहीं",
+  transparencyOpen: "सिस्टम की खुली जानकारी",
+  transparencyTitle: "पूरा सिस्टम खुला",
+  transparencyIntro:
+    "यहाँ दिखता है कि क्या मापा जाता है, क्या डिवाइस से बाहर जाता है, और क्या अभी सिमुलेशन है।",
+  transparencyClose: "बंद करें",
+  transparencyWhatLeaves: "डिवाइस से क्या बाहर जाता है",
+  transparencyWhatLeavesBody:
+    "सिर्फ़ ट्रांसक्रिप्ट टेक्स्ट (और क्लाउड आवाज़ चालू हो तो ऑडियो) सर्वर जाता है। नाम, गाँव और मरीज़ का डेटा डिवाइस पर रहता है। सुधार की गिनती सिर्फ़ तब जाती है जब आप साझा चालू करें — बिना नाम के।",
+  transparencyFleet: "सभी वर्कर (फ़ेडरेटेड एनालिटिक्स)",
+  transparencyFleetBody:
+    "सर्वर पर सिर्फ़ बिना नाम की गिनती। तीन से कम डिवाइस पर कुछ प्रकाशित नहीं होता।",
+  transparencyDevices: "डिवाइस की संख्या",
+  transparencyThreshold: "k सीमा",
+  transparencyPublished: "प्रकाशित कुंजियाँ",
+  transparencyFleetEmpty: "अभी कोई कुंजी 3 डिवाइस तक नहीं पहुँची।",
+  transparencyFleetNote:
+    "यह फ़ेडरेटेड लर्निंग नहीं है। कोई मॉडल प्रशिक्षित नहीं होता, सुरक्षित एग्रीगेशन नहीं है।",
+  transparencyFleetDown: "फ़ेडरेटेड आँकड़े नहीं मिले।",
+  transparencyBenchmarks: "संग्रहीत रिकॉर्ड से बेंचमार्क",
+  transparencyBenchmarksBody:
+    "ये संख्याएँ इस डेमो के संग्रहीत रिकॉर्ड से लाइव बनती हैं। यह क्लिनिकल सत्यापन नहीं है।",
+  transparencyReadbacksPerVisit: "प्रति विज़िट रीड-बैक",
+  transparencyAutoAcceptedRate: "अपने आप स्वीकृत",
+  transparencyLocal: "इस डिवाइस पर",
+  transparencyLocalBody:
+    "सुधारों से वर्तनी और नाम याद रहते हैं, अगली बार निकालना बेहतर होता है। आप कभी भी भुला सकते हैं।",
+  transparencyFooter: "केवल डेमो डेटा। कोई वास्तविक मरीज़ डेटा नहीं। चिकित्सकीय सलाह नहीं।",
   editField: "बदलें",
   saveEdit: "सहेजें",
   fixTranscript: "ठीक करके दोबारा",

@@ -5,6 +5,7 @@ import {
   classifyAnswer,
   extractVisit,
   fetchCapabilities,
+  fetchFedLexicon,
   fetchHealth,
   fetchMetrics,
   fetchQuality,
@@ -18,6 +19,7 @@ import {
   isoToday,
   type AnswerRequest,
   type Capabilities,
+  type FedLexicon,
   type Lang,
   type MetricsResponse,
   type QualityResponse,
@@ -116,6 +118,8 @@ export default function App() {
   const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
   const [serverMetricsError, setServerMetricsError] = useState(false);
   const [serverQuality, setServerQuality] = useState<QualityResponse | null>(null);
+  const [fedLexicon, setFedLexicon] = useState<FedLexicon | null>(null);
+  const [fedError, setFedError] = useState(false);
   const [learning, setLearning] = useState<LearningState>(EMPTY_LEARNING);
   const [sharing, setSharingState] = useState(() => isSharing());
 
@@ -221,6 +225,19 @@ export default function App() {
       })
       .catch(() => {
         if (!cancelled) setServerQuality(null);
+      });
+    fetchFedLexicon()
+      .then((lexicon) => {
+        if (!cancelled) {
+          setFedLexicon(lexicon);
+          setFedError(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFedLexicon(null);
+          setFedError(true);
+        }
       });
 
     return () => {
@@ -787,6 +804,8 @@ export default function App() {
         server={serverMetrics}
         serverError={serverMetricsError}
         quality={serverQuality}
+        fed={fedLexicon}
+        fedError={fedError}
         learned={learnedCount(learning)}
         sharing={sharing}
         onToggleSharing={() => {
@@ -809,6 +828,15 @@ export default function App() {
           fetchQuality()
             .then(setServerQuality)
             .catch(() => setServerQuality(null));
+          fetchFedLexicon()
+            .then((lexicon) => {
+              setFedLexicon(lexicon);
+              setFedError(false);
+            })
+            .catch(() => {
+              setFedLexicon(null);
+              setFedError(true);
+            });
         }}
       />
     );

@@ -399,6 +399,74 @@ async function runVoiceFailure(send) {
   };
 }
 
+async function runTransparency(send) {
+  await send("Page.navigate", { url: APP });
+  await sleep(1200);
+  await setViewport(send, 1280, 900);
+  await sleep(500);
+
+  const openedMetrics = await clickByText(send, "Metrics");
+  await waitForText(send, "System khula karein");
+  await sleep(400);
+  const desktop = [await capture(send, "docs/screenshots/metrics-1280.png")];
+
+  const openedModal = await clickByText(send, "System khula karein");
+  await waitForText(send, "Poora system khula");
+  await sleep(300);
+  const dialog = JSON.parse(
+    await evaluate(
+      send,
+      `JSON.stringify((() => {
+        const el = document.querySelector('[role="dialog"]');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return {
+          labelled: el.getAttribute("aria-labelledby"),
+          modal: el.getAttribute("aria-modal"),
+          width: Math.round(r.width),
+          height: Math.round(r.height),
+          scrollWidth: document.documentElement.scrollWidth,
+          viewport: window.innerWidth,
+        };
+      })())`,
+    ),
+  );
+  desktop.push(await capture(send, "docs/screenshots/transparency-1280.png"));
+
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
+  await sleep(300);
+  const closed = await evaluate(send, 'document.querySelector(\'[role="dialog"]\') === null');
+
+  await setViewport(send, 390, 900);
+  await sleep(600);
+  await clickByText(send, "Metrics");
+  await waitForText(send, "System khula karein");
+  await sleep(300);
+  const mobile = [await capture(send, "docs/screenshots/metrics-390.png")];
+  await clickByText(send, "System khula karein");
+  await waitForText(send, "Poora system khula");
+  await sleep(300);
+  mobile.push(await capture(send, "docs/screenshots/transparency-390.png"));
+
+  const mobileFit = JSON.parse(
+    await evaluate(
+      send,
+      `JSON.stringify({
+        viewport: window.innerWidth,
+        docScrollWidth: document.documentElement.scrollWidth,
+        panelWidth: Math.round(document.querySelector('[role="dialog"]')?.getBoundingClientRect().width ?? 0)
+      })`,
+    ),
+  );
+
+  if (!openedMetrics || !openedModal || !closed || !dialog || mobileFit.docScrollWidth > mobileFit.viewport) {
+    process.exitCode = 1;
+  }
+
+  return { openedMetrics, openedModal, closed, dialog, mobileFit, screens: [...desktop, ...mobile] };
+}
+
 async function main() {
   const mode = process.argv[2] ?? "all";
   const { send, on, close } = await connect();
@@ -563,6 +631,10 @@ async function main() {
     for (const label of ["Sunita", "Meena", "Kavita"]) {
       report.samples.push(await runSample(send, label));
     }
+  }
+
+  if (mode === "transparency") {
+    report.transparency = await runTransparency(send);
   }
 
   if (mode === "library") {
