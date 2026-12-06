@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import pytest
@@ -102,6 +104,22 @@ class TestCreate:
         assert first["created"] is True
         assert second["created"] is False
         assert client.get("/api/records").json()["count"] == 1
+
+    def test_parallel_duplicate_saves_are_atomic(self, store: Store) -> None:
+        # SELECT-then-INSERT let two syncs of the same id both pass the check and
+        # one returned 500 from the UNIQUE constraint. The insert must be the check.
+        workers = 24
+        barrier = threading.Barrier(workers)
+
+        def save_same(_: int) -> bool:
+            barrier.wait(timeout=5)
+            return store.save(make_record(id="race"))
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            created = list(pool.map(save_same, range(workers)))
+
+        assert sum(created) == 1
+        assert [record["id"] for record in store.records()] == ["race"]
 
     def test_an_invalid_timestamp_is_rejected(self, client: TestClient) -> None:
         response = client.post("/api/records", json=make_record(saved_at="yesterday"))
