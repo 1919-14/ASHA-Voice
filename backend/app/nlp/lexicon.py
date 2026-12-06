@@ -14,15 +14,37 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from rapidfuzz import fuzz, process
 
 from app.nlp.patterns import END, START
+from app.nlp.phonetic import dice, phonetic_key, skeleton
+
+MatchMode = Literal["fuzzy", "phonetic", "ngram"]
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 # 0.8 as required by the engine spec, expressed on rapidfuzz's 0-100 scale.
 FUZZY_THRESHOLD = 80.0
+# Character n-gram agreement on phonetic keys, from the same 0.8 rule.
+NGRAM_THRESHOLD = 0.8
+
+# Function words score 0.9 against short names ("aur" vs "Gauri", "ka" vs
+# "Kavita"). They are never a name or a village, so they are refused before any
+# tier runs; the build measurement is in docs/NLP_RESULTS.md.
+FUNCTION_WORDS = frozenset(
+    {
+        "ka", "ki", "ke", "ko", "me", "mein", "se", "ne", "par", "aur", "ya",
+        "hai", "hain", "tha", "thi", "the", "ho", "hoga", "aaj", "kal", "phir",
+        "bahut", "theek", "kya", "nahi", "nahin", "ji", "bhai", "didi", "devi",
+        "sahib", "behen", "ben", "kumar", "singh", "gaon", "village",
+        "का", "की", "के", "को", "में",
+        "से", "ने", "पर", "और", "है", "हैं",
+        "था", "थी", "नहीं", "क्या", "गांव",
+    }
+)
+EXACT_KEY_SCORE = 0.95
 
 
 def _load_json(name: str) -> object:
@@ -98,12 +120,70 @@ def replace_symptom_phrases(text: str) -> tuple[str, list[str]]:
     return text, changes
 
 
-def best_fuzzy(
-    query: str, choices: tuple[str, ...], threshold: float = FUZZY_THRESHOLD
+@lru_cache(maxsize=64)
+def _key_index(choices: tuple[str, ...]) -> dict[str, str]:
+    """Phonetic key to choice. The first choice wins a collision, deterministically."""
+    index: dict[str, str] = {}
+    for choice in choices:
+        index.setdefault(phonetic_key(choice), choice)
+    return index
+
+
+def _key_match(
+    query: str, choices: tuple[str, ...], mode: MatchMode
 ) -> tuple[str, float] | None:
-    """Closest choice above the threshold, with its score scaled to 0..1."""
-    if not query or not choices:
+    """Exact key, then n-gram Dice at 0.8 or above. No fuzzy score is involved."""
+    if mode == "fuzzy" or not query or not choices:
         return None
+    key = phonetic_key(query)
+    if not key:
+        return None
+    index = _key_index(choices)
+    if key in index:
+        return index[key], EXACT_KEY_SCORE
+    if mode == "phonetic":
+        return None
+    best: tuple[str, float] | None = None
+    for candidate_key, choice in index.items():
+        score = dice(key, candidate_key)
+        if score >= NGRAM_THRESHOLD and (best is None or score > best[1]):
+            best = (choice, score)
+    if best is not None:
+        return best
+
+    # Cross-script spellings differ only in where the schwa is written, so the
+    # consonant frame is compared last. It is an equality test, not a score.
+    frame = skeleton(key)
+    if len(frame) >= 3:
+        for candidate_key, choice in index.items():
+            if skeleton(candidate_key) == frame:
+                # Equality of the consonant frame, not a similarity score, so it
+                # scores like an exact key and survives the name-tier 0.9 guard.
+                return choice, EXACT_KEY_SCORE
+    return None
+
+
+def best_fuzzy(
+    query: str,
+    choices: tuple[str, ...],
+    threshold: float = FUZZY_THRESHOLD,
+    mode: MatchMode = "ngram",
+) -> tuple[str, float] | None:
+    """Closest choice above the threshold, with its score scaled to 0..1.
+
+    Order: exact phonetic key (0.95), then character n-gram Dice on keys (0.8),
+    then rapidfuzz. `mode` exists so the ablation can measure each tier.
+    """
+    if not query or not choices or query.lower() in FUNCTION_WORDS:
+        return None
+
+    for choice in choices:
+        if choice.lower() == query.lower():
+            return choice, 1.0
+
+    keyed = _key_match(query, choices, mode)
+    if keyed is not None:
+        return keyed
 
     # Compare case-insensitively. Transcripts are lowercased by the normaliser but
     # the seed lists are capitalised, and a case difference alone must not cost a
@@ -119,7 +199,7 @@ def best_fuzzy(
     return str(choices[index]), float(score) / 100.0
 
 
-def best_name(query: str) -> tuple[str, float] | None:
+def best_name(query: str, mode: MatchMode = "ngram") -> tuple[str, float] | None:
     """Closest name in the demo list, with stricter rules for short tokens.
 
     Short tokens are where fuzzy matching produces silent wrong answers: "me"
@@ -131,11 +211,21 @@ def best_name(query: str) -> tuple[str, float] | None:
     if not query:
         return None
 
+    for name in names():
+        if name.lower() == query.lower():
+            return name, 1.0
+
     if len(query) < 4:
-        for name in names():
-            if name.lower() == query.lower():
-                return name, 1.0
+        # A phonetic key match is exact comparison, not a similarity score, so it
+        # is allowed for short tokens (राम and raam share a key).
+        keyed = _key_match(query, names(), mode)
+        if keyed is not None:
+            return keyed
         return None
+
+    keyed = _key_match(query, names(), mode)
+    if keyed is not None:
+        return keyed
 
     lowered = [name.lower() for name in names()]
     scorer = fuzz.ratio if len(query) <= 5 else fuzz.WRatio

@@ -87,13 +87,13 @@ CASES: list[tuple[str, str | None, dict[str, str | None] | None]] = [
     ("Sunita", "sunita", None),
     ("Ram Kodariya me rehta hai", "ram", None),
     # Devanagari.
-    ("हम सुनीता जी के घर पर हैं", "सुनीता", None),
-    ("सुनीता देवी का बीपी 120 बटा 80 है", "सुनीता देवी", None),
-    ("सुनीता जी का बीपी", "सुनीता", None),
+    ("हम सुनीता जी के घर पर हैं", "sunita", None),
+    ("सुनीता देवी का बीपी 120 बटा 80 है", "sunita devi", None),
+    ("सुनीता जी का बीपी", "sunita", None),
     ("रमेश भाई की पत्नी का बीपी 130 बटा 90", None, {"head": "रमेश", "relation": "wife"}),
-    ("सुनीता की बेटी को बुखार है", None, {"head": "सुनीता", "relation": "daughter"}),
-    ("नमस्ते सुनीता", "सुनीता", None),
-    ("सुनीता जी के घर से", "सुनीता", None),
+    ("सुनीता की बेटी को बुखार है", None, {"head": "Sunita", "relation": "daughter"}),
+    ("नमस्ते सुनीता", "sunita", None),
+    ("सुनीता जी के घर से", "sunita", None),
 ]
 
 
