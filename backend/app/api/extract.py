@@ -6,6 +6,7 @@ extract, score, plan the read-backs, evaluate danger rules.
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from datetime import date
 
@@ -99,9 +100,14 @@ def extract_response(
                     engine = "rules+llm"
 
     alternatives = [alternative.text for alternative in request.alternatives]
+    # Browsers report 0 when they have no confidence for an utterance, and a 0
+    # would make every field look unsure. 0, NaN and negative all mean "missing",
+    # so the documented default is used instead.
     asr = (
         request.asr_confidence
         if request.asr_confidence is not None
+        and math.isfinite(request.asr_confidence)
+        and request.asr_confidence > 0
         else DEFAULT_ASR_CONFIDENCE
     )
 
