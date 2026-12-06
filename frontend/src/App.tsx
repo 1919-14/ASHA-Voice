@@ -7,6 +7,7 @@ import {
   fetchCapabilities,
   fetchHealth,
   fetchMetrics,
+  fetchQuality,
   fetchSummary,
   postSync,
   transcribeAudio,
@@ -18,6 +19,7 @@ import {
   type Capabilities,
   type Lang,
   type MetricsResponse,
+  type QualityResponse,
   type NoiseLevel,
   type RecordField,
   type VisitRecord,
@@ -102,6 +104,7 @@ export default function App() {
   const [localRecords, setLocalRecords] = useState<VisitRecord[]>([]);
   const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
   const [serverMetricsError, setServerMetricsError] = useState(false);
+  const [serverQuality, setServerQuality] = useState<QualityResponse | null>(null);
 
   const copy = copyFor(state.lang);
 
@@ -194,6 +197,13 @@ export default function App() {
           setServerMetrics(null);
           setServerMetricsError(true);
         }
+      });
+    fetchQuality()
+      .then((quality) => {
+        if (!cancelled) setServerQuality(quality);
+      })
+      .catch(() => {
+        if (!cancelled) setServerQuality(null);
       });
 
     return () => {
@@ -752,6 +762,7 @@ export default function App() {
         session={sessionMetrics(localRecords)}
         server={serverMetrics}
         serverError={serverMetricsError}
+        quality={serverQuality}
         copy={copy}
         onRefresh={() => {
           void refreshLocal();
@@ -762,6 +773,9 @@ export default function App() {
               setServerMetricsError(false);
             })
             .catch(() => setServerMetricsError(true));
+          fetchQuality()
+            .then(setServerQuality)
+            .catch(() => setServerQuality(null));
         }}
       />
     );

@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS records (
     alerts_json     TEXT NOT NULL DEFAULT '[]',
     fields_json     TEXT NOT NULL DEFAULT '[]',
     conditions_json TEXT NOT NULL DEFAULT '[]',
+    audits          INTEGER NOT NULL DEFAULT 0,
+    audit_errors    INTEGER NOT NULL DEFAULT 0,
     summary         TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS records_saved_at ON records (saved_at);
@@ -84,6 +86,14 @@ class Store:
                     connection.execute(
                         "ALTER TABLE records ADD COLUMN conditions_json TEXT NOT NULL DEFAULT '[]'"
                     )
+                if "audits" not in columns:
+                    connection.execute(
+                        "ALTER TABLE records ADD COLUMN audits INTEGER NOT NULL DEFAULT 0"
+                    )
+                if "audit_errors" not in columns:
+                    connection.execute(
+                        "ALTER TABLE records ADD COLUMN audit_errors INTEGER NOT NULL DEFAULT 0"
+                    )
                 self._initialised = True
             yield connection
             connection.commit()
@@ -104,8 +114,8 @@ class Store:
                 INSERT INTO records (
                     id, saved_at, received_at, visit_kind, transcript, lang, noise_level,
                     asr_confidence, corrections, readbacks, duration_ms, alerts_json,
-                    fields_json, conditions_json, summary
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    fields_json, conditions_json, audits, audit_errors, summary
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record["id"],
@@ -122,6 +132,8 @@ class Store:
                     json.dumps(record.get("alerts", []), ensure_ascii=False),
                     json.dumps(record.get("fields", []), ensure_ascii=False),
                     json.dumps(record.get("conditions_active", []), ensure_ascii=False),
+                    int((record.get("stats") or {}).get("audits", 0)),
+                    int((record.get("stats") or {}).get("audit_errors", 0)),
                     record.get("summary", ""),
                 ),
             )
@@ -202,4 +214,8 @@ class Store:
         record["alerts"] = json.loads(record.pop("alerts_json") or "[]")
         record["fields"] = json.loads(record.pop("fields_json") or "[]")
         record["conditions_active"] = json.loads(record.pop("conditions_json") or "[]")
+        record["stats"] = {
+            "audits": int(record.pop("audits") or 0),
+            "audit_errors": int(record.pop("audit_errors") or 0),
+        }
         return record

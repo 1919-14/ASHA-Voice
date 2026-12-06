@@ -19,6 +19,7 @@ from app.api import (
     danger,
     extract,
     health,
+    quality,
     records,
     summary,
     transcribe,
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
     app.include_router(extract.router, prefix="/api")
     app.include_router(answer.router, prefix="/api")
     app.include_router(records.router, prefix="/api")
+    app.include_router(quality.router, prefix="/api")
     app.include_router(danger.router, prefix="/api")
     app.include_router(capabilities.router, prefix="/api")
     app.include_router(transcribe.router, prefix="/api")

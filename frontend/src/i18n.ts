@@ -108,6 +108,11 @@ export interface Copy {
   autoAcceptedLabel: string;
   medianLabel: string;
   serverMetricsDown: string;
+  qualityLabel: string;
+  qualityEmpty: string;
+  qualityEstimate: string;
+  qualitySample: string;
+  qualityDrift: string;
   noApi: string;
   editField: string;
   saveEdit: string;
@@ -232,6 +237,11 @@ const HINGLISH: Copy = {
   autoAcceptedLabel: "apne aap sahi",
   medianLabel: "median time",
   serverMetricsDown: "Server totals nahi mile.",
+  qualityLabel: "Quality check (audit)",
+  qualityEmpty: "Abhi koi audit nahi hua. 5% green fields ka random check hota hai.",
+  qualityEstimate: "silent error (95% CI)",
+  qualitySample: "audit kiye gaye fields",
+  qualityDrift: "Recent audits me pehle se zyada galtiyan mili hain.",
   noApi: "no API",
   editField: "Badlein",
   saveEdit: "Save karein",
@@ -356,6 +366,11 @@ const ENGLISH: Copy = {
   autoAcceptedLabel: "auto accepted",
   medianLabel: "median time",
   serverMetricsDown: "Server totals unavailable.",
+  qualityLabel: "Quality check (audits)",
+  qualityEmpty: "No audits yet. 5% of accepted fields are checked at random.",
+  qualityEstimate: "silent error (95% CI)",
+  qualitySample: "fields audited",
+  qualityDrift: "Recent audits found more errors than before.",
   noApi: "no API",
   editField: "Edit",
   saveEdit: "Save",
@@ -443,6 +458,11 @@ const HINDI: Copy = {
   autoAcceptedLabel: "अपने आप सही",
   medianLabel: "मध्य समय",
   serverMetricsDown: "सर्वर के आँकड़े नहीं मिले।",
+  qualityLabel: "गुणवत्ता जाँच (ऑडिट)",
+  qualityEmpty: "अभी कोई ऑडिट नहीं हुआ। 5% स्वीकृत फ़ील्ड यादृच्छिक रूप से जाँचे जाते हैं।",
+  qualityEstimate: "छिपी गलती (95% CI)",
+  qualitySample: "जाँचे गए फ़ील्ड",
+  qualityDrift: "हाल के ऑडिट में पहले से ज़्यादा गलतियाँ मिलीं।",
   headline: "बोलें। हम सुनेंगे।",
   subheadline: "विज़िट के बारे में बोलें, हम सिर्फ़ ज़रूरी बात पूछेंगे।",
   mic: "बोलें",

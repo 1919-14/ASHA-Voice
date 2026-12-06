@@ -37,6 +37,8 @@ export interface ReadbackOut {
   why_en?: string;
   /** Additive (PROD-4): a missing-condition ask may be declined with a reason. */
   skippable?: boolean;
+  /** POL-4: a green field sampled for a random audit, presented identically. */
+  audit?: boolean;
 }
 
 export interface TrendNotice {
@@ -171,6 +173,23 @@ export interface RecordField {
   corrected: boolean;
 }
 
+export interface RecordStats {
+  audits: number;
+  audit_errors: number;
+}
+
+/** POL-4: estimated silent error among accepted fields. */
+export interface QualityResponse {
+  audits: number;
+  audit_errors: number;
+  estimated_error_rate: number | null;
+  wilson_low: number | null;
+  wilson_high: number | null;
+  sample_size: number;
+  recent_sample_size: number;
+  drift: boolean;
+}
+
 export interface VisitRecord {
   id: string;
   saved_at: string;
@@ -185,6 +204,8 @@ export interface VisitRecord {
   /** PROD-4: questions the worker declined, with the reason she gave. */
   skipped?: { field: string; reason: string }[];
   corrections: number;
+  /** POL-4: audit questions asked on this visit and how many were wrong. */
+  stats?: RecordStats;
   readbacks: number;
   alerts: string[];
   duration_ms: number | null;

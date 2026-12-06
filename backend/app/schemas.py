@@ -72,6 +72,9 @@ class ExtractRequest(BaseModel):
     noise_level: NoiseLevel = "low"
     today: Date | None = None
     prior: PriorVisit | None = None
+    # POL-4: tests and repeat runs pin the audit decision; production derives it
+    # from the visit itself so the same note audits the same way twice.
+    audit_seed: int | None = None
 
     @field_validator("transcript")
     @classmethod
@@ -108,6 +111,8 @@ class ReadbackOut(BaseModel):
     # Additive (PROD-4): the worker may decline the question with a reason when
     # the patient does not have this condition; the reason is stored, not ignored.
     skippable: bool = False
+    # POL-4: a green field sampled for a random audit, presented identically.
+    audit: bool = False
 
 
 class TrendNoticeOut(BaseModel):
@@ -269,6 +274,13 @@ class SkippedField(BaseModel):
     reason: str = Field(min_length=1, max_length=300)
 
 
+class RecordStats(BaseModel):
+    """POL-4: how many accepted fields were audited, and how many were wrong."""
+
+    audits: int = Field(default=0, ge=0)
+    audit_errors: int = Field(default=0, ge=0)
+
+
 class RecordIn(BaseModel):
     """A visit record, keyed by the browser-generated id."""
 
@@ -284,6 +296,7 @@ class RecordIn(BaseModel):
     # PROD-4: the patient's conditions after this visit, so the next visit asks
     # only what this patient actually has.
     conditions_active: list[str] = Field(default_factory=list)
+    stats: RecordStats = Field(default_factory=RecordStats)
     corrections: int = 0
     readbacks: int = 0
     alerts: list[str] = Field(default_factory=list)
@@ -352,6 +365,19 @@ class RejectedRecord(BaseModel):
 class SyncResponse(BaseModel):
     accepted: list[str] = Field(default_factory=list)
     rejected: list[RejectedRecord] = Field(default_factory=list)
+
+
+class QualityResponse(BaseModel):
+    """POL-4: estimated silent-error rate among accepted fields."""
+
+    audits: int = 0
+    audit_errors: int = 0
+    estimated_error_rate: float | None = None
+    wilson_low: float | None = None
+    wilson_high: float | None = None
+    sample_size: int = 0
+    recent_sample_size: int = 0
+    drift: bool = False
 
 
 class MetricsResponse(BaseModel):
