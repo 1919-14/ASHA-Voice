@@ -146,7 +146,13 @@ def best_name(query: str) -> tuple[str, float] | None:
         return None
 
     _match, score, index = result
-    return str(names()[index]), float(score) / 100.0
+    match = str(names()[index])
+    # A partial-ratio score can reward a name that is a fragment of the query:
+    # "sangeeta" scored above the threshold against "Geeta" and renamed the
+    # patient. A different length by more than two characters is not a variant.
+    if abs(len(match) - len(query)) > 2:
+        return None
+    return match, float(score) / 100.0
 
 
 def detect_visit_kind(text: str) -> str:
