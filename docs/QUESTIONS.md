@@ -85,3 +85,15 @@ than failing loudly.
 The deadline is Monday 30 November 2026, 23:59 IST. The GitHub milestones API stores
 `due_on` at date granularity, so all nine milestones show `2026-11-30`. The actual
 cut-off time is tracked in `docs/TASKS.md` and the README, not in the milestone.
+
+---
+
+## Q-005: Devanagari village names are not matched to the Latin demo list
+
+**Status:** open, worked around.
+
+`रामपुर` is `Rampur`, but the village lexicon is Latin-only, so a Devanagari note
+keeps the spoken place as an unknown value (read back) instead of resolving it to
+the demo entry. Names have the same gap in reverse. Transliteration is the job of
+NLP-1 (`phonetic_key`), and until it lands the fixture row for that sentence asserts
+the name and BP but not the village, rather than pretending the mapping exists.

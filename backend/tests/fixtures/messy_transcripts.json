@@ -1,0 +1,875 @@
+[
+ {
+  "transcript": "Sunita ka BP 150 by 100 hai, gaon Rampur",
+  "expected": {
+   "name": "Sunita",
+   "village": "Rampur",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "Sunita jee ka BP 150 / 100 hai gaon Rampur",
+  "expected": {
+   "name": "Sunita",
+   "village": "Rampur",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "Sunita ji ka BP 150/100, Rampur",
+  "expected": {
+   "name": "Sunita",
+   "village": "Rampur",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "Sunita didi ka BP 120 baata 80 hai",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   }
+  }
+ },
+ {
+  "transcript": "Sunita devi ko BP 130 by 90 mila",
+  "expected": {
+   "name": "Sunita devi",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   }
+  }
+ },
+ {
+  "transcript": "Meena ka BP 110 over 70 hai, gaon Devgaon",
+  "expected": {
+   "name": "Meena",
+   "village": "Devgaon",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   }
+  }
+ },
+ {
+  "transcript": "Kavita ka BP 140 by 100 hai, gaon Sanwer",
+  "expected": {
+   "name": "Kavita",
+   "village": "Sanwer",
+   "bp": {
+    "sys": 140,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "Anita ji ke ghar pe BP 120 by 80",
+  "expected": {
+   "name": "Anita",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   }
+  }
+ },
+ {
+  "transcript": "hum Sunita ji ke ghar pe hai, BP 150 by 100",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "Radha ji ke ghar se aaye, BP 100 by 60",
+  "expected": {
+   "name": "Radha",
+   "bp": {
+    "sys": 100,
+    "dia": 60
+   }
+  }
+ },
+ {
+  "transcript": "सुनीता का बीपी 150 बटा 100 है, गाँव रामपुर",
+  "expected": {
+   "name": "सुनीता",
+   "village": "रामपुर",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "सुनीता देवी का बीपी 120 / 80 है",
+  "expected": {
+   "name": "सुनीता देवी",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   }
+  }
+ },
+ {
+  "transcript": "सुनीता जी के घर पर बीपी 130 बटा 90",
+  "expected": {
+   "name": "सुनीता",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   }
+  }
+ },
+ {
+  "transcript": "मीना का बीपी 110 बटा 70 है",
+  "expected": {
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   }
+  }
+ },
+ {
+  "transcript": "कविता को बुखार है, बीपी 120 बटा 80",
+  "expected": {
+   "name": "कविता",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   }
+  }
+ },
+ {
+  "transcript": "सुनीता को सर दर्द है, बीपी 150 बटा 100",
+  "expected": {
+   "name": "सुनीता",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "रामपुर में सुनीता का बीपी 140 बटा 90",
+  "expected": {
+   "name": "सुनीता",
+   "bp": {
+    "sys": 140,
+    "dia": 90
+   }
+  }
+ },
+ {
+  "transcript": "नमस्ते सुनीता जी, बीपी 130 बटा 80 है",
+  "expected": {
+   "name": "सुनीता",
+   "bp": {
+    "sys": 130,
+    "dia": 80
+   }
+  }
+ },
+ {
+  "transcript": "सुनीता के घर से, बीपी 120 बटा 70",
+  "expected": {
+   "name": "सुनीता",
+   "bp": {
+    "sys": 120,
+    "dia": 70
+   }
+  }
+ },
+ {
+  "transcript": "सुनीता की बेटी को बुखार है",
+  "expected": {
+   "kin": {
+    "head": "सुनीता",
+    "relation": "daughter"
+   },
+   "symptoms": [
+    "fever"
+   ]
+  }
+ },
+ {
+  "transcript": "Sunita ka BP 150 by 100 hai, gaon Rampur",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   },
+   "village": "Rampur"
+  }
+ },
+ {
+  "transcript": "aaj Sunita ka BP 120/80 hai, gaon Rampur",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   },
+   "village": "Rampur"
+  }
+ },
+ {
+  "transcript": "to Sunita ka BP 130baata90 hai, gaon Rampur",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   },
+   "village": "Rampur"
+  }
+ },
+ {
+  "transcript": "haan, Sunita ka BP 110 over 70 hai, gaon Rampur",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   },
+   "village": "Rampur"
+  }
+ },
+ {
+  "transcript": "aaj Meena ji ka BP 120 by 80, Devgaon",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   },
+   "village": "Devgaon"
+  }
+ },
+ {
+  "transcript": "to Meena ji ka BP 130/90, Devgaon",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   },
+   "village": "Devgaon"
+  }
+ },
+ {
+  "transcript": "haan, Meena ji ka BP 110baata70, Devgaon",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   },
+   "village": "Devgaon"
+  }
+ },
+ {
+  "transcript": "achha, Meena ji ka BP 140 over 100, Devgaon",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 140,
+    "dia": 100
+   },
+   "village": "Devgaon"
+  }
+ },
+ {
+  "transcript": "to Kavita didi ka BP 130 by 90 hai",
+  "expected": {
+   "name": "Kavita",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   }
+  }
+ },
+ {
+  "transcript": "haan, Kavita didi ka BP 110/70 hai",
+  "expected": {
+   "name": "Kavita",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   }
+  }
+ },
+ {
+  "transcript": "achha, Kavita didi ka BP 140baata100 hai",
+  "expected": {
+   "name": "Kavita",
+   "bp": {
+    "sys": 140,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "Kavita didi ka BP 100 over 60 hai",
+  "expected": {
+   "name": "Kavita",
+   "bp": {
+    "sys": 100,
+    "dia": 60
+   }
+  }
+ },
+ {
+  "transcript": "haan, Anita devi ka BP 110 by 70 hai, Sanwer",
+  "expected": {
+   "name": "Anita devi",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   },
+   "village": "Sanwer"
+  }
+ },
+ {
+  "transcript": "achha, Anita devi ka BP 140/100 hai, Sanwer",
+  "expected": {
+   "name": "Anita devi",
+   "bp": {
+    "sys": 140,
+    "dia": 100
+   },
+   "village": "Sanwer"
+  }
+ },
+ {
+  "transcript": "Anita devi ka BP 100baata60 hai, Sanwer",
+  "expected": {
+   "name": "Anita devi",
+   "bp": {
+    "sys": 100,
+    "dia": 60
+   },
+   "village": "Sanwer"
+  }
+ },
+ {
+  "transcript": "aaj Anita devi ka BP 160 over 100 hai, Sanwer",
+  "expected": {
+   "name": "Anita devi",
+   "bp": {
+    "sys": 160,
+    "dia": 100
+   },
+   "village": "Sanwer"
+  }
+ },
+ {
+  "transcript": "achha, Radha ji ke ghar pe BP 140 by 100",
+  "expected": {
+   "name": "Radha",
+   "bp": {
+    "sys": 140,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "Radha ji ke ghar pe BP 100/60",
+  "expected": {
+   "name": "Radha",
+   "bp": {
+    "sys": 100,
+    "dia": 60
+   }
+  }
+ },
+ {
+  "transcript": "aaj Radha ji ke ghar pe BP 160baata100",
+  "expected": {
+   "name": "Radha",
+   "bp": {
+    "sys": 160,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "to Radha ji ke ghar pe BP 90 over 60",
+  "expected": {
+   "name": "Radha",
+   "bp": {
+    "sys": 90,
+    "dia": 60
+   }
+  }
+ },
+ {
+  "transcript": "Pooja ka BP 100 by 60 hai, Mhow",
+  "expected": {
+   "name": "Pooja",
+   "bp": {
+    "sys": 100,
+    "dia": 60
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "aaj Pooja ka BP 160/100 hai, Mhow",
+  "expected": {
+   "name": "Pooja",
+   "bp": {
+    "sys": 160,
+    "dia": 100
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "to Pooja ka BP 90baata60 hai, Mhow",
+  "expected": {
+   "name": "Pooja",
+   "bp": {
+    "sys": 90,
+    "dia": 60
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "haan, Pooja ka BP 135 over 85 hai, Mhow",
+  "expected": {
+   "name": "Pooja",
+   "bp": {
+    "sys": 135,
+    "dia": 85
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "aaj Lakshmi ji ko BP 160 by 100 mila",
+  "expected": {
+   "name": "Lakshmi",
+   "bp": {
+    "sys": 160,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "to Lakshmi ji ko BP 90/60 mila",
+  "expected": {
+   "name": "Lakshmi",
+   "bp": {
+    "sys": 90,
+    "dia": 60
+   }
+  }
+ },
+ {
+  "transcript": "haan, Lakshmi ji ko BP 135baata85 mila",
+  "expected": {
+   "name": "Lakshmi",
+   "bp": {
+    "sys": 135,
+    "dia": 85
+   }
+  }
+ },
+ {
+  "transcript": "achha, Lakshmi ji ko BP 125 over 75 mila",
+  "expected": {
+   "name": "Lakshmi",
+   "bp": {
+    "sys": 125,
+    "dia": 75
+   }
+  }
+ },
+ {
+  "transcript": "to Sangeeta didi ka BP 90 by 60, Betma",
+  "expected": {
+   "name": "Sangeeta",
+   "bp": {
+    "sys": 90,
+    "dia": 60
+   },
+   "village": "Betma"
+  }
+ },
+ {
+  "transcript": "haan, Sangeeta didi ka BP 135/85, Betma",
+  "expected": {
+   "name": "Sangeeta",
+   "bp": {
+    "sys": 135,
+    "dia": 85
+   },
+   "village": "Betma"
+  }
+ },
+ {
+  "transcript": "achha, Sangeeta didi ka BP 125baata75, Betma",
+  "expected": {
+   "name": "Sangeeta",
+   "bp": {
+    "sys": 125,
+    "dia": 75
+   },
+   "village": "Betma"
+  }
+ },
+ {
+  "transcript": "Sangeeta didi ka BP 150 over 100, Betma",
+  "expected": {
+   "name": "Sangeeta",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   },
+   "village": "Betma"
+  }
+ },
+ {
+  "transcript": "haan, Nisha ka BP 135 by 85 hai, Depalpur",
+  "expected": {
+   "name": "Nisha",
+   "bp": {
+    "sys": 135,
+    "dia": 85
+   },
+   "village": "Depalpur"
+  }
+ },
+ {
+  "transcript": "achha, Nisha ka BP 125/75 hai, Depalpur",
+  "expected": {
+   "name": "Nisha",
+   "bp": {
+    "sys": 125,
+    "dia": 75
+   },
+   "village": "Depalpur"
+  }
+ },
+ {
+  "transcript": "Nisha ka BP 150baata100 hai, Depalpur",
+  "expected": {
+   "name": "Nisha",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   },
+   "village": "Depalpur"
+  }
+ },
+ {
+  "transcript": "aaj Nisha ka BP 120 over 80 hai, Depalpur",
+  "expected": {
+   "name": "Nisha",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   },
+   "village": "Depalpur"
+  }
+ },
+ {
+  "transcript": "achha, Rekha ji ka BP 125 by 75 hai, Harsola",
+  "expected": {
+   "name": "Rekha",
+   "bp": {
+    "sys": 125,
+    "dia": 75
+   },
+   "village": "Harsola"
+  }
+ },
+ {
+  "transcript": "Rekha ji ka BP 150/100 hai, Harsola",
+  "expected": {
+   "name": "Rekha",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   },
+   "village": "Harsola"
+  }
+ },
+ {
+  "transcript": "aaj Rekha ji ka BP 120baata80 hai, Harsola",
+  "expected": {
+   "name": "Rekha",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   },
+   "village": "Harsola"
+  }
+ },
+ {
+  "transcript": "to Rekha ji ka BP 130 over 90 hai, Harsola",
+  "expected": {
+   "name": "Rekha",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   },
+   "village": "Harsola"
+  }
+ },
+ {
+  "transcript": "Sunita ka BP 120 by 80, sar dard aur bukhar",
+  "expected": {
+   "name": "Sunita",
+   "symptoms": [
+    "headache",
+    "fever"
+   ]
+  }
+ },
+ {
+  "transcript": "Meena ka BP 110 by 70, doodh nahi pee raha",
+  "expected": {
+   "name": "Meena",
+   "symptoms": [
+    "not_feeding"
+   ]
+  }
+ },
+ {
+  "transcript": "Kavita ko ulti ho rahi hai, BP 100 by 60",
+  "expected": {
+   "name": "Kavita",
+   "symptoms": [
+    "vomiting"
+   ]
+  }
+ },
+ {
+  "transcript": "Anita ka BP 90 by 60, chakkar aa rahe hain",
+  "expected": {
+   "name": "Anita",
+   "symptoms": [
+    "dizziness"
+   ]
+  }
+ },
+ {
+  "transcript": "Pooja ke pair me sujan hai, BP 130 by 90",
+  "expected": {
+   "name": "Pooja",
+   "symptoms": [
+    "swelling"
+   ]
+  }
+ },
+ {
+  "transcript": "Lakshmi ko saans phool rahi hai, BP 140 by 90",
+  "expected": {
+   "name": "Lakshmi",
+   "symptoms": [
+    "fast_breathing"
+   ]
+  }
+ },
+ {
+  "transcript": "Sangeeta ko khoon aa raha hai, BP 90 by 60",
+  "expected": {
+   "name": "Sangeeta",
+   "symptoms": [
+    "bleeding"
+   ]
+  }
+ },
+ {
+  "transcript": "Nisha ka BP 150 by 100, agle hafte aana",
+  "expected": {
+   "name": "Nisha"
+  }
+ },
+ {
+  "transcript": "Sunita ka BP 150 by 100 hai, gaon Badnagar",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   },
+   "village": "Badnagar"
+  }
+ },
+ {
+  "transcript": "aaj Sunita ka BP 120 / 80 hai, gaon Badnagar",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   },
+   "village": "Badnagar"
+  }
+ },
+ {
+  "transcript": "to Sunita ka BP 130 baata 90 hai, gaon Badnagar",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   },
+   "village": "Badnagar"
+  }
+ },
+ {
+  "transcript": "haan, Sunita ka BP 110 over 70 hai, gaon Badnagar",
+  "expected": {
+   "name": "Sunita",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   },
+   "village": "Badnagar"
+  }
+ },
+ {
+  "transcript": "aaj Meena ji ke ghar pe BP 120 by 80",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   }
+  }
+ },
+ {
+  "transcript": "to Meena ji ke ghar pe BP 130 / 90",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   }
+  }
+ },
+ {
+  "transcript": "haan, Meena ji ke ghar pe BP 110 baata 70",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   }
+  }
+ },
+ {
+  "transcript": "Meena ji ke ghar pe BP 150 over 100",
+  "expected": {
+   "name": "Meena",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "to Kavita devi ka BP 130 by 90, gaon Mhow",
+  "expected": {
+   "name": "Kavita devi",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "haan, Kavita devi ka BP 110 / 70, gaon Mhow",
+  "expected": {
+   "name": "Kavita devi",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "Kavita devi ka BP 150 baata 100, gaon Mhow",
+  "expected": {
+   "name": "Kavita devi",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "aaj Kavita devi ka BP 120 over 80, gaon Mhow",
+  "expected": {
+   "name": "Kavita devi",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   },
+   "village": "Mhow"
+  }
+ },
+ {
+  "transcript": "haan, Anita didi ko BP 110 by 70 mila",
+  "expected": {
+   "name": "Anita",
+   "bp": {
+    "sys": 110,
+    "dia": 70
+   }
+  }
+ },
+ {
+  "transcript": "Anita didi ko BP 150 / 100 mila",
+  "expected": {
+   "name": "Anita",
+   "bp": {
+    "sys": 150,
+    "dia": 100
+   }
+  }
+ },
+ {
+  "transcript": "aaj Anita didi ko BP 120 baata 80 mila",
+  "expected": {
+   "name": "Anita",
+   "bp": {
+    "sys": 120,
+    "dia": 80
+   }
+  }
+ },
+ {
+  "transcript": "to Anita didi ko BP 130 over 90 mila",
+  "expected": {
+   "name": "Anita",
+   "bp": {
+    "sys": 130,
+    "dia": 90
+   }
+  }
+ }
+]

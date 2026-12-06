@@ -40,8 +40,17 @@ BP_KEYWORDS = (
 )
 # With a keyword present the numbers may be joined by a normalised separator or
 # simply spoken one after the other ("bp 120 80"), so this match is strict.
+# Chrome writes "150 बटा 100" as "150 baata 100", and sometimes joins it as
+# "150baata100". All of the spoken and written separators are accepted.
+BP_SEPARATORS = r"(?:/|by|over|baata|bata|बटा|बाटा|\s)"
 BP_STRICT_RE = re.compile(
-    START + BP_KEYWORDS + END + r"\D{0,12}?(\d{2,3})\s*(?:/|\s)\s*(\d{2,3})" + END
+    START
+    + BP_KEYWORDS
+    + END
+    + r"\D{0,12}?(\d{2,3})\s*"
+    + BP_SEPARATORS
+    + r"\s*(\d{2,3})"
+    + END
 )
 # Without a keyword only the slash shape is kept: two bare numbers could be
 # anything, and guessing there is the failure this product exists to prevent.
@@ -373,7 +382,11 @@ OBJECT_MARKERS = frozenset({"ko", "se", "ne", "को", "से", "ने"})
 NAME_MARKERS = RELATION_WORDS | OBJECT_MARKERS
 # A note often opens with a time word: "aaj sunita ko bukhar hai".
 LEADING_FILLERS = frozenset(
-    {"aaj", "kal", "phir", "fir", "to", "ab", "abhi", "se", "आज", "कल", "फिर", "तो", "अब"}
+    {
+        "aaj", "kal", "phir", "fir", "to", "ab", "abhi", "se",
+        "haan", "han", "ha", "achha", "accha", "hmm", "arre", "are", "ok", "okay",
+        "आज", "कल", "फिर", "तो", "अब", "हाँ", "हां", "अच्छा",
+    }
 )
 # The patient is named early in a note; later relation words belong to a date or
 # a dose and must not become a name.
@@ -654,6 +667,18 @@ def _village(text: str) -> FieldCandidate | None:
         match, spoken = found, candidate
         break
     if match is None:
+        # A bare village name after a comma is common: "BP 150/100, Rampur".
+        # Only an exact match of a known village is accepted here, so a stray
+        # word cannot become a place.
+        for word, offset in _tokens(text):
+            known = {place.lower(): place for place in lexicon.villages()}
+            if word.lower() in known:
+                return FieldCandidate(
+                    name="village",
+                    value=known[word.lower()],
+                    span=(offset, offset + len(word)),
+                    match_type="strict",
+                )
         return None
 
     result = lexicon.best_fuzzy(spoken, lexicon.villages())
