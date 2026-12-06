@@ -55,12 +55,21 @@ GET  /api/health  200  {"status":"ok","version":"0.1.0"}
 GET  /            200  contains "ASHA-Voice"
 GET  /assets/index-*.css  200
 POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
-                           asked=[bp] danger=[preg_high_bp_headache]
-POST /api/extract  b → 200 fields=[name, baby_age_days, symptoms]
-                           asked=[baby_age_days] danger=[newborn_not_feeding_fever]
+                           asked=[] danger=[preg_high_bp_headache]
+POST /api/extract  b → 200 fields=[name, visit_type, baby_age_days, symptoms]
+                           asked=[bp, temp_c, visit_type, symptoms]
+                           danger=[newborn_not_feeding_fever]
 POST /api/extract  c → 200 fields=[name, pregnancy_months, bp, weight_kg]
-                           asked=[bp, weight_kg] danger=[]
+                           asked=[] danger=[]
+POST /api/extract  “sugar 250, BP 140/100, fever 120 degree”
+                   → 200 temp_c=48.9°C (unit °C), with sugar and BP
+POST /api/extract  “bukhar” without a temperature
+                   → 200 asked=[bp (skippable), temp_c (not skippable)]
+POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
+
+Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
+fever. The live deployment is commit `d571941`.
 
 ## Backup of the previous Space
 
