@@ -18,7 +18,7 @@ from typing import Any, Literal
 
 from app.engine.confidence import display_value
 from app.engine.rules import is_plausible
-from app.nlp import lexicon
+from app.nlp import lexicon, measurements
 from app.nlp.normalizer import normalize
 from app.nlp.numbers import extract_numbers
 
@@ -144,6 +144,9 @@ def _parse_village(utterance: str, current: Any) -> str | None:
 
 def _parse_value(field: str, utterance: str, current: Any, today: date) -> Any | None:
     """Parse a corrected value for this field, or None if nothing usable was said."""
+    measured = measurements.parse_answer(field, utterance)
+    if measured is not None:
+        return measured
     if field == "bp":
         return _parse_bp(utterance)
 

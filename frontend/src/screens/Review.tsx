@@ -111,7 +111,7 @@ export default function Review({
             <li key={name} className="fieldcard glass">
               <div className="fieldcard__top">
                 <span className="fieldcard__label">
-                  {fieldLabel(name, state.lang as Lang)}
+                  {fieldLabel(entry.field, state.lang as Lang)}
                 </span>
                 <StatusBadge status={entry.status} lang={state.lang} />
               </div>
@@ -123,7 +123,7 @@ export default function Review({
                       className="typing__input"
                       value={draft}
                       onChange={(event) => setDraft(event.target.value)}
-                      aria-label={`${copy.editField} ${fieldLabel(name, state.lang as Lang)}`}
+                      aria-label={`${copy.editField} ${fieldLabel(entry.field, state.lang as Lang)}`}
                       autoFocus
                     />
                     <button type="submit" className="pill pill--solid pill--tight">

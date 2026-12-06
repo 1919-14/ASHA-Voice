@@ -15,6 +15,7 @@ export interface KeypadScreenProps {
 
 export default function KeypadScreen({ state, copy, onSubmit, onBack, onCancel }: KeypadScreenProps) {
   const field = state.keypadField ?? currentReadback(state)?.field ?? "bp";
+  const labelled = state.fields.find((entry) => entry.field.name === field)?.field;
   const [raw, setRaw] = useState("");
 
   return (
@@ -22,7 +23,7 @@ export default function KeypadScreen({ state, copy, onSubmit, onBack, onCancel }
       <header className="screen__head">
         <h1 className="screen__title">{copy.keypadTitle}</h1>
         <p className="screen__hint">
-          {fieldLabel(field, state.lang)} · {copy.keypadHint}
+          {fieldLabel(labelled ?? field, state.lang)} · {copy.keypadHint}
         </p>
       </header>
 

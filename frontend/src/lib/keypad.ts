@@ -5,12 +5,17 @@
  * not settle, so its rules are tested rather than trusted.
  */
 
+import { parseTemperature } from "./temperature";
+
 export const NUMERIC_FIELDS = [
   "pregnancy_months",
   "pregnancy_weeks",
   "weight_kg",
   "baby_age_days",
   "temp_c",
+  "heart_rate",
+  "spo2",
+  "respiratory_rate",
 ];
 
 export const KEYPAD_MAX_LENGTH = 7;
@@ -72,7 +77,11 @@ export function parseEntry(field: string, raw: string): KeypadEntry | null {
     return { value: text, display: text };
   }
 
-  if (field === "temp_c" || field === "weight_kg") {
+  if (field === "temp_c") {
+    return parseTemperature(text);
+  }
+
+  if (field === "weight_kg") {
     const number = Number(text);
     if (!Number.isFinite(number) || number <= 0) return null;
     return { value: number, display: String(number) };

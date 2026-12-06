@@ -80,6 +80,11 @@ describe("parseEntry", () => {
     expect(parseEntry("weight_kg", "55.5")).toEqual({ value: 55.5, display: "55.5" });
   });
 
+  it("normalises a keypad temperature to Celsius", () => {
+    expect(parseEntry("temp_c", "102")).toEqual({ value: 38.9, display: "38.9°C" });
+    expect(parseEntry("temp_c", "38.5")).toEqual({ value: 38.5, display: "38.5°C" });
+  });
+
   it("rejects zero and non-numeric input", () => {
     expect(parseEntry("weight_kg", "0")).toBeNull();
     expect(parseEntry("pregnancy_months", "abc")).toBeNull();

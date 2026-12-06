@@ -1,0 +1,114 @@
+"""Dynamic measurements: JSON-defined vitals are extracted, scored and asked."""
+
+from __future__ import annotations
+
+from datetime import date
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api.extract import extract_response
+from app.main import app
+from app.schemas import ExtractRequest
+
+client = TestClient(app)
+
+
+def run(transcript: str) -> dict:
+    response = extract_response(
+        ExtractRequest(
+            transcript=transcript,
+            lang="hinglish",
+            asr_confidence=0.8,
+            noise_level="low",
+            today=date(2026, 12, 7),
+        )
+    )
+    return {
+        "fields": {field.name: field for field in response.fields},
+        "plan": response.readback_plan,
+    }
+
+
+def test_multi_value_note_keeps_sugar_bp_and_temperature() -> None:
+    result = run("Sunita ko sugar 250, BP 140/100 aur bukhar 120 degree hai, gaon Rampur.")
+    fields = result["fields"]
+    assert fields["blood_sugar"].value == 250
+    assert fields["bp"].value == {"sys": 140, "dia": 100}
+    assert fields["temp_c"].value == 48.9
+    assert fields["temp_c"].display == "48.9°C"
+    assert "temperature_from_fahrenheit" in fields["temp_c"].reasons
+    assert [item.field for item in result["plan"]] == ["bp", "blood_sugar", "temp_c"]
+
+
+def test_temperature_in_celsius_is_not_converted() -> None:
+    fields = run("Sunita ko temperature 38.5 C hai, gaon Rampur.")["fields"]
+    assert fields["temp_c"].value == 38.5
+    assert fields["temp_c"].display == "38.5°C"
+
+
+def test_fever_without_temperature_asks_for_it() -> None:
+    result = run("Sunita ko bukhar hai, gaon Rampur.")
+    assert "temp_c" not in result["fields"]
+    asked = next(item for item in result["plan"] if item.field == "temp_c")
+    assert asked.prompt_hinglish == "Temperature kitna tha?"
+    assert asked.prompt_en == "What was the temperature?"
+    assert asked.skippable is False
+
+
+def test_heart_rate_spo2_and_respiratory_rate_are_config_driven() -> None:
+    fields = run(
+        "Sunita ko heart rate 112, oxygen 94, saans ki gati 24 hai, gaon Rampur."
+    )["fields"]
+    assert fields["heart_rate"].value == 112
+    assert fields["heart_rate"].display == "112 bpm"
+    assert fields["spo2"].value == 94
+    assert fields["spo2"].display == "94%"
+    assert fields["respiratory_rate"].value == 24
+    assert fields["respiratory_rate"].display == "24/min"
+
+
+def test_an_impossible_explicit_celsius_temperature_is_red() -> None:
+    fields = run("Sunita ko temperature 120 C hai, gaon Rampur.")["fields"]
+    assert fields["temp_c"].status == "red"
+    assert fields["temp_c"].confidence == 0.0
+
+
+def test_dynamic_labels_and_units_reach_the_client() -> None:
+    response = client.post(
+        "/api/extract",
+        json={
+            "transcript": "Sunita ko bukhar 102 degree hai, gaon Rampur.",
+            "lang": "hinglish",
+            "noise_level": "low",
+            "today": "2026-12-07",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    temperature = next(field for field in body["fields"] if field["name"] == "temp_c")
+    name = next(field for field in body["fields"] if field["name"] == "name")
+    assert temperature["label_en"] == "Temperature"
+    assert temperature["unit"] == "°C"
+    assert "label_en" not in name
+
+
+@pytest.mark.parametrize(
+    ("field", "utterance", "expected"),
+    [
+        ("temp_c", "102", 38.9),
+        ("heart_rate", "118", 118),
+        ("spo2", "91", 91),
+    ],
+)
+def test_spoken_answer_parses_dynamic_measurements(
+    field: str, utterance: str, expected: float
+) -> None:
+    response = client.post(
+        "/api/answer",
+        json={"field": field, "current_value": None, "utterance": utterance},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["intent"] == "correct"
+    assert body["value"] == expected

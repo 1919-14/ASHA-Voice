@@ -96,8 +96,11 @@ class TestSamples:
         # The sample has no BP, and a missing required field is asked (PROD-3).
         assert [item["field"] for item in payload["readback_plan"]] == [
             "bp",
+            "temp_c",
             "baby_age_days",
         ]
+        # A fever with no temperature is an incomplete record, so it is asked.
+        assert payload["readback_plan"][1]["prompt_en"] == "What was the temperature?"
 
     def test_sample_c_raises_no_alert(self) -> None:
         assert extract(SAMPLE_C)["danger_alerts"] == []
@@ -241,7 +244,7 @@ class TestAnswerEndpoint:
     @pytest.mark.parametrize(
         "body",
         [
-            {"field": "heart_rate", "utterance": "haan"},
+            {"field": "", "utterance": "haan"},
             {"field": "bp", "utterance": ""},
             {},
         ],

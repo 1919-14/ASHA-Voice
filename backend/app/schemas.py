@@ -107,6 +107,11 @@ class FieldOut(BaseModel):
     needs_readback: bool
     # Additive (POL-1): calibrated probability that this field is right.
     prob_correct: float | None = None
+    # Additive (DYNAMIC): labels and unit for config-driven measurements. Older
+    # clients ignore them and fall back to the field name.
+    label_en: str | None = None
+    label_hinglish: str | None = None
+    unit: str | None = None
 
 
 class ReadbackOut(BaseModel):
@@ -252,7 +257,9 @@ class ExtractResponse(BaseModel):
 class AnswerRequest(BaseModel):
     """POST /api/answer body."""
 
-    field: FieldName
+    # Dynamic measurements are configured as data, so this cannot be a closed
+    # literal. Unknown names still return "unclear" rather than 422.
+    field: str = Field(min_length=1, max_length=40)
     current_value: Any = None
     utterance: str = Field(min_length=1, max_length=1000)
     lang: Lang = "hinglish"
@@ -279,6 +286,9 @@ class FieldRecord(BaseModel):
     display: str = ""
     status: Status = "green"
     corrected: bool = False
+    label_en: str | None = None
+    label_hinglish: str | None = None
+    unit: str | None = None
 
 
 class SkippedField(BaseModel):
