@@ -48,6 +48,8 @@ class ReadbackItem:
     why_en: str = ""
     # PROD-4: only a missing-condition ask can be declined with a reason.
     skippable: bool = False
+    # POL-4: a green field sampled for a random audit. Presented identically.
+    audit: bool = False
 
 
 def risk_rank(field_name: str) -> int:

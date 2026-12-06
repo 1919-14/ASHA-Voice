@@ -72,6 +72,10 @@ REASONS: dict[str, tuple[str, str]] = {
         "Saal se din banaye gaye.",
         "The age was converted from years to days.",
     ),
+    "audit": (
+        "Yeh field engine ne accept kar liya tha; random check ke liye pooch rahe hain.",
+        "The engine accepted this field; it is a random audit question.",
+    ),
     "condition_bp_missing": (
         "Is mareez ko BP ki bimari hai, isliye aaj ka BP pooch rahe hain.",
         "This patient has a blood-pressure condition, so today's BP is being asked.",
@@ -110,6 +114,7 @@ PRIORITY: tuple[str, ...] = (
     "invalid_value",
     "low_asr_confidence",
     "alternatives_disagree",
+    "audit",
     "single_asr_alternative",
     "loose_match",
     "fuzzy_match",

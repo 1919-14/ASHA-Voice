@@ -30,6 +30,19 @@ export function newRecordId(now: number = Date.now()): string {
  * `pending` starts true: the record is stored on the device first and only leaves the
  * queue when the server has answered for it.
  */
+/** POL-4: audits in the plan, and audited fields the worker corrected. */
+function auditStats(state: VisitState): { audits: number; audit_errors: number } {
+  const audited = new Set(
+    state.plan.filter((item) => item.audit).map((item) => item.field),
+  );
+  return {
+    audits: audited.size,
+    audit_errors: state.fields.filter(
+      (entry) => audited.has(entry.field.name) && entry.corrected,
+    ).length,
+  };
+}
+
 export function buildVisitRecord(
   state: VisitState,
   durationMs: number | null,
@@ -52,6 +65,7 @@ export function buildVisitRecord(
     })),
     skipped: state.skipped,
     conditions_active: state.conditionsActive,
+    stats: auditStats(state),
     corrections: state.corrections,
     // The whole plan is asked before a record can be saved.
     readbacks: state.plan.length,

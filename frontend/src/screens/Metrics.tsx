@@ -1,4 +1,4 @@
-import type { MetricsResponse } from "../api/types";
+import type { MetricsResponse, QualityResponse } from "../api/types";
 import type { Copy } from "../i18n";
 import type { SessionMetrics } from "../lib/metrics";
 
@@ -6,6 +6,7 @@ export interface MetricsProps {
   session: SessionMetrics;
   server: MetricsResponse | null;
   serverError: boolean;
+  quality: QualityResponse | null;
   copy: Copy;
   onRefresh: () => void;
 }
@@ -23,6 +24,7 @@ export default function Metrics({
   session,
   server,
   serverError,
+  quality,
   copy,
   onRefresh,
 }: MetricsProps) {
@@ -66,6 +68,30 @@ export default function Metrics({
       ) : (
         <p className="screen__hint">…</p>
       )}
+
+      <h2 className="metrics__group">{copy.qualityLabel}</h2>
+      {quality && quality.sample_size > 0 && quality.estimated_error_rate !== null ? (
+        <div className="tiles">
+          <Tile
+            value={`${(quality.estimated_error_rate * 100).toFixed(1)}%`}
+            label={copy.qualityEstimate}
+          />
+          <Tile value={quality.sample_size} label={copy.qualitySample} />
+          <Tile
+            value={`${((quality.wilson_low ?? 0) * 100).toFixed(1)}–${(
+              (quality.wilson_high ?? 0) * 100
+            ).toFixed(1)}%`}
+            label="95% CI"
+          />
+        </div>
+      ) : (
+        <p className="screen__hint">{copy.qualityEmpty}</p>
+      )}
+      {quality?.drift ? (
+        <p className="alert alert--quiet" role="status">
+          {copy.qualityDrift}
+        </p>
+      ) : null}
 
       <div className="screen__actions">
         <button type="button" className="pill pill--outline" onClick={onRefresh}>

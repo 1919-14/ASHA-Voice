@@ -14,9 +14,9 @@ from fastapi import APIRouter, Request
 
 from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
-from app.engine import calibration, reasons, trends
+from app.engine import audit, calibration, planner, reasons, trends
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
-from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
+from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE, STATUS_GREEN
 from app.engine.planner import READBACK_CAP, ReadbackItem, plan_readbacks
 from app.engine.rules import evaluate_danger, is_plausible
 from app.llm.limits import client_id, limits
@@ -225,6 +225,37 @@ def extract_response(
     if asks and scored:
         plan = [*asks, *plan][:READBACK_CAP]
         plan = [replace(item, priority=index + 1) for index, item in enumerate(plan)]
+
+    # POL-4: occasionally read back a field the engine accepted. It is chosen only
+    # when there is room inside the cap, so audits never push out a real question,
+    # and the card is exactly the same as any other read-back.
+    if len(plan) < READBACK_CAP and scored:
+        planned = {item.field for item in plan}
+        green_candidates = [
+            field
+            for field in scored
+            if field.status == STATUS_GREEN and field.name not in planned
+        ]
+        seed = (
+            request.audit_seed
+            if request.audit_seed is not None
+            else audit.stable_seed(extraction.normalized.text, today.isoformat())
+        )
+        chosen = audit.choose(green_candidates, seed)
+        if chosen is not None:
+            hinglish, english = reasons.why(("audit",))
+            plan.append(
+                ReadbackItem(
+                    field=chosen.name,
+                    prompt_hinglish=planner.prompt_hinglish(chosen),
+                    prompt_en=planner.prompt_english(chosen),
+                    priority=len(plan) + 1,
+                    why_hinglish=hinglish,
+                    why_en=english,
+                    audit=True,
+                )
+            )
+
     # Cross-visit checks use the last saved visit only when it is plausibly the
     # same patient; they are notices next to the field, not danger alerts.
     trend_rows = (
@@ -272,6 +303,7 @@ def extract_response(
                 why_hinglish=item.why_hinglish,
                 why_en=item.why_en,
                 skippable=item.skippable,
+                audit=item.audit,
             )
             for item in plan
         ],

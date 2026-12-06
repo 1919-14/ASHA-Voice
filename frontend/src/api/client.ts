@@ -19,6 +19,7 @@ import type {
   ExtractResponse,
   Health,
   MetricsResponse,
+  QualityResponse,
   RecordsResponse,
   SummaryResponse,
   SyncResponse,
@@ -96,6 +97,10 @@ export function fetchRecords(): Promise<RecordsResponse> {
 
 export function fetchMetrics(): Promise<MetricsResponse> {
   return requestJson<MetricsResponse>("/api/metrics");
+}
+
+export function fetchQuality(): Promise<QualityResponse> {
+  return requestJson<QualityResponse>("/api/quality");
 }
 
 /* ------------------------------ optional AI ------------------------------ */
