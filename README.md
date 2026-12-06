@@ -59,6 +59,9 @@ What works right now:
   a JSON entry, not a new code path;
 - a fever with no temperature is treated as incomplete and asks **“Temperature kitna
   tha?”** before the record can continue;
+- a **system transparency** dialog on Metrics that shows what leaves the device, the
+  aggregate across reporting workers, audit confidence intervals and read-backs per
+  visit — with the simulation and privacy limits stated in the panel itself;
 - a **Madad / Help** tab that explains the loop in the chosen language, with numbered
   markers over real screenshots of every screen.
 

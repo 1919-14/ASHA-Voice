@@ -306,6 +306,14 @@ replaces its earlier entry.
 This is federated **analytics**, not federated learning. There is no secure aggregation,
 and the server cannot verify that a device actually added noise.
 
+The Metrics screen exposes the same boundary through a keyboard-trapped **system
+transparency** dialog: what leaves the device, the `/api/fed/lexicon` aggregate
+(devices, k threshold, published keys), audit sample and 95% interval, read-backs per
+visit, auto-accepted rate and median record time. It shows aggregate keys only, not names,
+and labels the benchmark numbers as computed from this demo's stored records, not
+clinical validation. The dialog is a fixed overlay with Escape-to-close, focus restore
+and a 390px layout checked by `scripts/browser_check.mjs transparency`.
+
 ## 12. Invariants worth saying out loud
 
 1. **Rules first.** Hints and models can add or flag, never silently overwrite a rule.
