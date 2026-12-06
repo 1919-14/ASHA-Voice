@@ -276,3 +276,8 @@ during the build.
 - **Decision:** `app/nlp/tagger.py` is an averaged structured perceptron with Viterbi over BIO tags NAME/VILLAGE/RELATION/TITLE/O, implemented in-repo with no dependency; `python -m app.nlp.tagger_train --write` regenerates `app/data/tagger_model.json`. The corpus is 1536 seeded sentences from 24 templates, held out by whole template (5 of 24).
 - **Why:** the rules remain the source of truth; the tagger exists to fill a missing required field in the cascade (NLP-4), not to replace the extractor.
 - **Measurement:** held-out token and entity F1 96.1% (precision 100%, recall 92.5%); name/village entity F1 on the 84 hand-written messy fixtures is 59.5% against 100% for the rules. The gap is why it is only a fallback tier. The corpus is synthetic and both tables say so.
+
+## D-032: The cascade stops at the first tier that settles the required fields (NLP-4)
+- **Decision:** `engine/cascade.py` runs the rules always; the tagger only for a missing/non-green required field (name, BP) and only when its span resolves to a lexicon name at 0.9+; the optional model only if the field is still unsettled. `CASCADE_THRESHOLD` raises the settled bar (default green, 0.85). `meta.tiers_used` and `meta.llm_called` are additive.
+- **Why:** a transcript the rules already settle must not be sent to a third party, and the tagger must not be allowed to invent a name from a raw span.
+- **Measurement:** `python -m eval.cascade` on 30 simulated test-split visits: 66.7% call rate at 0.85 (33.3% never leave the device) at 100% name/BP accuracy for rules+tagger; 100% at 0.95. On 84 messy fixtures the rate is 13.1% at 100% name/BP accuracy. Always-LLM accuracy is not claimed: no key in CI, and the table says so.

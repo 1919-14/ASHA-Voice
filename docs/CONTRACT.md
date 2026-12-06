@@ -154,6 +154,15 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
 - `prior` is ignored unless the normalised name and village match the current note, so
   sending the newest saved visit is safe.
 
+## Additive: cascade tiers (NLP-4)
+
+`meta` also carries `tiers_used` (`["rules"]`, optionally `"tagger"`, optionally
+`"llm"`) and `llm_called` (boolean). The rules always run. The tagger runs only
+when `name` or `bp` is missing or non-green, and its name must resolve against the
+shipped lexicon. The model runs only if the field is still unsettled, so a note the
+rules settle is never sent to a third party. `CASCADE_THRESHOLD` (default 0.85) is
+the settled bar.
+
 ## GET /api/capabilities
 
 ```json
