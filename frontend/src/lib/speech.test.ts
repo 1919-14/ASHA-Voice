@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  asrConfidenceForRequest,
   combineCaptures,
   getRecognitionConstructor,
   isSpeechRecognitionSupported,
@@ -185,5 +186,24 @@ describe("combineCaptures", () => {
       alternatives: [],
       confidence: 0,
     });
+  });
+});
+
+describe("asrConfidenceForRequest", () => {
+  it("treats a browser zero as missing", () => {
+    expect(asrConfidenceForRequest(0)).toBeUndefined();
+  });
+
+  it("drops NaN and negative values", () => {
+    expect(asrConfidenceForRequest(Number.NaN)).toBeUndefined();
+    expect(asrConfidenceForRequest(-0.2)).toBeUndefined();
+  });
+
+  it("passes a real utterance confidence through", () => {
+    expect(asrConfidenceForRequest(0.87)).toBe(0.87);
+  });
+
+  it("clamps a value above one", () => {
+    expect(asrConfidenceForRequest(1.4)).toBe(1);
   });
 });

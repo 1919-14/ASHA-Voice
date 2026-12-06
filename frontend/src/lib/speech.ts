@@ -148,3 +148,16 @@ export function recognitionLang(lang: "hi" | "en" | "hinglish"): string {
 export function synthesisLang(lang: "hi" | "en" | "hinglish"): string {
   return lang === "en" ? "en-IN" : "hi-IN";
 }
+
+/**
+ * Confidence to send with a visit, or undefined.
+ *
+ * Browsers report 0 when they have no confidence for an utterance. Sending that
+ * zero makes the engine treat every field as uncertain, so it is treated as
+ * missing here; NaN and out-of-range values are dropped for the same reason.
+ */
+export function asrConfidenceForRequest(value: number | undefined | null): number | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!Number.isFinite(value) || value <= 0) return undefined;
+  return Math.min(value, 1);
+}

@@ -26,7 +26,12 @@ import DebugTranscript from "./components/DebugTranscript";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
 import { copyFor } from "./i18n";
-import { combineCaptures, type RecognitionResult, type SpeechFailure } from "./lib/speech";
+import {
+  asrConfidenceForRequest,
+  combineCaptures,
+  type RecognitionResult,
+  type SpeechFailure,
+} from "./lib/speech";
 import { getStore } from "./lib/db";
 import { buildVisitRecord, isDebugEnabled, setDebugEnabled, transcriptExport } from "./lib/storage";
 import { sessionMetrics } from "./lib/metrics";
@@ -314,7 +319,7 @@ export default function App() {
     extractVisit({
       transcript,
       alternatives,
-      asr_confidence: asrConfidence,
+      asr_confidence: asrConfidenceForRequest(asrConfidence),
       lang,
       noise_level: noise,
       today: isoToday(),
