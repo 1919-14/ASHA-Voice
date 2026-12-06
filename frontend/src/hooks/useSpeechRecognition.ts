@@ -73,6 +73,8 @@ export function useSpeechRecognition({
   const heardSpeech = useRef(false);
   const stoppedByUser = useRef(false);
   const keepListening = useRef(false);
+  /** One silence is one failure: the timer, onerror and onend can all fire. */
+  const failureFired = useRef(false);
 
   const supported = getRecognitionConstructor() !== null;
 
@@ -87,6 +89,8 @@ export function useSpeechRecognition({
 
   const finishWithFailure = useCallback(
     (reason: SpeechFailure) => {
+      if (failureFired.current) return;
+      failureFired.current = true;
       keepListening.current = false;
       stoppedByUser.current = true;
       clearTimers();
@@ -130,6 +134,7 @@ export function useSpeechRecognition({
       clearTimers();
       heardSpeech.current = false;
       stoppedByUser.current = false;
+      failureFired.current = false;
       keepListening.current = options?.keepListening ?? false;
 
       const recognition = new Constructor();

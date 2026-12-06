@@ -103,3 +103,59 @@ describe("useSpeechRecognition with keepListening", () => {
     expect(result.current.listening).toBe(false);
   });
 });
+
+describe("one silence is one failure", () => {
+  it("reports a single failure when onerror fires and then the session ends", () => {
+    const onResult = vi.fn();
+    const onFailure = vi.fn();
+    const { result } = renderHook(() =>
+      useSpeechRecognition({ lang: "hinglish", onResult, onFailure }),
+    );
+
+    act(() => result.current.start());
+    const recognition = FakeRecognition.all[0];
+
+    act(() => recognition?.onerror?.({ error: "no-speech" }));
+    act(() => recognition?.onend?.());
+
+    expect(onFailure).toHaveBeenCalledTimes(1);
+    expect(onFailure).toHaveBeenCalledWith("no-speech");
+    expect(result.current.failure).toBe("no-speech");
+    expect(result.current.listening).toBe(false);
+  });
+
+  it("reports a single failure when the no-speech timer fires and then the session ends", () => {
+    const onResult = vi.fn();
+    const onFailure = vi.fn();
+    const { result } = renderHook(() =>
+      useSpeechRecognition({ lang: "hinglish", onResult, onFailure, noSpeechMs: 4000 }),
+    );
+
+    act(() => result.current.start());
+    const recognition = FakeRecognition.all[0];
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    act(() => recognition?.onend?.());
+
+    expect(onFailure).toHaveBeenCalledTimes(1);
+    expect(onFailure).toHaveBeenCalledWith("no-speech");
+  });
+
+  it("can report a new failure after a fresh start", () => {
+    const onResult = vi.fn();
+    const onFailure = vi.fn();
+    const { result } = renderHook(() =>
+      useSpeechRecognition({ lang: "hinglish", onResult, onFailure }),
+    );
+
+    act(() => result.current.start());
+    act(() => FakeRecognition.all[0]?.onerror?.({ error: "no-speech" }));
+
+    act(() => result.current.start());
+    act(() => FakeRecognition.all[1]?.onerror?.({ error: "no-speech" }));
+
+    expect(onFailure).toHaveBeenCalledTimes(2);
+  });
+});
