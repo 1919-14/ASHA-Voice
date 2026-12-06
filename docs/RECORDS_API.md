@@ -85,6 +85,8 @@ Every number is computed from the stored rows, never from an incremented counter
 | `noise_level` | `low` \| `high` | |
 | `asr_confidence` | number \| null | utterance-level only |
 | `fields` | array | `{name, value, display, status, corrected}` |
+| `skipped` | array | `{field, reason}` for a condition question the worker declined |
+| `conditions_active` | string[] | the patient's conditions after this visit (PROD-4) |
 | `corrections` | int ≥ 0 | |
 | `readbacks` | int ≥ 0 | |
 | `alerts` | string[] | rule ids that fired |
