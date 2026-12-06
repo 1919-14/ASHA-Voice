@@ -128,6 +128,32 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
   `name` item asking for the patient's name, inside the same cap of four. That item
   refers to a field that is not in `fields`; the client stores the answer if the
   worker gives one.
+## Additive: condition-aware asks (PROD-4)
+
+`POST /api/extract` accepts an optional `prior` object (the same shape as the existing
+`PriorVisit`) and returns two new `meta` lists:
+
+```json
+"meta": {
+  "conditions_active": ["diabetes", "hypertension"],
+  "conditions_resolved": ["diabetes"]
+}
+```
+
+- `conditions_active` is the patient's chronic-condition profile *after* this note:
+  prior active conditions, minus any the note says are cured, plus any it mentions.
+  The client stores it and sends it back as `prior.conditions` on the next visit.
+- `conditions_resolved` lists conditions this note says are over ("sugar theek ho gaya",
+  "cured", "ab nahi hai"). A resolved condition is not asked about again until the note
+  says it is back; "control me hai" is not a cure.
+- A missing `blood_sugar` is asked only when `diabetes` is active; a missing `bp` only
+  when the patient is known to have `hypertension`. On a first visit (no matching
+  `prior`) both may still be asked.
+- A condition ask carries `"skippable": true`; `name` is never skippable. A skip must
+  include a reason, which the client saves with the visit.
+- `prior` is ignored unless the normalised name and village match the current note, so
+  sending the newest saved visit is safe.
+
 ## GET /api/capabilities
 
 ```json
