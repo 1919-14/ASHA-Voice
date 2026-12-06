@@ -108,3 +108,24 @@ The corpus is generated from the domain lists; alternatives are simulated.
 Rescoring combines ASR confidence, the smoothed trigram log-likelihood and a domain-plausibility term. The oracle is labelled simulated and is not achievable in production; no human recordings exist for this comparison.
 <!-- ngram:end -->
 
+<!-- tagger:begin -->
+## Perceptron tagger (NLP-3, synthetic corpus)
+
+Held out by whole template (20% of templates); 320 sentences.
+
+| Measure | Precision | Recall | F1 |
+|---|---|---|---|
+| Held-out token F1 (entity tags) | 100.0% | 92.5% | 96.1% |
+| Held-out entity F1 | 100.0% | 92.5% | 96.1% |
+
+Name/village entity F1 on the 84 hand-written messy fixtures:
+
+| System | Precision | Recall | F1 |
+|---|---|---|---|
+| Rules (shipped extractor) | 100.0% | 100.0% | 100.0% |
+| Tagger (cascade tier only) | 69.6% | 51.9% | 59.5% |
+
+The corpus is synthetic. The tagger is not the primary extractor: it is a
+cascade tier, consulted only when a required field is missing or non-green.
+<!-- tagger:end -->
+
