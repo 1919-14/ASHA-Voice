@@ -72,6 +72,10 @@ REASONS: dict[str, tuple[str, str]] = {
         "Saal se din banaye gaye.",
         "The age was converted from years to days.",
     ),
+    "tagger_fallback": (
+        "Rules ko naam nahi mila, tagger ne lexicon se naam nikala.",
+        "The rules missed the name; the tagger recovered it from the lexicon.",
+    ),
     "audit": (
         "Yeh field engine ne accept kar liya tha; random check ke liye pooch rahe hain.",
         "The engine accepted this field; it is a random audit question.",
@@ -114,6 +118,7 @@ PRIORITY: tuple[str, ...] = (
     "invalid_value",
     "low_asr_confidence",
     "alternatives_disagree",
+    "tagger_fallback",
     "audit",
     "single_asr_alternative",
     "loose_match",

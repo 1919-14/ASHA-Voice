@@ -14,7 +14,7 @@ from fastapi import APIRouter, Request
 
 from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
-from app.engine import audit, calibration, planner, reasons, trends
+from app.engine import audit, calibration, cascade, planner, reasons, trends
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE, STATUS_GREEN
 from app.engine.planner import READBACK_CAP, ReadbackItem, plan_readbacks
@@ -103,11 +103,60 @@ def extract_response(
     candidates = extraction.candidates
     engine = "rules"
     llm_status = "disabled"
+    tiers_used: list[str] = ["rules"]
+    llm_called = False
+
+    # Agreement is about the readings that lost; including the chosen text would
+    # make every value agree with itself.
+    alternatives = [text for text in texts if text != best_text]
+    # Browsers report 0 when they have no confidence for an utterance, and a 0
+    # would make every field look unsure. 0, NaN and negative all mean "missing",
+    # so the documented default is used instead.
+    asr = (
+        request.asr_confidence
+        if request.asr_confidence is not None
+        and math.isfinite(request.asr_confidence)
+        and request.asr_confidence > 0
+        else DEFAULT_ASR_CONFIDENCE
+    )
+
+    def valid(field_name: str, value: object) -> bool:
+        return is_plausible(field_name, value, today)
+
+    def score_all(current: dict[str, object]) -> list[ScoredField]:
+        rows = [
+            score_candidate(
+                candidate,
+                asr_confidence=asr,
+                alternatives=alternatives,
+                noise_level=request.noise_level,
+                today=today,
+                is_valid=valid,
+            )
+            for candidate in current.values()
+        ]
+        rows.sort(key=_sort_key)
+        return rows
+
+    scored = score_all(candidates)
+
+    # NLP-4: the tagger is a recovery tier, not a parallel extractor. It runs only
+    # for a missing required field, and only when its span resolves to a lexicon
+    # name. It cannot overwrite a name the rules already found.
+    missing = cascade.unmet(scored)
+    if missing and "name" in missing and "name" not in candidates:
+        recovered = cascade.tagger_candidate(best_text)
+        if recovered is not None:
+            candidates = {**candidates, "name": recovered}
+            tiers_used.append("tagger")
+            scored = score_all(candidates)
 
     provider = get_llm()
-    if provider is not None:
-        # A failure here is never the request's failure: the rules result stands
-        # and `meta.llm_status` says what happened.
+    if provider is not None and cascade.unmet(scored):
+        # A failure here is never the request's failure: the lower tiers stand and
+        # `meta.llm_status` says what happened.
+        llm_called = True
+        tiers_used.append("llm")
         peer = http_request.client.host if http_request and http_request.client else None
         forwarded = (
             http_request.headers.get("x-forwarded-for")
@@ -131,36 +180,10 @@ def extract_response(
                 if outcome.status == "ok":
                     candidates = merge_candidates(candidates, outcome.values)
                     engine = "rules+llm"
-
-    # Agreement is about the readings that lost; including the chosen text would
-    # make every value agree with itself.
-    alternatives = [text for text in texts if text != best_text]
-    # Browsers report 0 when they have no confidence for an utterance, and a 0
-    # would make every field look unsure. 0, NaN and negative all mean "missing",
-    # so the documented default is used instead.
-    asr = (
-        request.asr_confidence
-        if request.asr_confidence is not None
-        and math.isfinite(request.asr_confidence)
-        and request.asr_confidence > 0
-        else DEFAULT_ASR_CONFIDENCE
-    )
-
-    def valid(field_name: str, value: object) -> bool:
-        return is_plausible(field_name, value, today)
-
-    scored = [
-        score_candidate(
-            candidate,
-            asr_confidence=asr,
-            alternatives=alternatives,
-            noise_level=request.noise_level,
-            today=today,
-            is_valid=valid,
-        )
-        for candidate in candidates.values()
-    ]
-    scored.sort(key=_sort_key)
+                    scored = score_all(candidates)
+    elif provider is not None:
+        # Every required field is already green: the third party is not called.
+        llm_status = "skipped"
 
     plan = list(plan_readbacks(scored))
     kin = extraction.kin_reference
@@ -369,6 +392,8 @@ def extract_response(
             ),
             conditions_active=sorted(profile),
             conditions_resolved=sorted(resolved),
+            tiers_used=tiers_used,
+            llm_called=llm_called,
         ),
     )
 

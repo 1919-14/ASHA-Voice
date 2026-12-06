@@ -222,6 +222,9 @@ class MetaOut(BaseModel):
     # asked about again until the patient says it is back.
     conditions_active: list[str] = Field(default_factory=list)
     conditions_resolved: list[str] = Field(default_factory=list)
+    # Additive (NLP-4): which tiers ran, and whether a third party was called.
+    tiers_used: list[str] = Field(default_factory=list)
+    llm_called: bool = False
 
 
 class ExtractResponse(BaseModel):

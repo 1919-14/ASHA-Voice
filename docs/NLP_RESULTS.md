@@ -129,3 +129,29 @@ The corpus is synthetic. The tagger is not the primary extractor: it is a
 cascade tier, consulted only when a required field is missing or non-green.
 <!-- tagger:end -->
 
+<!-- cascade:begin -->
+## Cascade (NLP-4, simulated test split)
+
+30 frozen test-split visits at low noise; accuracy over 45 expected name/BP fields.
+No provider was called by this evaluation. Rules and tagger are the only tiers.
+
+| Policy | Third-party call rate | Name/BP accuracy |
+|---|---|---|
+| Never LLM (rules + tagger) | 0.0% | 100.0% |
+| Cascade at 0.60 | 66.7% | 100.0% |
+| Cascade at 0.75 | 66.7% | 100.0% |
+| Cascade at 0.85 | 66.7% | 100.0% |
+| Cascade at 0.95 | 100.0% | 100.0% |
+| Always LLM (policy bound) | 100.0% | not measured without a key |
+| Oracle (required fields known) | 0.0% | 100.0% (labelled bound) |
+
+At the shipped threshold 0.85, **33.3%** of these transcripts are never sent to a third party, so that share of LLM calls is saved against an always-LLM policy. Rules/tagger accuracy is 100% on this split; whether the model would improve it is not measurable without a key.
+
+On the 84 hand-written messy fixtures the same policy calls 13.1% of the time at name/BP accuracy 100.0%. They are reported separately rather than blended into the simulated curve.
+No GROQ_API_KEY is set, so always-LLM and cascade-with-LLM accuracy are explicitly not measured. The call rate is the policy cost of the cascade.
+
+The corpus and fixtures are scripted; no human recordings exist.
+<!-- cascade:end -->
+
+
+
