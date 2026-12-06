@@ -129,6 +129,14 @@ export interface PriorVisit {
   blood_sugar?: number | null;
 }
 
+/** FED-1: local corrections sent with a request. Optional and additive. */
+export interface LexiconHints {
+  aliases: Record<string, string>;
+  names: string[];
+  villages: string[];
+  corrections: Record<string, number>;
+}
+
 export interface ExtractRequest {
   transcript: string;
   alternatives?: AlternativeInput[] | undefined;
@@ -137,6 +145,7 @@ export interface ExtractRequest {
   noise_level: NoiseLevel;
   today: string;
   prior?: PriorVisit | undefined;
+  lexicon_hints?: LexiconHints | undefined;
 }
 
 export interface AnswerRequest {

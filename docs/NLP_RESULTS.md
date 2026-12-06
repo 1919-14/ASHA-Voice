@@ -153,5 +153,24 @@ No GROQ_API_KEY is set, so always-LLM and cascade-with-LLM accuracy are explicit
 The corpus and fixtures are scripted; no human recordings exist.
 <!-- cascade:end -->
 
+<!-- learning:begin -->
+## Local learning curve (FED-1, simulated)
+
+20 simulated users; 20 recurred misspellings evaluated at each point.
+Each alias is that user's correction for the same spelling, stored on the device only.
+
+| Corrections stored | Recurred-spelling accuracy |
+|---|---|
+| 0 | 80.0% |
+| 5 | 85.0% |
+| 10 | 90.0% |
+| 15 | 90.0% |
+| 20 | 100.0% |
+
+The generator is seeded and shared with the NLP-1 ablation; this is a
+simulation of device-local corrections, not a measured field result.
+<!-- learning:end -->
+
+
 
 

@@ -32,6 +32,8 @@ function renderMetrics(value: QualityResponse | null) {
       server={null}
       serverError={false}
       quality={value}
+      learned={2}
+      onForgetLearning={() => undefined}
       copy={copyFor("en")}
       onRefresh={() => undefined}
     />,

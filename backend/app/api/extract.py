@@ -7,6 +7,7 @@ extract, score, plan the read-backs, evaluate danger rules.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import replace
 from datetime import date
 
@@ -22,7 +23,7 @@ from app.engine.rules import evaluate_danger, is_plausible
 from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
-from app.nlp.extractor import extract
+from app.nlp.extractor import FieldCandidate, extract
 from app.nlp.ngram import rescore
 from app.schemas import (
     ExtractRequest,
@@ -57,6 +58,43 @@ def _sort_key(field: ScoredField) -> int:
         return FIELD_ORDER.index(field.name)
     except ValueError:
         return len(FIELD_ORDER)
+
+
+def _replace_word(text: str, alias: str, canonical: str) -> str:
+    """Whole-word, case-insensitive alias replacement on the raw transcript."""
+    return re.sub(
+        rf"(?<!\w){re.escape(alias)}(?!\w)", canonical, text, flags=re.IGNORECASE
+    )
+
+
+def _apply_hints(extraction: object, hints: object) -> object:
+    """Add a strict candidate for a locally confirmed name or village.
+
+    The rules always win: a hint only fills a field the rules did not find. That
+    keeps a stale local alias from overwriting what the note plainly says.
+    """
+    from app.nlp.extractor import Extraction
+
+    assert isinstance(extraction, Extraction)
+    candidates = dict(extraction.candidates)
+    text = extraction.normalized.text
+    for field_name, values in (("name", hints.names), ("village", hints.villages)):
+        if field_name in candidates:
+            continue
+        for value in values:
+            if not value:
+                continue
+            if re.search(rf"(?<!\w){re.escape(str(value))}(?!\w)", text, re.IGNORECASE):
+                candidates[field_name] = FieldCandidate(
+                    name=field_name,
+                    value=str(value),
+                    span=(0, 0),
+                    match_type="strict",
+                    match_score=1.0,
+                    notes=("lexicon_hint",),
+                )
+                break
+    return replace(extraction, candidates=candidates)
 
 
 def extract_response(
@@ -99,7 +137,16 @@ def extract_response(
         best_text = ranked[0].text if ranked else request.transcript
     else:
         best_text = request.transcript
+    hints = request.lexicon_hints
+    if hints is not None:
+        # FED-1: aliases are applied before the rules see the text, so a spelling
+        # this device already corrected resolves on the next visit.
+        for alias, canonical in hints.aliases.items():
+            if alias and canonical:
+                best_text = _replace_word(best_text, alias, canonical)
     extraction = extract(best_text, today)
+    if hints is not None:
+        extraction = _apply_hints(extraction, hints)
     candidates = extraction.candidates
     engine = "rules"
     llm_status = "disabled"

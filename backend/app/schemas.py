@@ -62,6 +62,15 @@ class PriorVisit(BaseModel):
     conditions: list[str] = Field(default_factory=list)
 
 
+class LexiconHints(BaseModel):
+    """FED-1: what this device has learned from its own corrections."""
+
+    aliases: dict[str, str] = Field(default_factory=dict)
+    names: list[str] = Field(default_factory=list, max_length=200)
+    villages: list[str] = Field(default_factory=list, max_length=200)
+    corrections: dict[str, int] = Field(default_factory=dict)
+
+
 class ExtractRequest(BaseModel):
     """POST /api/extract body."""
 
@@ -75,6 +84,8 @@ class ExtractRequest(BaseModel):
     # POL-4: tests and repeat runs pin the audit decision; production derives it
     # from the visit itself so the same note audits the same way twice.
     audit_seed: int | None = None
+    # Additive (FED-1): local, per-device corrections. Never required.
+    lexicon_hints: LexiconHints | None = None
 
     @field_validator("transcript")
     @classmethod

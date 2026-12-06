@@ -72,6 +72,10 @@ REASONS: dict[str, tuple[str, str]] = {
         "Saal se din banaye gaye.",
         "The age was converted from years to days.",
     ),
+    "lexicon_hint": (
+        "Yeh naam ya gaon is device par pehle confirm kiya gaya tha.",
+        "This name or village was confirmed on this device before.",
+    ),
     "tagger_fallback": (
         "Rules ko naam nahi mila, tagger ne lexicon se naam nikala.",
         "The rules missed the name; the tagger recovered it from the lexicon.",
@@ -118,6 +122,7 @@ PRIORITY: tuple[str, ...] = (
     "invalid_value",
     "low_asr_confidence",
     "alternatives_disagree",
+    "lexicon_hint",
     "tagger_fallback",
     "audit",
     "single_asr_alternative",
