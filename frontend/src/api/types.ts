@@ -23,6 +23,8 @@ export interface FieldOut {
   status: Status;
   reasons: string[];
   needs_readback: boolean;
+  /** Additive (POL-1): calibrated probability, null when no mapping is loaded. */
+  prob_correct?: number | null;
 }
 
 export interface ReadbackOut {

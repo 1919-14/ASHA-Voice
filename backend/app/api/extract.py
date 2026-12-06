@@ -14,7 +14,7 @@ from fastapi import APIRouter, Request
 
 from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
-from app.engine import reasons
+from app.engine import calibration, reasons
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
 from app.engine.planner import READBACK_CAP, ReadbackItem, plan_readbacks
@@ -203,6 +203,11 @@ def extract_response(
                 status=field.status,
                 reasons=list(field.reasons),
                 needs_readback=field.needs_readback,
+                prob_correct=(
+                    calibration.prob_correct(field.name, field.confidence)
+                    if calibration.available()
+                    else None
+                ),
             )
             for field in scored
         ],

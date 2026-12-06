@@ -53,6 +53,8 @@ class TestResponseShape:
             "status",
             "reasons",
             "needs_readback",
+            # Additive (POL-1): calibrated probability, null when no mapping.
+            "prob_correct",
         }
 
     def test_meta(self) -> None:
