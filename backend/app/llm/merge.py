@@ -54,6 +54,21 @@ def merge_candidates(
             )
             continue
 
+        # The model read the sentence; the rules only matched a shape. When the
+        # rules match was inexact (fuzzy or positional), keeping the rule value is
+        # how a fabricated name reached the record: "rukhsana" fuzzy-matched
+        # "Sapna" at the bare threshold while the model answered correctly. The
+        # model's value is used for display, but the disagreement still scores 0.0
+        # so the field is amber and read back: neither engine is trusted alone.
+        if current.match_type == "loose":
+            merged[name] = replace(
+                current,
+                value=value,
+                llm_agreement=0.0,
+                notes=("llm_rules_disagree", "llm_preferred_over_loose_rule"),
+            )
+            continue
+
         merged[name] = replace(
             current,
             llm_agreement=0.0,

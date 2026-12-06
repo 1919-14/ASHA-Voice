@@ -149,6 +149,17 @@ class TranscribeResponse(BaseModel):
     engine: str
 
 
+class KinReference(BaseModel):
+    """A patient named only by relation, as in "Ramesh ki wife ka BP".
+
+    `head` is null when the note used a possessive ("mere pati ka BP"), so the
+    planner can ask for the patient's name without inventing one.
+    """
+
+    head: str | None = None
+    relation: str
+
+
 class MetaOut(BaseModel):
     """Context the UI needs but should not recompute.
 
@@ -161,6 +172,8 @@ class MetaOut(BaseModel):
     thresholds: Thresholds
     engine: str = "rules"
     llm_status: str = "disabled"
+    # Additive: present only when the note names the patient by relation.
+    kin_reference: KinReference | None = None
 
 
 class ExtractResponse(BaseModel):

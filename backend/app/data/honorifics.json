@@ -1,0 +1,150 @@
+{
+  "_comment": [
+    "Address words around a person's name in an ASHA visit note.",
+    "titles are dropped from the display name; surname_suffixes stay part of it",
+    "('Sunita Devi'); kin_roles mark a phrase that names the patient indirectly",
+    "('Ramesh ki wife'), where the head of the household is not the patient.",
+    "Hand-checked against the four reproduced failures for FIX-1; native Hindi",
+    "review of the Devanagari spellings is still pending (docs/QUESTIONS.md)."
+  ],
+  "titles": [
+    "ji",
+    "jee",
+    "sahab",
+    "saheb",
+    "sahib",
+    "bhai",
+    "bhaiya",
+    "didi",
+    "dida",
+    "dadi",
+    "bhabhi",
+    "behen",
+    "bahan",
+    "ben",
+    "aunty",
+    "auntie",
+    "mausi",
+    "kaki",
+    "chachi",
+    "amma",
+    "mata",
+    "mataji",
+    "shri",
+    "shree",
+    "smt",
+    "srimati",
+    "जी",
+    "साहब",
+    "साहेब",
+    "भाई",
+    "भैया",
+    "दीदी",
+    "दादी",
+    "भाभी",
+    "बहन",
+    "बेन",
+    "आंटी",
+    "मौसी",
+    "काकी",
+    "चाची",
+    "अम्मा",
+    "माता",
+    "माताजी",
+    "श्री",
+    "श्रीमती"
+  ],
+  "surname_suffixes": [
+    "devi",
+    "kumari",
+    "bai",
+    "rani",
+    "kumar",
+    "singh",
+    "देवी",
+    "कुमारी",
+    "बाई",
+    "रानी",
+    "कुमार",
+    "सिंह",
+    "bano",
+    "बानो"
+  ],
+  "kin_roles": {
+    "wife": [
+      "wife",
+      "patni",
+      "biwi",
+      "gharwali",
+      "पत्नी",
+      "बीवी",
+      "घरवाली"
+    ],
+    "daughter": [
+      "beti",
+      "ladki",
+      "बेटी",
+      "लड़की"
+    ],
+    "son": [
+      "beta",
+      "ladka",
+      "बेटा",
+      "लड़का"
+    ],
+    "mother": [
+      "maa",
+      "ma",
+      "mother",
+      "माँ",
+      "मां",
+      "माता"
+    ],
+    "father": [
+      "papa",
+      "father",
+      "baap",
+      "पिता",
+      "पापा"
+    ],
+    "sister": [
+      "behen",
+      "bahan",
+      "sister",
+      "बहन"
+    ],
+    "brother": [
+      "bhai",
+      "brother",
+      "भाई"
+    ],
+    "husband": [
+      "pati",
+      "husband",
+      "पति"
+    ]
+  },
+  "pronouns": [
+    "hum",
+    "main",
+    "mein",
+    "ham",
+    "mere",
+    "mera",
+    "meri",
+    "hamare",
+    "humare",
+    "uske",
+    "uska",
+    "uski",
+    "inke",
+    "unka",
+    "मैं",
+    "हम",
+    "मेरे",
+    "मेरा",
+    "मेरी",
+    "हमारे",
+    "उसके"
+  ]
+}

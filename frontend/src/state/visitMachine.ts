@@ -166,11 +166,35 @@ function replaceField(
   value: unknown,
   display: string,
 ): FieldState[] {
-  return fields.map((entry) =>
+  const updated = fields.map((entry) =>
     entry.field.name === name
       ? { ...entry, value, display, status: "green" as Status, resolved: true, corrected: true }
       : entry,
   );
+  if (fields.some((entry) => entry.field.name === name)) return updated;
+
+  // A read-back can ask for a field the extractor did not produce: the patient's
+  // name when the note only said "Ramesh ki wife". The answer must be stored, not
+  // dropped for being absent from the original field list.
+  return [
+    ...updated,
+    {
+      field: {
+        name,
+        value,
+        display,
+        confidence: 1,
+        status: "green" as Status,
+        reasons: ["answered_after_readback"],
+        needs_readback: false,
+      },
+      status: "green" as Status,
+      value,
+      display,
+      resolved: true,
+      corrected: true,
+    },
+  ];
 }
 
 function confirmField(fields: readonly FieldState[], name: string): FieldState[] {

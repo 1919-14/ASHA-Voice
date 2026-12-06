@@ -109,7 +109,8 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
   "readback_cap": 4,
   "thresholds": {"green": 0.85, "amber": 0.6},
   "engine": "rules",
-  "llm_status": "disabled"
+  "llm_status": "disabled",
+  "kin_reference": {"head": "Ramesh", "relation": "wife"}
 }
 ```
 
@@ -119,6 +120,14 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
   "model_unavailable" | "upstream_error" | "error" | "invalid_output" |
   "rate_limited_local" | "daily_cap"`.
 - Both keys are always present. Existing clients may ignore them.
+- `kin_reference` (additive, often absent): present when the note names the patient
+  only through someone else, as in `ramesh bhai ki wife ka BP`. `head` is the named
+  person and may be `null` for a possessive (`mere pati ka BP`); `relation` is one of
+  `wife`, `husband`, `daughter`, `son`, `mother`, `father`, `sister`, `brother`.
+  When it is set and no `name` field was extracted, `readback_plan` starts with a
+  `name` item asking for the patient's name, inside the same cap of four. That item
+  refers to a field that is not in `fields`; the client stores the answer if the
+  worker gives one.
 
 ## GET /api/capabilities
 

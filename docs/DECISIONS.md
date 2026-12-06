@@ -217,3 +217,26 @@ during the build.
 - **Decision:** `proxy_pass http://api:8000;` with no trailing slash or path.
 - **Why:** nginx then forwards the original URI untouched, so `/api/health` reaches the backend as `/api/health`. With a trailing slash it would strip `/api/` and every route would 404.
 - **Consequences:** backend routers are mounted with `prefix="/api"`, asserted by `test_health_is_served_under_api_prefix`.
+
+## D-021: Honorifics, surname suffixes and kin phrases are data, not rules
+- **Date/phase:** F1 (finale)
+- **Context:** Real speech returned `Ji`, `Devi`, `Bhai` and `Didi` as patient names, and "Ramesh ki wife ka BP" named Ramesh.
+- **Options considered:** (a) a longer stopword list inside the extractor; (b) a data file with titles, surname suffixes and kin roles, read by a small resolver.
+- **Decision:** (b), `backend/app/data/honorifics.json` with `backend/app/nlp/honorifics.py`. Titles are dropped, surname suffixes stay, and a kin phrase returns no name plus `meta.kin_reference`.
+- **Why:** a native speaker can extend the lists without touching code, and the invariant ("an address word is never a name") is testable over generated sentences.
+- **Consequences:** a kin phrase now costs one read-back inside the cap. The rate is reported in `docs/NLP_RESULTS.md`; it measures templates, not real speech.
+
+## D-022: An inexact rule match loses to the model, but the field stays amber
+- **Date/phase:** F1 (finale)
+- **Context:** `rukhsana` fuzzy-matched `Sapna` at 0.80 and, because the merge kept the rule value on disagreement, the record named a patient who was never mentioned.
+- **Options considered:** (a) keep rules-first always; (b) let the model win every disagreement; (c) let the model win only when the rule match was `loose`, keep the disagreement score of 0.0, and always read the field back.
+- **Decision:** (c).
+- **Why:** a rule that only matched a shape is weaker evidence than a model that read the sentence, but neither is trustworthy alone. A disagreement must never be silent: 0.0 keeps the field amber and read back, so the worker still decides.
+- **Consequences:** with no key the rules stand unchanged. When a key is set, some previously green agreement cases stay amber only if they disagreed, which is the honest outcome.
+
+## D-023: A name must clear 0.9 to replace what was spoken
+- **Date/phase:** F1 (finale)
+- **Context:** the fuzzy name threshold is 0.80, which is where `rukhsana` matched `Sapna`.
+- **Decision:** inside the name resolver, a fuzzy score below 0.9 keeps the spoken words with a zero score, so the field is read back instead of renamed.
+- **Why:** inventing a person is worse than asking about one. "Sunitha" still resolves to Sunita (above 0.9); only the marginal matches change.
+- **Consequences:** slightly more read-backs for genuinely mispronounced names, which is the product's intended trade.

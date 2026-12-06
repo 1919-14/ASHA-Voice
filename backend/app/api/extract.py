@@ -6,6 +6,7 @@ extract, score, plan the read-backs, evaluate danger rules.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 
 from fastapi import APIRouter, Request
@@ -14,7 +15,7 @@ from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
-from app.engine.planner import READBACK_CAP, plan_readbacks
+from app.engine.planner import READBACK_CAP, ReadbackItem, plan_readbacks
 from app.engine.rules import evaluate_danger, is_plausible
 from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
@@ -24,6 +25,7 @@ from app.schemas import (
     ExtractRequest,
     ExtractResponse,
     FieldOut,
+    KinReference,
     MetaOut,
     ReadbackOut,
     Thresholds,
@@ -119,7 +121,28 @@ def extract_response(
     ]
     scored.sort(key=_sort_key)
 
-    plan = plan_readbacks(scored)
+    plan = list(plan_readbacks(scored))
+    kin = extraction.kin_reference
+    if kin is not None and not any(field.name == "name" for field in scored):
+        # The note named the patient only through someone else. Ask for the name
+        # inside the same cap of four, before the risky fields it outranks.
+        head = kin.get("head")
+        relation = str(kin.get("relation") or "")
+        reference = f"{head} ki {relation}" if head else relation
+        plan = [
+            ReadbackItem(
+                field="name",
+                prompt_hinglish=f"Mareez ka naam kya hai? ({reference})",
+                prompt_en=(
+                    f"What is the patient's name? (the {relation} of {head})"
+                    if head
+                    else f"What is the patient's name? (her {relation})"
+                ),
+                priority=1,
+            ),
+            *plan,
+        ][:READBACK_CAP]
+        plan = [replace(item, priority=index + 1) for index, item in enumerate(plan)]
     alerts = evaluate_danger(
         {name: candidate.value for name, candidate in candidates.items()},
         extraction.visit_kind,
@@ -158,6 +181,12 @@ def extract_response(
             ),
             engine=engine,
             llm_status=llm_status,
+            kin_reference=(
+                KinReference(head=str(kin["head"]) if kin.get("head") else None,
+                             relation=str(kin["relation"]))
+                if kin is not None
+                else None
+            ),
         ),
     )
 

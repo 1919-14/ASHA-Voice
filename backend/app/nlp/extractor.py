@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Literal
 
-from app.nlp import lexicon
+from app.nlp import honorifics, lexicon
 from app.nlp.normalizer import NormalizedText, normalize
 from app.nlp.patterns import END, START
 
@@ -225,6 +225,7 @@ NAME_STOPWORDS = frozenset(
         "प्रेशर",
         "pressure",
         "blood",
+        "bp",
         "ब्लड",
         # Question words: "Namaste, kya haal hai" is a greeting, not a patient.
         "kya",
@@ -236,6 +237,8 @@ NAME_STOPWORDS = frozenset(
         "kahan",
         "kaha",
         "kyun",
+        "phir",
+        "fir",
         "theek",
         "sab",
         "क्या",
@@ -246,6 +249,7 @@ NAME_STOPWORDS = frozenset(
         "कहाँ",
         "ठीक",
         "सब",
+        "फिर",
     }
 )
 
@@ -277,6 +281,8 @@ class Extraction:
     normalized: NormalizedText
     candidates: dict[str, FieldCandidate] = field(default_factory=dict)
     visit_kind: str = "general"
+    # Set when the note names the patient only by relation ("Ramesh ki wife").
+    kin_reference: dict[str, str | None] | None = None
 
 
 def _add(
@@ -353,109 +359,272 @@ def _weight(text: str) -> FieldCandidate | None:
 
 def _display_name(token: str) -> str:
     """Capitalise a Latin name for display; leave Devanagari exactly as spoken."""
-    return token.capitalize() if token.isascii() else token
+    if token.isascii():
+        return " ".join(part.capitalize() for part in token.split())
+    return token
 
 
-def _name(raw: str, village: str | None = None) -> FieldCandidate | None:
-    """The person the note is about, from the shape of the sentence.
+TOKEN_RE = re.compile(r"[A-Za-zऀ-ॿ]+")
+# "X ke ghar", "X ji ke yahan": the person visited, not a household head.
+RESIDENCE_ANCHORS = frozenset({"ghar", "ghare", "yahan", "yaha", "घर", "यहाँ", "यहां"})
+# Object and dative markers. "Rukhsana bano ko BP 150/100" names the patient before
+# "ko"; the object form is common when a note starts with the person.
+OBJECT_MARKERS = frozenset({"ko", "se", "ne", "को", "से", "ने"})
+NAME_MARKERS = RELATION_WORDS | OBJECT_MARKERS
+# A note often opens with a time word: "aaj sunita ko bukhar hai".
+LEADING_FILLERS = frozenset(
+    {"aaj", "kal", "phir", "fir", "to", "ab", "abhi", "se", "आज", "कल", "फिर", "तो", "अब"}
+)
+# The patient is named early in a note; later relation words belong to a date or
+# a dose and must not become a name.
+NAME_WINDOW = 14
 
-    Three positions carry a name: before a relation word ("Ram ka BP"), after a
-    greeting ("Namaste, Sunita"), and before a residence phrase ("Ram Kodariya me
-    rehta hai" - the place is excluded, and the full shape is required, so
-    "Kodariya me rehta hai" on its own names no patient).
 
-    Names outside the demo list are kept when the position is unambiguous, with a
-    score of zero so they are always read back. Fuzzy matching is restricted to
-    tokens of four characters or more, and uses `ratio` for four and five, because
-    a short token can otherwise match a name it does not resemble.
+@dataclass(frozen=True)
+class NameGuess:
+    """The patient's name, or why the note does not give one."""
 
-    Names outside the demo list are kept when the position is unambiguous, with a
-    score of zero so they are always read back. Fuzzy matching is restricted to
-    tokens of four characters or more, and uses `ratio` for four and five, because
-    a short token can otherwise match a name it does not resemble.
+    candidate: FieldCandidate | None = None
+    kin_reference: dict[str, str | None] | None = None
+
+
+def _tokens(raw: str) -> list[tuple[str, int]]:
+    return [(match.group(0), match.start()) for match in TOKEN_RE.finditer(raw)]
+
+
+def _known_names() -> frozenset[str]:
+    return frozenset(name.lower() for name in lexicon.names())
+
+
+def _is_nameable(word: str) -> bool:
+    lowered = word.lower()
+    # "Rani" is both a demo name and a surname suffix; the name list wins.
+    if lowered in _known_names():
+        return True
+    return not (
+        lowered in NAME_STOPWORDS
+        or lowered in GREETINGS
+        or honorifics.is_address_word(lowered)
+        or any(character.isdigit() for character in word)
+    )
+
+
+def _walk_back(tokens: list[tuple[str, int]], index: int) -> int | None:
+    """Nearest token before `index` that can be a name, skipping titles.
+
+    This is the whole FIX-1 bug: taking the word immediately before "ke" returned
+    "ji", "devi" and "bhai" as patient names.
     """
-    segments = re.split(r"[,\u0964.;]", raw)
-    strong: list[str] = []
-    # (token, may be an unknown name). A whole segment before a comma is a name
-    # slot; the first token of a longer sentence is only a slot for a known name.
-    weak: list[tuple[str, bool]] = []
-    greeted = False
+    position = index - 1
+    while position >= 0 and honorifics.is_title(tokens[position][0]):
+        position -= 1
+    if position < 0:
+        return None
 
-    for index, segment in enumerate(segments[:3]):
-        words = re.findall(r"[A-Za-z\u0900-\u097f]+", segment)
-        if not words:
-            continue
-        lowered = [word.lower() for word in words]
+    # "Sunita Devi" must resolve to Sunita, not Devi. A suffix is skipped only when
+    # a real name sits in front of it, because "Rani" is a name as well as a suffix.
+    if honorifics.is_surname_suffix(tokens[position][0]):
+        previous = position - 1
+        while previous >= 0 and honorifics.is_title(tokens[previous][0]):
+            previous -= 1
+        previous_word = tokens[previous][0].lower() if previous >= 0 else ""
+        if previous >= 0 and _is_nameable(previous_word) and (
+            not honorifics.is_surname_suffix(previous_word)
+            or previous_word in _known_names()
+        ):
+            position = previous
 
-        # A greeting can end its own segment ("Namaste, Sunita, ..."), in which
-        # case the name is the first word of the next one.
-        if greeted:
-            strong.append(words[0])
-            greeted = False
+    if not _is_nameable(tokens[position][0]):
+        return None
+    return position
 
-        if lowered[0] in GREETINGS:
-            if len(words) > 1:
-                strong.append(words[1])
-            else:
-                greeted = True
 
-        for position, word in enumerate(lowered[1:], start=1):
-            if word not in RELATION_WORDS:
-                continue
-            # "Badnagar ka rehne wala" is a village phrase, not "person named
-            # Badnagar". The residence pattern owns this shape.
-            following = lowered[position + 1] if position + 1 < len(lowered) else ""
-            if following in ("rehne", "रहने"):
-                continue
-            strong.append(words[position - 1])
+def _named_parts(tokens: list[tuple[str, int]], core: int) -> tuple[str, int]:
+    """Display name and offset, keeping a surname suffix and dropping titles."""
+    start = core
+    if honorifics.is_surname_suffix(tokens[core][0]) and core > 0:
+        previous = tokens[core - 1][0]
+        if _is_nameable(previous) and not honorifics.is_surname_suffix(previous):
+            start = core - 1
+    parts = [tokens[start][0]]
+    index = start + 1
+    while index < len(tokens) and honorifics.is_surname_suffix(tokens[index][0]):
+        parts.append(tokens[index][0])
+        index += 1
+    return " ".join(parts), tokens[start][1]
 
-        if index == 0:
-            weak.append((words[0], len(words) == 1))
-            residence = RESIDENCE_NAME_RE.match(segment)
-            if residence is not None:
-                token = residence.group(1)
-                place_words = set(village.casefold().split()) if village else set()
-                known_places = {place.casefold() for place in lexicon.villages()}
-                # "Rampur khurd me rehta hai" is a two-word village, not "Rampur"
-                # and "Khurd"; a token that is itself a known village is the place.
-                if token.casefold() not in place_words | known_places:
-                    strong.append(token)
 
-    candidates = [(token, True, True) for token in strong] + [
-        (token, False, allow_unknown) for token, allow_unknown in weak
-    ]
-
-    for token, is_strong, allow_unknown in candidates:
-        if token.lower() in NAME_STOPWORDS or token.lower() in GREETINGS:
-            continue
-        if any(character.isdigit() for character in token):
-            continue
-
-        result = lexicon.best_name(token)
-        if result is not None:
-            match, score = result
-            start = raw.lower().find(match.lower())
-            span = (start, start + len(match)) if start >= 0 else (0, 0)
-            return FieldCandidate(
-                name="name",
-                value=match,
-                span=span,
-                match_type="strict" if score >= 0.999 else "loose",
-                match_score=score,
-            )
-
-        if not (is_strong or allow_unknown):
-            continue
-        start = raw.lower().find(token.lower())
-        span = (start, start + len(token)) if start >= 0 else (0, 0)
+def _candidate_for(display: str, offset: int, *, loose: bool) -> FieldCandidate:
+    """A name candidate; an unknown name keeps a zero score so it is read back."""
+    parts = display.split()
+    result = lexicon.best_name(parts[0])
+    # A score at the bare fuzzy threshold invents a person: "rukhsana" scored 0.80
+    # against "Sapna" and the record named a patient who was never mentioned. Near
+    # misses are kept as spoken instead, with a zero score, so they are read back.
+    if result is not None and result[1] < 0.9:
+        result = None
+    if result is not None:
+        match, score = result
+        value = match if len(parts) == 1 else " ".join([match, *parts[1:]])
         return FieldCandidate(
             name="name",
-            value=_display_name(token),
-            span=span,
-            match_type="loose",
-            match_score=0.0,
+            value=value,
+            span=(offset, offset + len(display)),
+            match_type="loose" if loose or score < 0.999 else "strict",
+            match_score=score,
         )
+    return FieldCandidate(
+        name="name",
+        value=_display_name(display),
+        span=(offset, offset + len(display)),
+        match_type="loose",
+        match_score=0.0,
+    )
+
+
+def _kin_reference(
+    tokens: list[tuple[str, int]], lowered: list[str]
+) -> dict[str, str | None] | None:
+    """"ramesh bhai ki wife" names the patient indirectly, so no name.
+
+    Returning Ramesh here was the second reproduced failure: the record named the
+    household head as the patient.
+    """
+    for index, word in enumerate(lowered):
+        if word not in RELATION_WORDS or index + 1 >= len(lowered):
+            continue
+        role = honorifics.kin_role(lowered[index + 1])
+        if role is None:
+            continue
+        head_index = _walk_back(tokens, index)
+        if head_index is None:
+            continue
+        display, _offset = _named_parts(tokens, head_index)
+        head = _candidate_for(display, tokens[head_index][1], loose=True)
+        return {"head": str(head.value), "relation": role}
+
+    # "mere pati ka BP": a possessive plus a kin word, with no head name to give.
+    for index, word in enumerate(lowered):
+        role = honorifics.kin_role(word)
+        if role is None or index == 0:
+            continue
+        if not honorifics.is_pronoun(lowered[index - 1]):
+            continue
+        if index + 1 >= len(lowered) or lowered[index + 1] not in NAME_MARKERS:
+            continue
+        return {"head": None, "relation": role}
     return None
+
+
+def _person(raw: str, village: str | None = None) -> NameGuess:
+    """The patient, from the shape of the note.
+
+    Order matters: a kinship phrase is answered first, because "Ramesh ki wife ka
+    BP" would otherwise return Ramesh. Then the visit-context shapes ("X ji ke
+    ghar"), then a name before a relation word, after a greeting, or before a
+    residence phrase.
+
+    Titles are never a name and surname suffixes stay part of it; a token that is
+    only an address word walks back to the real name.
+    """
+    tokens = _tokens(raw)
+    if not tokens:
+        return NameGuess()
+    lowered = [word.lower() for word, _start in tokens]
+
+    # Skip an opening time word so "aaj sunita ko bukhar" still names Sunita.
+    start = 0
+    while start < len(tokens) and lowered[start] in LEADING_FILLERS:
+        start += 1
+    if start >= len(tokens):
+        start = 0
+
+    kin = _kin_reference(tokens, lowered)
+    if kin is not None:
+        return NameGuess(kin_reference=kin)
+
+    # "hum sunita ji ke ghar pe hai", "sunita ke ghar aaye hain", "X ke yahan".
+    for index, word in enumerate(lowered[:NAME_WINDOW]):
+        if word not in RESIDENCE_ANCHORS:
+            continue
+        if index == 0 or lowered[index - 1] not in RELATION_WORDS:
+            continue
+        core = _walk_back(tokens, index - 1)
+        if core is None:
+            continue
+        display, offset = _named_parts(tokens, core)
+        return NameGuess(candidate=_candidate_for(display, offset, loose=True))
+
+    # A greeting can open the note: "Namaste, Sunita".
+    if lowered[0] in GREETINGS:
+        position = 1
+        while position < len(lowered) and honorifics.is_title(lowered[position]):
+            position += 1
+        if position < len(lowered) and _is_nameable(lowered[position]):
+            display, offset = _named_parts(tokens, position)
+            return NameGuess(candidate=_candidate_for(display, offset, loose=False))
+
+    # "Sunita ka BP", "Sunita devi ji ka BP", "Rukhsana bano ko BP ...".
+    for index, word in enumerate(lowered[1:NAME_WINDOW], start=1):
+        if word not in NAME_MARKERS:
+            continue
+        following = lowered[index + 1] if index + 1 < len(lowered) else ""
+        if following in ("rehne", "रहने"):
+            continue
+        core = _walk_back(tokens, index)
+        if core is None:
+            continue
+        # An object marker only names the patient when the note opens with her.
+        if word in OBJECT_MARKERS and core != start:
+            continue
+        display, offset = _named_parts(tokens, core)
+        return NameGuess(candidate=_candidate_for(display, offset, loose=False))
+
+    # "Ram Kodariya me rehta hai": the person is named before the place.
+    residence = RESIDENCE_NAME_RE.search(raw)
+    if residence is not None:
+        token = residence.group(1)
+        place_words = set(village.casefold().split()) if village else set()
+        known_places = {place.casefold() for place in lexicon.villages()}
+        if token.casefold() not in place_words | known_places and _is_nameable(token):
+            return NameGuess(
+                candidate=_candidate_for(token, residence.start(1), loose=False)
+            )
+
+    # A trailing segment that is only a name: "BP 120 by 80, Sunita ji".
+    cut = max(raw.rfind(","), raw.rfind(";"))
+    if cut != -1:
+        tail = _tokens(raw[cut + 1 :])
+        tail_names = [item for item in tail if not honorifics.is_title(item[0])]
+        if len(tail_names) == 1 and _is_nameable(tail_names[0][0]):
+            word, offset = tail_names[0]
+            display, display_offset = _named_parts(tail, tail.index(tail_names[0]))
+            return NameGuess(
+                candidate=_candidate_for(
+                    display, cut + 1 + display_offset, loose=False
+                )
+            )
+
+    # The whole first segment can be just a name: "Sunita".
+    first_segment = re.split(r"[,।.;]", raw)[0]
+    first_tokens = [
+        item for item in _tokens(first_segment) if item[0].lower() not in LEADING_FILLERS
+    ]
+    if len(first_tokens) == 1 and _is_nameable(first_tokens[0][0]):
+        display, offset = _named_parts(first_tokens, 0)
+        return NameGuess(candidate=_candidate_for(display, offset, loose=False))
+
+    # A known name as the opening word of a longer note ("Kavita ko bukhar hai").
+    first = tokens[start]
+    known_places = {place.casefold() for place in lexicon.villages()}
+    if _is_nameable(first[0]) and first[0].casefold() not in known_places:
+        result = lexicon.best_name(first[0])
+        if result is not None and result[1] >= 0.9:
+            return NameGuess(
+                candidate=_candidate_for(first[0], first[1], loose=result[1] < 0.999)
+            )
+
+    return NameGuess()
 
 
 def _village(text: str) -> FieldCandidate | None:
@@ -581,7 +750,8 @@ def extract(raw: str, today: date) -> Extraction:
 
     village = _village(text)
     village_value = str(village.value) if village is not None else None
-    _add(candidates, _name(raw, village_value))
+    person = _person(raw, village_value)
+    _add(candidates, person.candidate)
     _add(candidates, village)
     _add(candidates, _visit_type(text))
     baby_context = BABY_CONTEXT_RE.search(text) is not None
@@ -627,4 +797,5 @@ def extract(raw: str, today: date) -> Extraction:
         normalized=normalized,
         candidates=candidates,
         visit_kind=lexicon.detect_visit_kind(text),
+        kin_reference=person.kin_reference,
     )
