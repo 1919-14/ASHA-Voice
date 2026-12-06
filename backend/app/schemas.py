@@ -6,6 +6,7 @@ The contract is the source of truth: changing a shape here means changing
 
 from __future__ import annotations
 
+import math
 from datetime import date as Date
 from datetime import datetime
 from typing import Any, Literal
@@ -16,6 +17,24 @@ Lang = Literal["hi", "en", "hinglish"]
 NoiseLevel = Literal["low", "high"]
 Status = Literal["green", "amber", "red"]
 Intent = Literal["confirm", "reject", "correct", "unclear"]
+
+def _reject_non_finite(value: Any) -> Any:
+    """Reject NaN/Infinity wherever a request accepts free-form JSON.
+
+    Python's JSON parser accepts these non-standard tokens, but they are not
+    representable in JSON responses and SQLite turns NaN into NULL. Silently
+    changing a value is worse than telling the caller their payload is invalid.
+    """
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("must contain only finite numbers")
+    if isinstance(value, dict):
+        for item in value.values():
+            _reject_non_finite(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            _reject_non_finite(item)
+    return value
+
 
 FieldName = Literal[
     "name",
@@ -158,6 +177,11 @@ class DangerRequest(BaseModel):
     fields: dict[str, Any] = Field(default_factory=dict)
     visit_kind: str = "general"
 
+    @field_validator("fields")
+    @classmethod
+    def fields_finite(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return _reject_non_finite(value)
+
 
 class DangerResponse(BaseModel):
     """Alerts for the confirmed values. Empty when nothing matches."""
@@ -179,6 +203,11 @@ class SummaryRequest(BaseModel):
     visit_kind: str = "general"
     transcript: str = Field(default="", max_length=1000)
     lang: Lang = "hinglish"
+
+    @field_validator("fields")
+    @classmethod
+    def fields_finite(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return _reject_non_finite(value)
 
 
 class SummaryResponse(BaseModel):
@@ -264,6 +293,11 @@ class AnswerRequest(BaseModel):
     utterance: str = Field(min_length=1, max_length=1000)
     lang: Lang = "hinglish"
 
+    @field_validator("current_value")
+    @classmethod
+    def current_value_finite(cls, value: Any) -> Any:
+        return _reject_non_finite(value)
+
 
 class AnswerResponse(BaseModel):
     """POST /api/answer response. value and display are null unless correcting."""
@@ -290,6 +324,11 @@ class FieldRecord(BaseModel):
     label_hinglish: str | None = None
     unit: str | None = None
 
+    @field_validator("value")
+    @classmethod
+    def value_finite(cls, value: Any) -> Any:
+        return _reject_non_finite(value)
+
 
 class SkippedField(BaseModel):
     """A declined question and the worker's reason. Never silently dropped."""
@@ -314,7 +353,7 @@ class RecordIn(BaseModel):
     transcript: str = ""
     lang: Lang = "hinglish"
     noise_level: NoiseLevel = "low"
-    asr_confidence: float | None = None
+    asr_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     fields: list[FieldRecord] = Field(default_factory=list)
     skipped: list[SkippedField] = Field(default_factory=list)
     # PROD-4: the patient's conditions after this visit, so the next visit asks

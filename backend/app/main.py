@@ -6,11 +6,14 @@ the prefix. Starting the process must not touch the network or the database.
 
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
+from typing import Any
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import (
@@ -53,8 +56,36 @@ def create_app() -> FastAPI:
     app.include_router(capabilities.router, prefix="/api")
     app.include_router(transcribe.router, prefix="/api")
     app.include_router(summary.router, prefix="/api")
+    app.add_exception_handler(RequestValidationError, _validation_error)
     _mount_static(app)
     return app
+
+
+def _json_safe(value: Any) -> Any:
+    """Make a validation error renderable even when the input was NaN/Infinity.
+
+    Python's JSON parser accepts the non-standard tokens NaN and Infinity, then
+    Pydantic rejects them; the default error response echoes the non-finite input
+    and Starlette's JSON encoder raises. The request must be a 422, not a 500.
+    """
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, BaseException):
+        return str(value)
+    return value
+
+
+async def _validation_error(
+    _request: Request, error: RequestValidationError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=422,
+        content={"detail": _json_safe(error.errors())},
+    )
 
 
 def _mount_static(app: FastAPI) -> None:

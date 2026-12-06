@@ -179,6 +179,19 @@ class TestValidation:
         response = client.post("/api/extract", json=body)
         assert response.status_code == 422
 
+    @pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity"])
+    def test_non_finite_confidence_is_a_json_422(self, token: str) -> None:
+        # Python's parser accepts these non-standard tokens; the validation error
+        # used to echo NaN and make Starlette's JSON encoder return a 500.
+        response = client.post(
+            "/api/extract",
+            content=f'{{"transcript": "hi", "asr_confidence": {token}}}',
+            headers={"Content-Type": "application/json"},
+        )
+        assert response.status_code == 422
+        assert "asr_confidence" in response.text
+        assert response.headers["content-type"].startswith("application/json")
+
     def test_junk_transcript_is_accepted_and_empty(self) -> None:
         payload = extract("blah blah blah")
         assert payload["fields"] == []

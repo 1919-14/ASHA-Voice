@@ -250,9 +250,10 @@ with exactly what the recogniser returned.
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 784 passed, 1 skipped
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 793 passed, 1 skipped
 cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine
 cd frontend && npm test                                    # 177 passed
+python scripts/stress_test.py --requests 2000 --concurrency 48  # see docs/STRESS_TEST_REPORT.md
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
 

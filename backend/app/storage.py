@@ -101,17 +101,16 @@ class Store:
             connection.close()
 
     def save(self, record: dict[str, Any]) -> bool:
-        """Insert a record. Returns False when the id was already stored."""
-        with self.connect() as connection:
-            existing = connection.execute(
-                "SELECT 1 FROM records WHERE id = ?", (record["id"],)
-            ).fetchone()
-            if existing is not None:
-                return False
+        """Insert a record. Returns False when the id was already stored.
 
-            connection.execute(
+        The insert is the conflict check. A SELECT-then-INSERT let two concurrent
+        syncs of the same browser id both pass the check; the loser then hit the
+        UNIQUE constraint and returned 500. INSERT OR IGNORE is atomic.
+        """
+        with self.connect() as connection:
+            cursor = connection.execute(
                 """
-                INSERT INTO records (
+                INSERT OR IGNORE INTO records (
                     id, saved_at, received_at, visit_kind, transcript, lang, noise_level,
                     asr_confidence, corrections, readbacks, duration_ms, alerts_json,
                     fields_json, conditions_json, audits, audit_errors, summary
@@ -137,7 +136,7 @@ class Store:
                     record.get("summary", ""),
                 ),
             )
-            return True
+            return cursor.rowcount > 0
 
     def update(
         self,
