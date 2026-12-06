@@ -154,6 +154,15 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
 - `prior` is ignored unless the normalised name and village match the current note, so
   sending the newest saved visit is safe.
 
+## Additive: local lexicon hints (FED-1)
+
+`POST /api/extract` accepts an optional `lexicon_hints` object:
+`{"aliases": {"sunitha": "Sunita"}, "names": ["Khusbu"], "villages": ["Nayagaon"],
+"corrections": {"name": 2}}`. Hints are per-device and optional; aliases are applied
+before the rules, and a confirmed name or village only fills a field the rules did
+not find. Hints never override a value extracted from the note and are not stored by
+the server.
+
 ## Additive: cascade tiers (NLP-4)
 
 `meta` also carries `tiers_used` (`["rules"]`, optionally `"tagger"`, optionally

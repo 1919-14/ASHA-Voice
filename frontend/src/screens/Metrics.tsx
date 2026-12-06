@@ -7,6 +7,8 @@ export interface MetricsProps {
   server: MetricsResponse | null;
   serverError: boolean;
   quality: QualityResponse | null;
+  learned: number;
+  onForgetLearning: () => void;
   copy: Copy;
   onRefresh: () => void;
 }
@@ -25,6 +27,8 @@ export default function Metrics({
   server,
   serverError,
   quality,
+  learned,
+  onForgetLearning,
   copy,
   onRefresh,
 }: MetricsProps) {
@@ -92,6 +96,19 @@ export default function Metrics({
           {copy.qualityDrift}
         </p>
       ) : null}
+
+      <h2 className="metrics__group">{copy.learnedLabel}</h2>
+      <p className="screen__hint">
+        {learned === 0 ? copy.learnedEmpty : `${learned} ${copy.learnedCountLabel}`}
+      </p>
+      <button
+        type="button"
+        className="pill pill--outline"
+        onClick={onForgetLearning}
+        disabled={learned === 0}
+      >
+        {copy.forgetLearning}
+      </button>
 
       <div className="screen__actions">
         <button type="button" className="pill pill--outline" onClick={onRefresh}>

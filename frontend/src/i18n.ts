@@ -113,6 +113,10 @@ export interface Copy {
   qualityEstimate: string;
   qualitySample: string;
   qualityDrift: string;
+  learnedLabel: string;
+  learnedEmpty: string;
+  learnedCountLabel: string;
+  forgetLearning: string;
   noApi: string;
   editField: string;
   saveEdit: string;
@@ -242,6 +246,10 @@ const HINGLISH: Copy = {
   qualityEstimate: "silent error (95% CI)",
   qualitySample: "audit kiye gaye fields",
   qualityDrift: "Recent audits me pehle se zyada galtiyan mili hain.",
+  learnedLabel: "Is device ne kya seekha",
+  learnedEmpty: "Abhi kuch nahi seekha.",
+  learnedCountLabel: "confirm kiye naam/gaon ya spelling",
+  forgetLearning: "Seekha hua bhool jayein",
   noApi: "no API",
   editField: "Badlein",
   saveEdit: "Save karein",
@@ -371,6 +379,10 @@ const ENGLISH: Copy = {
   qualityEstimate: "silent error (95% CI)",
   qualitySample: "fields audited",
   qualityDrift: "Recent audits found more errors than before.",
+  learnedLabel: "Learned on this device",
+  learnedEmpty: "Nothing learned yet.",
+  learnedCountLabel: "confirmed names, villages or spellings",
+  forgetLearning: "Forget learned corrections",
   noApi: "no API",
   editField: "Edit",
   saveEdit: "Save",
@@ -463,6 +475,10 @@ const HINDI: Copy = {
   qualityEstimate: "छिपी गलती (95% CI)",
   qualitySample: "जाँचे गए फ़ील्ड",
   qualityDrift: "हाल के ऑडिट में पहले से ज़्यादा गलतियाँ मिलीं।",
+  learnedLabel: "इस डिवाइस ने क्या सीखा",
+  learnedEmpty: "अभी कुछ नहीं सीखा।",
+  learnedCountLabel: "पुष्ट नाम, गाँव या वर्तनी",
+  forgetLearning: "सीखा हुआ भुला दें",
   headline: "बोलें। हम सुनेंगे।",
   subheadline: "विज़िट के बारे में बोलें, हम सिर्फ़ ज़रूरी बात पूछेंगे।",
   mic: "बोलें",

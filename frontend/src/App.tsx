@@ -36,6 +36,15 @@ import {
 } from "./lib/speech";
 import { getStore } from "./lib/db";
 import {
+  EMPTY_LEARNING,
+  forgetLearning,
+  hintsFor,
+  learnedCount,
+  loadLearning,
+  rememberVisit,
+  type LearningState,
+} from "./lib/learning";
+import {
   buildVisitRecord,
   isDebugEnabled,
   priorFromRecord,
@@ -105,8 +114,13 @@ export default function App() {
   const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
   const [serverMetricsError, setServerMetricsError] = useState(false);
   const [serverQuality, setServerQuality] = useState<QualityResponse | null>(null);
+  const [learning, setLearning] = useState<LearningState>(EMPTY_LEARNING);
 
   const copy = copyFor(state.lang);
+
+  useEffect(() => {
+    void loadLearning().then(setLearning);
+  }, []);
 
   // The reducer's state is what async callbacks must read, not the render closure.
   const stateRef = useRef<VisitState>(state);
@@ -342,6 +356,7 @@ export default function App() {
       // The newest saved visit is the only one that could be this patient; the
       // server checks the name and village and ignores it otherwise.
       prior: priorFromRecord(localRecords[0]) ?? undefined,
+      lexicon_hints: hintsFor(learning),
     })
       .then((response) => {
         if (!cancelled) dispatch({ type: "EXTRACT_SUCCEEDED", response });
@@ -353,7 +368,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [phase, transcript, alternatives, asrConfidence, lang, noise, localRecords]);
+  }, [phase, transcript, alternatives, asrConfidence, lang, noise, localRecords, learning]);
 
   /* ---------- spoken read-back ---------- */
 
@@ -441,6 +456,8 @@ export default function App() {
       try {
         await store.save(record);
         await store.enqueue({ id: record.id, queued_at: record.saved_at });
+        // FED-1: corrections on this visit become local hints for the next one.
+        void rememberVisit(current.fields).then(setLearning);
       } catch {
         // Storing failed (private browsing, quota). The flow still finishes; the
         // queue check below decides what the Saved screen may claim.
@@ -763,6 +780,10 @@ export default function App() {
         server={serverMetrics}
         serverError={serverMetricsError}
         quality={serverQuality}
+        learned={learnedCount(learning)}
+        onForgetLearning={() => {
+          void forgetLearning().then(() => setLearning(EMPTY_LEARNING));
+        }}
         copy={copy}
         onRefresh={() => {
           void refreshLocal();
