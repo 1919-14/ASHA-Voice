@@ -45,6 +45,17 @@ class Alternative(BaseModel):
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
+class PriorVisit(BaseModel):
+    """The same patient's last saved visit, for consistency checks (PROD-2)."""
+
+    date: Date | None = None
+    name: str | None = Field(default=None, max_length=100)
+    village: str | None = Field(default=None, max_length=100)
+    bp: dict[str, int] | None = None
+    pregnancy_months: float | None = None
+    baby_age_days: float | None = None
+
+
 class ExtractRequest(BaseModel):
     """POST /api/extract body."""
 
@@ -54,6 +65,7 @@ class ExtractRequest(BaseModel):
     lang: Lang = "hinglish"
     noise_level: NoiseLevel = "low"
     today: Date | None = None
+    prior: PriorVisit | None = None
 
     @field_validator("transcript")
     @classmethod
@@ -87,6 +99,17 @@ class ReadbackOut(BaseModel):
     # Additive (PROD-1): one sentence the worker can read or hear on request.
     why_hinglish: str = ""
     why_en: str = ""
+
+
+class TrendNoticeOut(BaseModel):
+    """One cross-visit change worth confirming. Never a diagnosis."""
+
+    field: str
+    reason_code: str
+    previous: str
+    current: str
+    message_hinglish: str
+    message_en: str
 
 
 class DangerAlertOut(BaseModel):
@@ -187,6 +210,7 @@ class ExtractResponse(BaseModel):
     normalized_transcript: str
     fields: list[FieldOut] = Field(default_factory=list)
     readback_plan: list[ReadbackOut] = Field(default_factory=list)
+    trend_notices: list[TrendNoticeOut] = Field(default_factory=list)
     danger_alerts: list[DangerAlertOut] = Field(default_factory=list)
     meta: MetaOut
 

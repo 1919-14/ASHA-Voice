@@ -37,6 +37,15 @@ export interface ReadbackOut {
   why_en?: string;
 }
 
+export interface TrendNotice {
+  field: string;
+  reason_code: string;
+  previous: string;
+  current: string;
+  message_hinglish: string;
+  message_en: string;
+}
+
 export interface DangerAlert {
   rule_id: string;
   message_hinglish: string;
@@ -89,6 +98,8 @@ export interface ExtractResponse {
   normalized_transcript: string;
   fields: FieldOut[];
   readback_plan: ReadbackOut[];
+  /** Additive (PROD-2): cross-visit consistency notices, not danger alerts. */
+  trend_notices?: TrendNotice[];
   danger_alerts: DangerAlert[];
   meta: ExtractMeta;
 }

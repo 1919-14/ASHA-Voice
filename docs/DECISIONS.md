@@ -251,3 +251,8 @@ during the build.
 - **Why:** the score is a weighted sum, so "0.85" was never "85% right". Calibration makes the number honest (ECE 12.72% -> 8.71% on test) without silently retuning a gate that was frozen before the test run; moving the threshold with it would invalidate the risk-coverage numbers.
 - **Groups:** `bp`, `number` (weight, pregnancy, baby age) and `text` (name, village, symptoms, visit kind), with a global curve for groups that have fewer than 25 development points.
 
+## D-027: A trend is a notice, never an alert (PROD-2)
+- **Decision:** cross-visit checks are a separate list (`trend_notices`) and a separate reason code, matched only when the normalised name and phonetic village agree; they cannot raise a danger alert or move a field's status.
+- **Why:** a change between visits is not a diagnosis, and a system that cries danger on every difference trains the worker to ignore both the notice and the real alert. The worker sees it on the review screen and decides.
+- **Thresholds:** BP 30/20, pregnancy down at all or up by more than 3 months, baby age beyond 30 days of the previous date. Clinician assumptions, stated in code, not measurements.
+

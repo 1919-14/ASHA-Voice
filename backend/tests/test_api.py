@@ -39,6 +39,8 @@ class TestResponseShape:
             "normalized_transcript",
             "fields",
             "readback_plan",
+            # Additive (PROD-2): cross-visit consistency notices.
+            "trend_notices",
             "danger_alerts",
             "meta",
         }

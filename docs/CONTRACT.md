@@ -171,3 +171,18 @@ and the raw score is used unchanged in that case. Status thresholds do not move:
 behaves exactly as before. On the test split the mapping lowers ECE from 12.72% to
 8.71% (`docs/EVAL_RESULTS.md`, reproduce with `python -m eval.calibration`).
 
+## Additive: cross-visit consistency (PROD-2)
+
+`POST /api/extract` accepts an optional `prior`: the same patient's last saved
+visit (`date`, `name`, `village`, `bp`, `pregnancy_months`, `baby_age_days`). When
+the extracted identity matches — normalised name and phonetic village key — the
+response carries `trend_notices`, each with `field`, `reason_code`, `previous`,
+`current`, `message_hinglish`, `message_en`. The field also gets the same code in
+`reasons`.
+
+These are **not** danger alerts: they never raise `danger_alerts`, never change a
+status, and never diagnose. A change is a reason to look. Deltas are clinician
+assumptions (`backend/app/engine/trends.py`): BP 30 systolic or 20 diastolic,
+pregnancy decreasing or jumping more than 3 months, baby age off by more than 30
+days from the previous visit date.
+
