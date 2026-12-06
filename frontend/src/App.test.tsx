@@ -33,6 +33,8 @@ const EXTRACT_RESPONSE: ExtractResponse = {
       prompt_hinglish: "BP 150 by 100, sahi hai?",
       prompt_en: "Was the blood pressure 150 over 100?",
       priority: 1,
+      why_hinglish: "Ginti wali value hai, isliye dobara pooch rahe hain.",
+      why_en: "This is a number, so it is being checked again.",
     },
   ],
   danger_alerts: [
@@ -152,6 +154,11 @@ describe("sample flow against a mocked backend", () => {
 
     expect(await screen.findByText("BP 150 by 100, sahi hai?")).toBeInTheDocument();
     expect(screen.queryByText("Name sahi hai?")).toBeNull();
+    // PROD-1: the reason is on screen, and asking why is a separate action.
+    expect(
+      screen.getByText("Ginti wali value hai, isliye dobara pooch rahe hain."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Kyun?" })).toBeInTheDocument();
   });
 
   it("confirms, shows the danger banner, and saves", async () => {

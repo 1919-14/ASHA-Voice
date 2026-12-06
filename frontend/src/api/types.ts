@@ -30,6 +30,9 @@ export interface ReadbackOut {
   prompt_hinglish: string;
   prompt_en: string;
   priority: number;
+  /** Additive (PROD-1): why this field is being asked. Optional for old payloads. */
+  why_hinglish?: string;
+  why_en?: string;
 }
 
 export interface DangerAlert {

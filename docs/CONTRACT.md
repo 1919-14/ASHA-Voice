@@ -128,7 +128,6 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
   `name` item asking for the patient's name, inside the same cap of four. That item
   refers to a field that is not in `fields`; the client stores the answer if the
   worker gives one.
-
 ## GET /api/capabilities
 
 ```json
@@ -152,3 +151,12 @@ itself is never returned, in any form.
 - `503` when cloud speech is not configured, `422` for bad type, empty or oversize audio,
   `429` with `Retry-After` when the per-client or daily limit is hit, `502` for an
   upstream failure. Upstream error text is never forwarded.
+
+## Additive: why a question is asked (PROD-1)
+
+Every `readback_plan` item carries `why_hinglish` and `why_en`: one short sentence
+mapped from the field's reason codes (`llm_rules_disagree`, `low_asr_confidence`,
+`numeral_penalty`, `bp_missing`, `patient_name_missing`, ...). The client shows it
+in the question card and speaks it only when the worker taps "Kyun?", never as
+part of the automatic read-back. Both fields default to `""`, so a client that
+ignores them behaves exactly as before.

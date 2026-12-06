@@ -14,6 +14,7 @@ from fastapi import APIRouter, Request
 
 from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
+from app.engine import reasons
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE
 from app.engine.planner import READBACK_CAP, ReadbackItem, plan_readbacks
@@ -145,6 +146,8 @@ def extract_response(
                 prompt_hinglish="BP kitna tha?",
                 prompt_en="What was the blood pressure?",
                 priority=1,
+                why_hinglish=reasons.REASONS["bp_missing"][0],
+                why_en=reasons.REASONS["bp_missing"][1],
             )
         )
 
@@ -163,6 +166,8 @@ def extract_response(
                         else f"What is the patient's name? (her {relation})"
                     ),
                     priority=1,
+                    why_hinglish=reasons.REASONS["patient_name_missing_kin_reference"][0],
+                    why_en=reasons.REASONS["patient_name_missing_kin_reference"][1],
                 )
             )
         else:
@@ -172,6 +177,8 @@ def extract_response(
                     prompt_hinglish="Mareez ka naam kya hai?",
                     prompt_en="What is the patient's name?",
                     priority=1,
+                    why_hinglish=reasons.REASONS["patient_name_missing"][0],
+                    why_en=reasons.REASONS["patient_name_missing"][1],
                 )
             )
 
@@ -205,6 +212,8 @@ def extract_response(
                 prompt_hinglish=item.prompt_hinglish,
                 prompt_en=item.prompt_en,
                 priority=item.priority,
+                why_hinglish=item.why_hinglish,
+                why_en=item.why_en,
             )
             for item in plan
         ],

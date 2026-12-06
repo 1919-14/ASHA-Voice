@@ -82,6 +82,9 @@ class ReadbackOut(BaseModel):
     prompt_hinglish: str
     prompt_en: str
     priority: int
+    # Additive (PROD-1): one sentence the worker can read or hear on request.
+    why_hinglish: str = ""
+    why_en: str = ""
 
 
 class DangerAlertOut(BaseModel):
