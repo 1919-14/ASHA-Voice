@@ -56,6 +56,8 @@ export interface ExtractMeta {
   /** Additive: "rules" or "rules+llm". */
   engine?: string;
   llm_status?: string;
+  /** Additive: the patient was named only by relation, e.g. "Ramesh ki wife". */
+  kin_reference?: { head: string | null; relation: string } | null;
 }
 
 export interface Capabilities {
