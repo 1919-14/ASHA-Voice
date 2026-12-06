@@ -1,0 +1,173 @@
+"""NLP-1 ablation: fuzzy matching alone, with phonetic keys, and with n-gram Dice.
+
+    python -m eval.nlp_variants
+
+The variants are generated, not collected: a seeded edit model produces the
+spellings a recogniser plausibly returns for a demo name, village or number word.
+The negative set is function words, honorifics and random strings, where any match
+is a false positive.
+
+Three systems on the same sets:
+
+    A fuzzy    rapidfuzz only (the behaviour before NLP-1)
+    B phonetic plus the exact phonetic key
+    C ngram    plus character n-gram Dice on keys (the default)
+
+The table is appended to `docs/NLP_RESULTS.md` between markers, so re-running
+replaces it rather than growing the file.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from dataclasses import dataclass
+from pathlib import Path
+
+from app.nlp import lexicon
+
+SEED = 11
+VARIANTS_PER_WORD = 8
+SYSTEMS = (("A fuzzy", "fuzzy"), ("B phonetic", "phonetic"), ("C ngram", "ngram"))
+
+NEGATIVES = (
+    "ji", "bhai", "didi", "devi", "ka", "ki", "ke", "ko", "hai", "hain", "aaj",
+    "kal", "phir", "bahut", "theek", "kya", "aur", "me", "se", "ne", "घर", "है",
+    "बहुत", "नहीं", "कल", "आज", "xq", "zzz", "qwerty", "asdf", "plmokn",
+)
+
+# Spelling changes a recogniser actually makes.
+SWAPS = (
+    ("ee", "i"), ("i", "ee"), ("oo", "u"), ("u", "oo"), ("v", "w"), ("w", "v"),
+    ("ph", "f"), ("f", "ph"), ("th", "t"), ("t", "th"), ("sh", "s"), ("s", "sh"),
+    ("bh", "b"), ("b", "bh"), ("aa", "a"), ("a", "aa"),
+)
+CONSONANTS = "bcdfghjklmnpqrstvwxyz"
+
+
+def _perturb(word: str, rng: random.Random) -> str:
+    lowered = word.lower()
+    kind = rng.randrange(4)
+    if kind == 0 and len(lowered) > 3:
+        index = rng.randrange(1, len(lowered) - 1)
+        return lowered[:index] + lowered[index + 1 :]
+    if kind == 1:
+        index = rng.randrange(len(lowered))
+        return lowered[:index] + rng.choice(CONSONANTS) + lowered[index:]
+    if kind == 2 and len(lowered) > 3:
+        index = rng.randrange(len(lowered) - 1)
+        return lowered[:index] + lowered[index] * 2 + lowered[index + 2 :]
+    for source, target in SWAPS:
+        if source in lowered:
+            return lowered.replace(source, target, 1)
+    return lowered + "a"
+
+
+@dataclass(frozen=True)
+class Case:
+    """One query with the answer a correct matcher must return."""
+
+    query: str
+    gold: str | None  # None means "must not match anything"
+
+
+def build_variants() -> list[Case]:
+    rng = random.Random(SEED)
+    cases: list[Case] = []
+
+    words = [*lexicon.names(), *lexicon.villages()]
+    raw = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "data" / "hindi_numbers.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    if isinstance(raw, dict):
+        for value in raw.values():
+            if isinstance(value, list):
+                words.extend(str(item) for item in value if isinstance(item, str))
+
+    for word in words:
+        for _ in range(VARIANTS_PER_WORD):
+            variant = _perturb(word, rng)
+            if variant == word.lower():
+                continue
+            cases.append(Case(variant, word))
+
+    for negative in NEGATIVES:
+        cases.append(Case(negative, None))
+    return cases
+
+
+def _choices(gold: str | None) -> tuple[str, ...]:
+    if gold is not None:
+        return lexicon.names() if gold in lexicon.names() else lexicon.villages()
+    return (*lexicon.names(), *lexicon.villages())
+
+
+def evaluate(mode: str) -> tuple[float, float, int, int]:
+    """Accuracy on variants, false-match rate on negatives, and the counts."""
+    cases = build_variants()
+    correct = scored = false_matches = negatives = 0
+    for case in cases:
+        choices = _choices(case.gold)
+        found = lexicon.best_fuzzy(case.query, choices, mode=mode)  # type: ignore[arg-type]
+        if case.gold is None:
+            negatives += 1
+            false_matches += int(found is not None)
+            continue
+        scored += 1
+        correct += int(found is not None and found[0] == case.gold)
+    return (
+        correct / scored if scored else 0.0,
+        false_matches / negatives if negatives else 0.0,
+        scored,
+        negatives,
+    )
+
+
+def render(rows: list[tuple[str, float, float, int, int]]) -> str:
+    lines = [
+        "### NLP-1: phonetic keys and n-gram matching",
+        "",
+        f"Generated variants: {rows[0][3]} queries over names, villages and number",
+        f"words, seed {SEED}, {VARIANTS_PER_WORD} edits per word. Negative set: {rows[0][4]}",
+        "function words, honorifics and random strings, where any match is wrong.",
+        "",
+        "| System | Variant accuracy | False-match rate |",
+        "|---|---|---|",
+    ]
+    for name, accuracy, false_rate, _scored, _negatives in rows:
+        lines.append(f"| {name} | {accuracy * 100:.1f}% | {false_rate * 100:.1f}% |")
+    lines += [
+        "",
+        "The variants are generated by a seeded edit model, so this measures",
+        "spelling robustness, not real recognition accuracy. Reproduce with",
+        "`cd backend && python -m eval.nlp_variants`.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main() -> None:
+    rows = [(name, *evaluate(mode)) for name, mode in SYSTEMS]
+    table = render(rows)
+    print(table)
+
+    docs = Path(__file__).resolve().parents[2] / "docs"
+    if docs.is_dir():
+        target = docs / "NLP_RESULTS.md"
+        text = target.read_text(encoding="utf-8") if target.exists() else "# NLP results\n"
+        begin, end = "<!-- nlp1:begin -->", "<!-- nlp1:end -->"
+        block = f"{begin}\n{table}{end}\n"
+        if begin in text and end in text:
+            head, rest = text.split(begin, 1)
+            _old, tail = rest.split(end, 1)
+            text = head + block + tail
+        else:
+            text = text.rstrip() + "\n\n" + block
+        target.write_text(text, encoding="utf-8", newline="\n")
+        print(f"written to {target}")
+
+
+if __name__ == "__main__":
+    main()

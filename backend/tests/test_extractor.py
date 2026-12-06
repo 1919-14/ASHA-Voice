@@ -195,17 +195,17 @@ class TestNamesAndVillages:
     def test_village_found(self, text: str, expected: str) -> None:
         assert values(text)["village"] == expected
 
-    def test_devanagari_village_is_kept_in_its_own_script(self) -> None:
-        """Cross-script fuzzy matching is not attempted.
+    def test_devanagari_village_resolves_to_the_demo_name(self) -> None:
+        """NLP-1: the Devanagari place and "Rampur" share a phonetic key.
 
-        The Latin demo list cannot score a Devanagari token, so the word spoken
-        after "gaon" is kept verbatim with a zero score. That makes it a low
-        confidence field, so it is read back rather than silently trusted.
+        The score is 0.95 rather than 1.0 and the match is loose, so the field can
+        still be read back; it is not treated as an exact spelling.
         """
-        extraction = extract("\u0917\u093e\u0901\u0935 \u0930\u093e\u092e\u092a\u0941\u0930", TODAY)
+        extraction = extract("गाँव रामपुर", TODAY)
         candidate = extraction.candidates["village"]
-        assert candidate.value == "\u0930\u093e\u092e\u092a\u0941\u0930"
-        assert candidate.match_score == 0.0
+        assert candidate.value == "Rampur"
+        assert candidate.match_type == "loose"
+        assert candidate.match_score == 0.95
 
     def test_village_outside_the_demo_list_is_kept_but_unscored(self) -> None:
         """Dropping it would lose a real place name; keeping it forces a read-back."""
@@ -381,7 +381,7 @@ class TestRealStyleTranscripts:
             ("sunita badnagar se aaya", "Badnagar"),
             ("sunita badnagar ki rehne wali hai", "Badnagar"),
             ("sunita badnagar ka rehne wala hai", "Badnagar"),
-            ("सुनीता बडनगर से आई", "बडनगर"),
+            ("सुनीता बडनगर से आई", "Badnagar"),
         ],
     )
     def test_village_forms(self, text: str, expected: str) -> None:

@@ -19,6 +19,7 @@ from typing import Literal
 from app.nlp import honorifics, lexicon
 from app.nlp.normalizer import NormalizedText, normalize
 from app.nlp.patterns import END, START
+from app.nlp.phonetic import phonetic_key, transliterate
 
 MatchType = Literal["strict", "loose"]
 
@@ -452,6 +453,14 @@ def _walk_back(tokens: list[tuple[str, int]], index: int) -> int | None:
     return position
 
 
+def _latin_suffix(part: str) -> str:
+    """A Devanagari surname suffix as a Latin word ("देवी" -> "Devi")."""
+    latin = transliterate(part)
+    for long_vowel, short_vowel in (("ii", "i"), ("aa", "a"), ("uu", "u")):
+        latin = latin.replace(long_vowel, short_vowel)
+    return latin.capitalize()
+
+
 def _named_parts(tokens: list[tuple[str, int]], core: int) -> tuple[str, int]:
     """Display name and offset, keeping a surname suffix and dropping titles."""
     start = core
@@ -464,6 +473,11 @@ def _named_parts(tokens: list[tuple[str, int]], core: int) -> tuple[str, int]:
     while index < len(tokens) and honorifics.is_surname_suffix(tokens[index][0]):
         parts.append(tokens[index][0])
         index += 1
+
+    # A resolved name is Latin, so a Devanagari suffix next to it would render as
+    # "Sunita देवी". Transliterate only the suffix in that case.
+    if parts[0].isascii():
+        parts = [parts[0], *(transliterate(part) for part in parts[1:])]
     return " ".join(parts), tokens[start][1]
 
 
@@ -478,7 +492,13 @@ def _candidate_for(display: str, offset: int, *, loose: bool) -> FieldCandidate:
         result = None
     if result is not None:
         match, score = result
-        value = match if len(parts) == 1 else " ".join([match, *parts[1:]])
+        tail = parts[1:]
+        if match.isascii():
+            # "देवी" transliterates to "devii"; long vowels read badly in a name.
+            tail = [
+                _latin_suffix(part) if not part.isascii() else part for part in tail
+            ]
+        value = match if not tail else " ".join([match, *tail])
         return FieldCandidate(
             name="name",
             value=value,
@@ -670,8 +690,18 @@ def _village(text: str) -> FieldCandidate | None:
         # A bare village name after a comma is common: "BP 150/100, Rampur".
         # Only an exact match of a known village is accepted here, so a stray
         # word cannot become a place.
+        by_key = {phonetic_key(place): place for place in lexicon.villages()}
         for word, offset in _tokens(text):
             known = {place.lower(): place for place in lexicon.villages()}
+            key_match = by_key.get(phonetic_key(word))
+            if key_match is not None:
+                return FieldCandidate(
+                    name="village",
+                    value=key_match,
+                    span=(offset, offset + len(word)),
+                    match_type="loose",
+                    match_score=0.95,
+                )
             if word.lower() in known:
                 return FieldCandidate(
                     name="village",

@@ -107,8 +107,8 @@
  {
   "transcript": "सुनीता का बीपी 150 बटा 100 है, गाँव रामपुर",
   "expected": {
-   "name": "सुनीता",
-   "village": "रामपुर",
+   "name": "Sunita",
+   "village": "Rampur",
    "bp": {
     "sys": 150,
     "dia": 100
@@ -118,7 +118,7 @@
  {
   "transcript": "सुनीता देवी का बीपी 120 / 80 है",
   "expected": {
-   "name": "सुनीता देवी",
+   "name": "Sunita Devi",
    "bp": {
     "sys": 120,
     "dia": 80
@@ -128,7 +128,7 @@
  {
   "transcript": "सुनीता जी के घर पर बीपी 130 बटा 90",
   "expected": {
-   "name": "सुनीता",
+   "name": "Sunita",
    "bp": {
     "sys": 130,
     "dia": 90
@@ -147,7 +147,7 @@
  {
   "transcript": "कविता को बुखार है, बीपी 120 बटा 80",
   "expected": {
-   "name": "कविता",
+   "name": "Kavita",
    "bp": {
     "sys": 120,
     "dia": 80
@@ -157,7 +157,7 @@
  {
   "transcript": "सुनीता को सर दर्द है, बीपी 150 बटा 100",
   "expected": {
-   "name": "सुनीता",
+   "name": "Sunita",
    "bp": {
     "sys": 150,
     "dia": 100
@@ -167,7 +167,7 @@
  {
   "transcript": "रामपुर में सुनीता का बीपी 140 बटा 90",
   "expected": {
-   "name": "सुनीता",
+   "name": "Sunita",
    "bp": {
     "sys": 140,
     "dia": 90
@@ -177,7 +177,7 @@
  {
   "transcript": "नमस्ते सुनीता जी, बीपी 130 बटा 80 है",
   "expected": {
-   "name": "सुनीता",
+   "name": "Sunita",
    "bp": {
     "sys": 130,
     "dia": 80
@@ -187,7 +187,7 @@
  {
   "transcript": "सुनीता के घर से, बीपी 120 बटा 70",
   "expected": {
-   "name": "सुनीता",
+   "name": "Sunita",
    "bp": {
     "sys": 120,
     "dia": 70
@@ -198,7 +198,7 @@
   "transcript": "सुनीता की बेटी को बुखार है",
   "expected": {
    "kin": {
-    "head": "सुनीता",
+    "head": "Sunita",
     "relation": "daughter"
    },
    "symptoms": [

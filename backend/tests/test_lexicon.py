@@ -56,7 +56,8 @@ class TestFuzzyMatching:
         not a matching failure to paper over.
         """
         choices = lexicon.names() if query in ("suneeta", "mina") else lexicon.villages()
-        assert lexicon.best_fuzzy(query, choices) is None
+        # The rapidfuzz tier alone still rejects them, which is the recorded bar.
+        assert lexicon.best_fuzzy(query, choices, mode="fuzzy") is None
 
     def test_exact_match_scores_one(self) -> None:
         result = lexicon.best_fuzzy("Sunita", lexicon.names())
@@ -87,3 +88,26 @@ class TestVisitKind:
 
     def test_general_when_nothing_matches(self) -> None:
         assert lexicon.detect_visit_kind("routine check") == "general"
+
+
+class TestPhoneticTier:
+    """NLP-1: the key and n-gram tiers recover what rapidfuzz misses.
+
+    The ablation with accuracy and false-match rate is in docs/NLP_RESULTS.md.
+    """
+
+    @pytest.mark.parametrize(
+        ("query", "choices", "expected"),
+        [
+            ("Rampoor", lexicon.villages(), "Rampur"),
+            ("suneeta", lexicon.names(), "Sunita"),
+            ("mina", lexicon.names(), "Meena"),
+            ("रामपुर", lexicon.villages(), "Rampur"),
+        ],
+    )
+    def test_recovers_a_spelling_variant(
+        self, query: str, choices: tuple[str, ...], expected: str
+    ) -> None:
+        found = lexicon.best_fuzzy(query, choices)
+        assert found is not None
+        assert found[0] == expected
