@@ -68,6 +68,7 @@ export function buildVisitRecord(
     })),
     skipped: state.skipped,
     conditions_active: state.conditionsActive,
+    open_issues: state.openIssues,
     stats: auditStats(state),
     corrections: state.corrections,
     // The whole plan is asked before a record can be saved.
@@ -144,6 +145,7 @@ export function priorFromRecord(record: VisitRecord | undefined): PriorVisit | n
     name: text("name"),
     village: text("village"),
     conditions: record.conditions_active ?? [],
+    open_issues: record.open_issues ?? [],
     bp:
       bp && typeof bp === "object" && "sys" in bp && "dia" in bp
         ? { sys: Number(bp.sys), dia: Number(bp.dia) }

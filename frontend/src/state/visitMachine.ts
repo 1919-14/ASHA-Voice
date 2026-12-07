@@ -16,6 +16,7 @@ import type {
   Intent,
   Lang,
   NoiseLevel,
+  OpenIssue,
   ReadbackOut,
   Status,
   TrendNotice,
@@ -72,6 +73,8 @@ export interface VisitState {
   alerts: DangerAlert[];
   /** The patient's active conditions after this note (PROD-4). */
   conditionsActive: string[];
+  /** Episodic illnesses still open after this note (OPEN-1). */
+  openIssues: OpenIssue[];
   /** Questions declined with a reason; saved with the record, never hidden. */
   skipped: { field: string; reason: string }[];
   /** Cross-visit notices; shown, never treated as danger (PROD-2). */
@@ -144,6 +147,7 @@ export function initialState(
     plan: [],
     alerts: [],
     conditionsActive: [],
+    openIssues: [],
     skipped: [],
     trendNotices: [],
     visitKind: "general",
@@ -404,6 +408,7 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         alerts: response.danger_alerts,
         trendNotices: response.trend_notices ?? [],
         conditionsActive: response.meta.conditions_active ?? [],
+        openIssues: response.meta.open_issues ?? [],
         visitKind: response.meta.visit_kind,
         engine: response.meta.engine ?? "rules",
         llmStatus: response.meta.llm_status ?? "disabled",

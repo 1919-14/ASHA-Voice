@@ -40,7 +40,8 @@ def test_multi_value_note_keeps_sugar_bp_and_temperature() -> None:
     assert fields["temp_c"].value == 120
     assert fields["temp_c"].status == "red"
     assert "temperature_from_fahrenheit" not in fields["temp_c"].reasons
-    assert [item.field for item in result["plan"]] == ["bp", "blood_sugar", "temp_c"]
+    # A red value is settled before the softer missing asks, so it comes first.
+    assert [item.field for item in result["plan"]] == ["temp_c", "bp", "blood_sugar"]
 
 
 def test_temperature_in_celsius_is_not_converted() -> None:

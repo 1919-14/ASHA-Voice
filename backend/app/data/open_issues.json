@@ -1,0 +1,118 @@
+{
+  "_note": "Episodic open illnesses. An entry is opened by a trigger phrase and asked again on a later visit until it is resolved. These are short-lived problems, not chronic conditions (D-038). Phrases are matched on the normalised transcript, in Roman and Devanagari. `fields` lists the follow-up values worth asking for; an empty list means the chip alone carries the state.",
+  "issues": {
+    "fever": {
+      "label_en": "fever",
+      "label_hinglish": "bukhar",
+      "triggers": ["bukhar", "fever", "tez bukhar", "बुखार", "बुख़ार", "तेज़ बुखार"],
+      "fields": ["temp_c"],
+      "followup_hinglish": "Pichhli visit ka bukhar kaisa hai?",
+      "followup_en": "How is the fever from the last visit?",
+      "resolve": [
+        "theek ho gaya",
+        "theek ho gayi",
+        "thik ho gaya",
+        "thik ho gayi",
+        "ab nahi hai",
+        "khatam ho gaya",
+        "khatam ho gayi",
+        "ठीक हो गया",
+        "ठीक हो गई",
+        "अब नहीं है",
+        "खत्म हो गया"
+      ]
+    },
+    "cough": {
+      "label_en": "cough",
+      "label_hinglish": "khansi",
+      "triggers": ["khansi", "khasi", "khaansi", "cough", "खांसी", "खाँसी"],
+      "fields": [],
+      "followup_hinglish": "Pichhli visit ki khansi kaisi hai?",
+      "followup_en": "How is the cough from the last visit?",
+      "resolve": [
+        "theek ho gaya",
+        "theek ho gayi",
+        "thik ho gaya",
+        "ab nahi hai",
+        "khatam ho gaya",
+        "ठीक हो गया",
+        "ठीक हो गई",
+        "अब नहीं है"
+      ]
+    },
+    "diarrhoea": {
+      "label_en": "diarrhoea",
+      "label_hinglish": "dast",
+      "triggers": ["dast", "loose motion", "diarrhoea", "diarrhea", "दस्त", "लूज मोशन"],
+      "fields": [],
+      "followup_hinglish": "Pichhli visit ke dast kaisa hai?",
+      "followup_en": "How is the diarrhoea from the last visit?",
+      "resolve": [
+        "theek ho gaya",
+        "theek ho gayi",
+        "thik ho gaya",
+        "ab nahi hai",
+        "khatam ho gaya",
+        "ठीक हो गया",
+        "ठीक हो गई",
+        "अब नहीं है"
+      ]
+    },
+    "vomiting": {
+      "label_en": "vomiting",
+      "label_hinglish": "ulti",
+      "triggers": ["ulti", "vomiting", "उल्टी"],
+      "fields": [],
+      "followup_hinglish": "Pichhli visit ki ulti kaisi hai?",
+      "followup_en": "How is the vomiting from the last visit?",
+      "resolve": [
+        "theek ho gaya",
+        "theek ho gayi",
+        "thik ho gaya",
+        "ab nahi hai",
+        "khatam ho gaya",
+        "ठीक हो गया",
+        "ठीक हो गई",
+        "अब नहीं है"
+      ]
+    },
+    "wound_infection": {
+      "label_en": "wound infection",
+      "label_hinglish": "ghav ka infection",
+      "triggers": ["ghav", "ghaav", "wound", "infection", "घाव", "इन्फेक्शन", "संक्रमण"],
+      "fields": ["temp_c"],
+      "followup_hinglish": "Pichhli visit ke ghav ka infection kaisa hai?",
+      "followup_en": "How is the wound infection from the last visit?",
+      "resolve": [
+        "theek ho gaya",
+        "theek ho gayi",
+        "thik ho gaya",
+        "ab nahi hai",
+        "bhar gaya",
+        "khatam ho gaya",
+        "ठीक हो गया",
+        "ठीक हो गई",
+        "अब नहीं है",
+        "भर गया"
+      ]
+    },
+    "pain": {
+      "label_en": "pain",
+      "label_hinglish": "dard",
+      "triggers": ["dard", "pain", "दर्द"],
+      "fields": [],
+      "followup_hinglish": "Pichhli visit ka dard kaisa hai?",
+      "followup_en": "How is the pain from the last visit?",
+      "resolve": [
+        "theek ho gaya",
+        "theek ho gayi",
+        "thik ho gaya",
+        "ab nahi hai",
+        "khatam ho gaya",
+        "ठीक हो गया",
+        "ठीक हो गई",
+        "अब नहीं है"
+      ]
+    }
+  }
+}

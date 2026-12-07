@@ -88,6 +88,10 @@ REASONS: dict[str, tuple[str, str]] = {
         "Lakshan bola gaya, lekin uski value nahi mili, isliye pooch rahe hain.",
         "The symptom was mentioned but its measurement was missing, so it is being asked.",
     ),
+    "open_issue_followup": (
+        "Pichhli visit ki bimari abhi khatam nahi hui, isliye uska follow-up pooch rahe hain.",
+        "This illness was still open at the last visit, so its follow-up is being asked.",
+    ),
     "condition_bp_missing": (
         "Is mareez ko BP ki bimari hai, isliye aaj ka BP pooch rahe hain.",
         "This patient has a blood-pressure condition, so today's BP is being asked.",
@@ -138,6 +142,7 @@ PRIORITY: tuple[str, ...] = (
     "trend_pregnancy_decrease",
     "trend_baby_age",
     "measurement_missing",
+    "open_issue_followup",
     "condition_bp_missing",
     "condition_sugar_missing",
     "bp_missing",

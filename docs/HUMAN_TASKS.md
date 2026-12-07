@@ -46,6 +46,14 @@ actually say.
 `reviewed_by_clinician: false`. The wording ("consider referral as per protocol") is
 deliberately cautious, but a professional should confirm it is not misleading.
 
+### H-3b: Clinician review of the open-illness catalogue
+**Why:** `backend/app/data/open_issues.json` decides when a fever, cough, diarrhoea,
+vomiting, wound infection or pain stays open and which follow-up is asked. The triggers
+and resolve phrases ("theek ho gaya", "ab nahi hai") are linguistic, but the follow-up
+fields are a clinical choice. A professional should confirm that the questions are safe
+and that no entry implies a diagnosis. The feature recalls what the worker already
+said; it does not diagnose, and the app says so.
+
 ---
 
 ## Blocking the demo and submission
