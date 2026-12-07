@@ -43,6 +43,17 @@ export interface ReadbackOut {
   skippable?: boolean;
   /** POL-4: a green field sampled for a random audit, presented identically. */
   audit?: boolean;
+  /** Additive (OPEN-1): "open_issue_followup" for an earlier visit's illness. */
+  reason?: string | null;
+}
+
+/** Additive (OPEN-1): an episodic illness that is still being followed up. */
+export interface OpenIssue {
+  code: string;
+  opened_at: string;
+  last_asked_at?: string | null;
+  missing_fields: string[];
+  status: "open" | "resolved" | "snoozed";
 }
 
 export interface TrendNotice {
@@ -83,6 +94,9 @@ export interface ExtractMeta {
   /** Additive (PROD-4): the patient's active conditions after this note. */
   conditions_active?: string[];
   conditions_resolved?: string[];
+  /** Additive (OPEN-1): episodic illnesses still open after this note. */
+  open_issues?: OpenIssue[];
+  open_issues_resolved?: string[];
 }
 
 export interface Capabilities {
@@ -129,6 +143,8 @@ export interface PriorVisit {
   name?: string | null;
   village?: string | null;
   conditions?: string[];
+  /** Additive (OPEN-1): episodic illnesses still open at the last visit. */
+  open_issues?: OpenIssue[];
   bp?: { sys: number; dia: number } | null;
   blood_sugar?: number | null;
 }
@@ -243,6 +259,8 @@ export interface VisitRecord {
   fields: RecordField[];
   /** PROD-4: the patient's conditions after this visit. */
   conditions_active?: string[];
+  /** Additive (OPEN-1): episodic illnesses still open after this visit. */
+  open_issues?: OpenIssue[];
   /** PROD-4: questions the worker declined, with the reason she gave. */
   skipped?: { field: string; reason: string }[];
   corrections: number;

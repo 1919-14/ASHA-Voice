@@ -154,6 +154,44 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
 - `prior` is ignored unless the normalised name and village match the current note, so
   sending the newest saved visit is safe.
 
+## Additive: open episodic illness follow-ups (OPEN-1)
+
+An *open issue* is a short-lived problem (fever, cough, diarrhoea, vomiting, a wound
+infection, pain) that is followed up on a later visit. It is not a chronic condition and
+it expires; the catalogue lives in `backend/app/data/open_issues.json`.
+
+`POST /api/extract` accepts `prior.open_issues` and returns two additive `meta` lists:
+
+```json
+"meta": {
+  "open_issues": [
+    {
+      "code": "fever",
+      "opened_at": "2026-12-05",
+      "last_asked_at": "2026-12-07",
+      "missing_fields": ["temp_c"],
+      "status": "open"
+    }
+  ],
+  "open_issues_resolved": ["cough"]
+}
+```
+
+- `opened_at` is the visit that first reported the problem; `missing_fields` are the
+  follow-up values not yet heard; `status` is `open`, `snoozed` or `resolved`. Resolved
+  issues are removed from `open_issues` and named in `open_issues_resolved`.
+- A follow-up appears in `readback_plan` with `"reason": "open_issue_followup"` and
+  `"skippable": true`. At most two follow-ups are planned per visit, oldest issue first,
+  and never more than the existing `readback_cap`.
+- Ordering is: red / invalid fields first, then open-issue follow-ups, then the generic
+  missing-field asks. A follow-up never pushes a red field out of the plan.
+- A follow-up is only planned for an issue opened on an earlier visit; a same-visit
+  mention is already covered by the ordinary missing-value ask.
+- A resolve phrase ("theek ho gaya", "ab nahi hai", Devanagari equivalents) in the same
+  clause as the trigger closes the issue. A later mention opens a fresh one.
+- `prior.open_issues` is ignored unless name and village match, like `prior.conditions`.
+- `POST /api/records` accepts the same `open_issues` list so the device copy survives.
+
 ## Additive: config-driven measurements (D-036)
 
 `POST /api/extract` may return fields beyond the original field list when a configured

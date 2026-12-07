@@ -16,6 +16,7 @@ from fastapi import APIRouter, Request
 from app.api.danger import alert_out
 from app.config import MAX_TRANSCRIPT_CHARS
 from app.engine import audit, calibration, cascade, planner, reasons, trends
+from app.engine import open_issues as open_issue_engine
 from app.engine.confidence import ScoredField, green_threshold, score_candidate
 from app.engine.config import AMBER_THRESHOLD, DEFAULT_ASR_CONFIDENCE, STATUS_GREEN
 from app.engine.planner import READBACK_CAP, ReadbackItem, plan_readbacks
@@ -32,6 +33,7 @@ from app.schemas import (
     FieldOut,
     KinReference,
     MetaOut,
+    OpenIssue,
     ReadbackOut,
     Thresholds,
     TrendNoticeOut,
@@ -262,6 +264,21 @@ def extract_response(
     profile -= resolved
     profile.update(current_conditions)
 
+    # OPEN-1: episodic illnesses survive between visits. Prior state is only
+    # used when the note is plausibly the same patient; otherwise it would ask
+    # about a different person's fever.
+    prior_issues = (
+        request.prior.open_issues
+        if request.prior is not None and known_patient
+        else []
+    )
+    open_result = open_issue_engine.update(
+        extraction.normalized.text,
+        today,
+        prior_issues,
+        set(values),
+    )
+
     asks: list[ReadbackItem] = []
     if not has("bp"):
         bp_code = "condition_bp_missing" if "hypertension" in profile else "bp_missing"
@@ -341,11 +358,44 @@ def extract_response(
             )
         )
 
+    # OPEN-1: patient-specific follow-ups, oldest illness first. They sit above
+    # the generic missing-field asks but below every red field: a value the
+    # engine knows is impossible must be settled before a softer follow-up.
+    open_asks: list[ReadbackItem] = []
+    why_hinglish, why_en = reasons.why(("open_issue_followup",))
+    for followup in open_result.followups:
+        open_asks.append(
+            ReadbackItem(
+                field=followup.field,
+                prompt_hinglish=followup.prompt_hinglish,
+                prompt_en=followup.prompt_en,
+                priority=1,
+                why_hinglish=why_hinglish,
+                why_en=why_en,
+                skippable=True,
+                reason="open_issue_followup",
+            )
+        )
+
     # Nothing extracted at all means the note was junk, not a visit with holes.
     # That case keeps the "nothing found" path instead of interrogating the worker.
-    if asks and scored:
-        plan = [*asks, *plan][:READBACK_CAP]
-        plan = [replace(item, priority=index + 1) for index, item in enumerate(plan)]
+    if scored:
+        red_fields = {field.name for field in scored if field.status == "red"}
+        red_plan = [item for item in plan if item.field in red_fields]
+        other_plan = [item for item in plan if item.field not in red_fields]
+        combined = [*red_plan, *open_asks, *asks, *other_plan]
+        planned: list[ReadbackItem] = []
+        seen_fields: set[str] = set()
+        for item in combined:
+            if item.field in seen_fields:
+                continue
+            seen_fields.add(item.field)
+            planned.append(item)
+            if len(planned) == READBACK_CAP:
+                break
+        plan = [
+            replace(item, priority=index + 1) for index, item in enumerate(planned)
+        ]
 
     # POL-4: occasionally read back a field the engine accepted. It is chosen only
     # when there is room inside the cap, so audits never push out a real question,
@@ -428,6 +478,7 @@ def extract_response(
                 why_en=item.why_en,
                 skippable=item.skippable,
                 audit=item.audit,
+                reason=item.reason,
             )
             for item in plan
         ],
@@ -460,6 +511,17 @@ def extract_response(
             ),
             conditions_active=sorted(profile),
             conditions_resolved=sorted(resolved),
+            open_issues=[
+                OpenIssue(
+                    code=issue.code,
+                    opened_at=issue.opened_at,
+                    last_asked_at=issue.last_asked_at,
+                    missing_fields=list(issue.missing_fields),
+                    status=issue.status,  # type: ignore[arg-type]
+                )
+                for issue in open_result.issues
+            ],
+            open_issues_resolved=list(open_result.resolved),
             tiers_used=tiers_used,
             llm_called=llm_called,
         ),

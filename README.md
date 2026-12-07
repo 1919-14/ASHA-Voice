@@ -107,6 +107,8 @@ with `bash scripts/finale_report.sh`. Work that is not finished is listed in
 
 The visit now asks only what this patient actually has. The note "Sunita ji ko sugar aur BP hai" adds both conditions to her profile; the next visit asks for sugar only because she has diabetes, and asks for BP only because she has hypertension. Missing name is always asked. A condition the note says is cured ("sugar theek ho gaya") leaves the profile and is not asked about again until she says it is back; "sugar control me hai" is not a cure. A condition ask can be skipped only with a reason, and that reason is saved with the visit.
 
+A passing illness is followed up separately, and expires. If a visit records "bukhar" with no temperature, the next visit for the same patient asks a patient-specific fever follow-up ("Pichhli visit ka bukhar kaisa hai? Temperature kitna tha?") instead of a generic question, and the illness is dropped once the note says "theek ho gaya" or the worker marks it cured on screen. This is an *open issue*, not a chronic condition: it never enters the condition profile, at most two are asked per visit, and re-mentioning the illness after it resolves opens a fresh one. See D-038 and `docs/CONTRACT.md`.
+
 ## Feature update: the visit explains itself, and remembers the last one
 
 Two things were added after the first submission, and both are visible in the flow

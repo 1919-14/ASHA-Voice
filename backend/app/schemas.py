@@ -66,6 +66,22 @@ class Alternative(BaseModel):
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
+class OpenIssue(BaseModel):
+    """One episodic illness that is still being followed up (OPEN-1).
+
+    `opened_at` is when the worker first reported it, `last_asked_at` the last
+    visit that asked about it, and `missing_fields` the follow-up values that
+    were not heard yet. `resolved` issues are reported separately and dropped
+    from the active list.
+    """
+
+    code: str = Field(min_length=1, max_length=40)
+    opened_at: Date
+    last_asked_at: Date | None = None
+    missing_fields: list[str] = Field(default_factory=list)
+    status: Literal["open", "resolved", "snoozed"] = "open"
+
+
 class PriorVisit(BaseModel):
     """The same patient's last saved visit, for consistency checks (PROD-2)."""
 
@@ -79,6 +95,9 @@ class PriorVisit(BaseModel):
     # The patient's known conditions ("diabetes", "hypertension", "thyroid", ...).
     # Only these are asked about when a value is missing (PROD-4).
     conditions: list[str] = Field(default_factory=list)
+    # Additive (OPEN-1): episodic illnesses still open at the last visit. Only
+    # used when `trends.same_patient` says this is the same person.
+    open_issues: list[OpenIssue] = Field(default_factory=list)
 
 
 class LexiconHints(BaseModel):
@@ -148,6 +167,9 @@ class ReadbackOut(BaseModel):
     skippable: bool = False
     # POL-4: a green field sampled for a random audit, presented identically.
     audit: bool = False
+    # Additive (OPEN-1): "open_issue_followup" marks a patient-specific question
+    # about an illness still open from an earlier visit.
+    reason: str | None = None
 
 
 class TrendNoticeOut(BaseModel):
@@ -270,6 +292,11 @@ class MetaOut(BaseModel):
     # Additive (NLP-4): which tiers ran, and whether a third party was called.
     tiers_used: list[str] = Field(default_factory=list)
     llm_called: bool = False
+    # Additive (OPEN-1): episodic illnesses still open after this note, and the
+    # ones the note says are over. The client stores the active list and sends
+    # it back as `prior.open_issues`.
+    open_issues: list[OpenIssue] = Field(default_factory=list)
+    open_issues_resolved: list[str] = Field(default_factory=list)
 
 
 class ExtractResponse(BaseModel):
@@ -359,6 +386,8 @@ class RecordIn(BaseModel):
     # PROD-4: the patient's conditions after this visit, so the next visit asks
     # only what this patient actually has.
     conditions_active: list[str] = Field(default_factory=list)
+    # Additive (OPEN-1): episodic illnesses still open after this visit.
+    open_issues: list[OpenIssue] = Field(default_factory=list)
     stats: RecordStats = Field(default_factory=RecordStats)
     corrections: int = 0
     readbacks: int = 0

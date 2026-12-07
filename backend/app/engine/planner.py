@@ -51,6 +51,9 @@ class ReadbackItem:
     skippable: bool = False
     # POL-4: a green field sampled for a random audit. Presented identically.
     audit: bool = False
+    # OPEN-1: "open_issue_followup" when this asks about an illness still open
+    # from an earlier visit.
+    reason: str | None = None
 
 
 def risk_rank(field_name: str) -> int:
