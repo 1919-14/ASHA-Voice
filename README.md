@@ -95,7 +95,7 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 | ASR alternatives are reranked with a domain trigram model before extraction | 61.0% first choice, 61.0% rescored, 61.3% oracle on 90 simulated cases; shipped as plumbing, **no gain claimed** (D-031) |
 | A small perceptron tagger is a recovery tier, not a replacement for rules | 96.1% entity F1 on held-out synthetic text, but 59.5% name/village F1 on the 84 messy fixtures vs 100% rules, so it only runs in the cascade (D-032) |
 | Rules → tagger → optional model is a measured cost curve | 66.7% of simulated visits called the model at 0.85; 33.3% never left the rules; 100% name/BP accuracy; messy fixtures called it on 13.1% (D-032) |
-| Measurements are data, not hardcoded branches | "sugar 250, BP 140/100, fever 120 degree" records sugar 250, BP 140/100 and **48.9°C** (120°F converted), all read back; temperature, heart rate, SpO₂ and breathing rate come from one JSON registry (`docs/ARCHITECTURE.md`, D-036) |
+| Measurements are data, not hardcoded branches | "sugar 250, BP 140/100, fever 120 degree" records sugar 250 and BP 140/100 and marks the temperature **red at 120** (not 48.9°C) so the worker is asked again; temperature, heart rate, SpO₂ and breathing rate come from one JSON registry (`docs/ARCHITECTURE.md`, D-036) |
 | Anonymous correction counts can be shared, off by default, only for 3+ reporting devices | 0% published with no sharing, 30.8–35.5% true-key coverage at epsilon 1/2/5, 100% centralised upper bound; simulation, no secure aggregation (D-034) |
 | A consented real-speech benchmark can be run without building tooling | `tools/benchmark/` recorder + 10-minute script + scorer; **no human recordings or WER yet** (`docs/BENCHMARK_RESULTS.md`, D-035) |
 

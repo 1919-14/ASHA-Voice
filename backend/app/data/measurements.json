@@ -1,13 +1,13 @@
 {
-  "_note": "Add a measurement here, not in Python. Patterns run on normalised text and must expose the value as group 1 and an optional unit as group 2. Ranges are plausibility bounds, not clinical advice.",
+  "_note": "Add a measurement here, not in Python. Patterns run on normalised text and must expose the value as group 1 and an optional unit as group 2. Ranges are plausibility bounds, not clinical advice. For temp_c the bounds are 32-44 C (90-111 F): a unitless value is read as Fahrenheit only inside 90-111 and as Celsius only inside 32-44, so an impossible reading is rejected rather than silently converted.",
   "measurements": {
     "temp_c": {
       "label_en": "Temperature",
       "label_hinglish": "Bukhar (temp)",
       "unit": "°C",
       "value_type": "decimal",
-      "min": 30,
-      "max": 50,
+      "min": 32,
+      "max": 44,
       "patterns": [
         "(?:temperature|temp|fever)\\s*(?:is|hai|:)?\\s*(\\d{2,3}(?:\\.\\d+)?)\\s*(?:degree|deg|°)?\\s*(c|f|celsius|fahrenheit)?",
         "(?:तापमान|बुखार|बुख़ार)\\s*(?:है|:)?\\s*(\\d{2,3}(?:\\.\\d+)?)\\s*(?:डिग्री)?\\s*(c|f)?"

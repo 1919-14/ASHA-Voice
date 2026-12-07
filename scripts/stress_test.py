@@ -342,11 +342,12 @@ def invariant_suite(base: str, concurrency: int = 32) -> dict[str, Any]:
     for status, body in results:
         if status == 200 and isinstance(body, dict):
             fields = {field["name"]: field for field in body.get("fields", [])}
-            if fields.get("temp_c", {}).get("value") == 48.9:
+            temperature = fields.get("temp_c", {})
+            if temperature.get("value") == 120 and temperature.get("status") == "red":
                 ok += 1
     checks["parallel_extraction"] = {
         "requests": concurrency,
-        "200_with_temp_48_9": ok,
+        "200_with_temp_red_at_120": ok,
         "pass": ok == concurrency,
     }
 

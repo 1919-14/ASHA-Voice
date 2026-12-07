@@ -6,9 +6,10 @@ and any symptom that requires it. Extraction, scoring, display, planning and ans
 parsing all read this registry.
 
 Patterns run on the normalised transcript. Group 1 is the value; group 2 is an optional
-unit. Temperature is stored in Celsius: an explicit Fahrenheit unit, or a value above
-45 with no unit, is converted and noted, so "fever 120 degree" becomes 48.9 C and is
-read back instead of being silently dropped.
+unit. Temperature is stored in Celsius. A unitless value is only guessed when the
+number could be one or the other: 90-111 is read as Fahrenheit and 32-44 as Celsius.
+Anything else keeps its raw number and is rejected by the plausibility range, so
+"fever 120 degree" is not quietly turned into a survivable 48.9 C.
 """
 
 from __future__ import annotations
@@ -45,9 +46,16 @@ class MeasurementSpec:
         value = float(raw)
         if self.name == "temp_c":
             spoken_unit = unit.strip().lower()
-            if spoken_unit in {"f", "fahrenheit"} or (
-                not spoken_unit and 45 < value <= 120
-            ):
+            if spoken_unit in {"f", "fahrenheit"}:
+                # An explicit unit is always respected, then range-checked: 120 F
+                # still converts to 48.9 C and is rejected by the bounds.
+                value = (value - 32) * 5 / 9
+                notes.append("temperature_from_fahrenheit")
+            elif not spoken_unit and 90 <= value <= 111:
+                # No unit: only infer a scale when the number cannot be the other
+                # one. 90-111 is Fahrenheit; 32-44 is Celsius. Anything else is
+                # kept as spoken so plausibility marks it invalid instead of
+                # inventing a survivable reading.
                 value = (value - 32) * 5 / 9
                 notes.append("temperature_from_fahrenheit")
             value = round(value, 1)

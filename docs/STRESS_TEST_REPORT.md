@@ -17,7 +17,7 @@ no cloud speech/LLM calls, and no real patient data were used.
   unknown fields, danger/summary/record schema abuse, duplicate/bad sync items,
   federated bounds, unknown routes and wrong methods.
 - Mixed load: extraction, answer, metrics, quality and federated-lexicon reads.
-- Parallel exact-value extraction (the 48.9°C fever note).
+- Parallel exact-value extraction (the impossible-temperature fever note).
 - Parallel sync of the **same** record id and of **unique** record ids.
 - A 500-record volume write, followed by `/api/metrics` over the whole table.
 - Health check before and after the run.
@@ -50,7 +50,7 @@ were no failed requests and latency stayed in the low hundreds of milliseconds.
 
 | Check | Result |
 |---|---|
-| 32 parallel exact-note extractions return `temp_c=48.9°C` | 32/32 |
+| 32 parallel exact-note extractions return `temp_c` red at 120 (no silent 48.9°C) | 32/32 |
 | 32 parallel syncs of one id | all 200; exactly **1** record added |
 | 32 parallel syncs of unique ids | all 200; **32** records added |
 | 500-record volume write (5 batches of 100) | all 200; 500 added; 4.69 s |

@@ -62,7 +62,7 @@ POST /api/extract  b → 200 fields=[name, visit_type, baby_age_days, symptoms]
 POST /api/extract  c → 200 fields=[name, pregnancy_months, bp, weight_kg]
                            asked=[] danger=[]
 POST /api/extract  “sugar 250, BP 140/100, fever 120 degree”
-                   → 200 temp_c=48.9°C (unit °C), with sugar and BP
+                   → 200 temp_c red at 120 (not 48.9°C), with sugar and BP
 POST /api/extract  “bukhar” without a temperature
                    → 200 asked=[bp (skippable), temp_c (not skippable)]
 POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
