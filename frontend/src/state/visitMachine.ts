@@ -119,6 +119,11 @@ export type VisitAction =
   | { type: "KEYPAD_SUBMIT"; field: string; value: unknown; display: string }
   | { type: "DANGER_RECHECKED"; alerts: DangerAlert[] }
   | { type: "DANGER_CONTINUE" }
+  | { type: "RESOLVE_CONDITION"; code: string }
+  | { type: "RESTORE_CONDITION"; code: string }
+  | { type: "RESOLVE_OPEN_ISSUE"; code: string }
+  | { type: "RESTORE_OPEN_ISSUE"; issue: OpenIssue }
+  | { type: "SNOOZE_OPEN_ISSUE"; code: string }
   | { type: "SAVE_DONE"; pendingSync: boolean }
   | { type: "SYNC_SETTLED"; pending: boolean }
   | { type: "RESET" };
@@ -530,6 +535,47 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
     case "DANGER_CONTINUE":
       if (state.phase !== "danger") return state;
       return { ...state, phase: "saving" };
+
+    case "RESOLVE_CONDITION": {
+      if (state.phase !== "review" && state.phase !== "verifying") return state;
+      return {
+        ...state,
+        conditionsActive: state.conditionsActive.filter((code) => code !== action.code),
+      };
+    }
+
+    case "RESTORE_CONDITION": {
+      if (state.phase !== "review" && state.phase !== "verifying") return state;
+      if (state.conditionsActive.includes(action.code)) return state;
+      return {
+        ...state,
+        conditionsActive: [...state.conditionsActive, action.code].sort(),
+      };
+    }
+
+    case "RESOLVE_OPEN_ISSUE": {
+      if (state.phase !== "review" && state.phase !== "verifying") return state;
+      return {
+        ...state,
+        openIssues: state.openIssues.filter((issue) => issue.code !== action.code),
+      };
+    }
+
+    case "RESTORE_OPEN_ISSUE": {
+      if (state.phase !== "review" && state.phase !== "verifying") return state;
+      if (state.openIssues.some((issue) => issue.code === action.issue.code)) return state;
+      return { ...state, openIssues: [...state.openIssues, action.issue] };
+    }
+
+    case "SNOOZE_OPEN_ISSUE": {
+      if (state.phase !== "review" && state.phase !== "verifying") return state;
+      return {
+        ...state,
+        openIssues: state.openIssues.map((issue) =>
+          issue.code === action.code ? { ...issue, status: "snoozed" as const } : issue,
+        ),
+      };
+    }
 
     case "SAVE_DONE":
       if (state.phase !== "saving") return state;

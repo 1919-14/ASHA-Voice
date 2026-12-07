@@ -157,6 +157,8 @@ export function updateRecord(
     fields?: VisitRecord["fields"];
     summary?: string;
     corrections?: number;
+    conditions_active?: string[];
+    open_issues?: VisitRecord["open_issues"];
   },
 ): Promise<{ id: string; updated: boolean }> {
   return requestJson<{ id: string; updated: boolean }>(`/api/records/${id}`, {

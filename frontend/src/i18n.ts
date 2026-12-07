@@ -99,6 +99,13 @@ export interface Copy {
   readbackLabel: string;
   trendLabel: string;
   correctedLabel: string;
+  knownCondition: string;
+  openIssue: string;
+  curedButton: string;
+  stillButton: string;
+  undoLabel: string;
+  issueChipsLabel: string;
+  stillNotice: string;
   refresh: string;
   metricsTitle: string;
   metricsHint: string;
@@ -256,6 +263,13 @@ const HINGLISH: Copy = {
   readbackLabel: "poochha",
   trendLabel: "Pichhli visit se badlav",
   correctedLabel: "badla",
+  knownCondition: "Purani bimari",
+  openIssue: "Abhi chal rahi",
+  curedButton: "Theek ho gaya",
+  stillButton: "Abhi bhi hai",
+  undoLabel: "Wapas",
+  issueChipsLabel: "Purani bimari aur abhi chal rahi bimari",
+  stillNotice: "Abhi bhi hai — record me rahega.",
   refresh: "Refresh",
   metricsTitle: "Metrics",
   metricsHint: "Har number stored records se bana hai, kisi counter se nahi.",
@@ -419,6 +433,13 @@ const ENGLISH: Copy = {
   readbackLabel: "read back",
   trendLabel: "Change since the last visit",
   correctedLabel: "corrected",
+  knownCondition: "Known condition",
+  openIssue: "Still ongoing",
+  curedButton: "Cured",
+  stillButton: "Still there",
+  undoLabel: "Undo",
+  issueChipsLabel: "Known and ongoing conditions",
+  stillNotice: "Still there — it stays on the record.",
   refresh: "Refresh",
   metricsTitle: "Metrics",
   metricsHint: "Every number is computed from stored records, never from a counter.",
@@ -572,6 +593,13 @@ const HINDI: Copy = {
   readbackLabel: "पूछे गए",
   trendLabel: "पिछली विज़िट से बदलाव",
   correctedLabel: "बदले",
+  knownCondition: "पुरानी बीमारी",
+  openIssue: "अभी चल रही",
+  curedButton: "ठीक हो गया",
+  stillButton: "अभी भी है",
+  undoLabel: "वापस",
+  issueChipsLabel: "पुरानी और अभी चल रही बीमारी",
+  stillNotice: "अभी भी है — रिकॉर्ड में रहेगा।",
   refresh: "ताज़ा करें",
   metricsTitle: "आँकड़े",
   metricsHint: "हर संख्या सहेजे गए रिकॉर्ड से बनी है, किसी काउंटर से नहीं।",
@@ -693,4 +721,35 @@ export function fieldLabel(field: string | LabelledField, lang: Lang): string {
 /** Field labels don't need a third translation; Hindi uses the Hinglish word. */
 export function isDevanagari(lang: Lang): boolean {
   return lang === "hi";
+}
+
+const CONDITION_LABELS: Record<string, { hinglish: string; en: string }> = {
+  diabetes: { hinglish: "Sugar", en: "Diabetes" },
+  hypertension: { hinglish: "BP", en: "High blood pressure" },
+  thyroid: { hinglish: "Thyroid", en: "Thyroid" },
+  stroke: { hinglish: "Lakwa", en: "Stroke" },
+  heart_attack: { hinglish: "Dil ka daura", en: "Heart attack" },
+};
+
+/** Human name for a chronic condition code. Unknown codes stay visible. */
+export function conditionLabel(code: string, lang: Lang): string {
+  const entry = CONDITION_LABELS[code];
+  if (!entry) return code;
+  return lang === "en" ? entry.en : entry.hinglish;
+}
+
+const ISSUE_LABELS: Record<string, { hinglish: string; en: string }> = {
+  fever: { hinglish: "Bukhar", en: "Fever" },
+  cough: { hinglish: "Khansi", en: "Cough" },
+  diarrhoea: { hinglish: "Dast", en: "Diarrhoea" },
+  vomiting: { hinglish: "Ulti", en: "Vomiting" },
+  wound_infection: { hinglish: "Ghav ka infection", en: "Wound infection" },
+  pain: { hinglish: "Dard", en: "Pain" },
+};
+
+/** Human name for an open-issue code. Unknown codes stay visible. */
+export function issueLabel(code: string, lang: Lang): string {
+  const entry = ISSUE_LABELS[code];
+  if (!entry) return code;
+  return lang === "en" ? entry.en : entry.hinglish;
 }

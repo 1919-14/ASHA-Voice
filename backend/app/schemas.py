@@ -425,6 +425,10 @@ class RecordUpdate(BaseModel):
     fields: list[FieldRecord] | None = None
     summary: str | None = Field(default=None, max_length=600)
     corrections: int | None = Field(default=None, ge=0)
+    # Additive (OPEN-2): the worker can cure a condition or an open illness
+    # from the records screen. Omitted means "leave as stored".
+    conditions_active: list[str] | None = None
+    open_issues: list[OpenIssue] | None = None
 
 
 class RecordUpdated(BaseModel):

@@ -623,3 +623,68 @@ describe("a field the plan asks for but the extractor did not produce", () => {
     expect(next.phase).toBe("checking");
   });
 });
+
+describe("curing a condition or an open illness from the review screen", () => {
+  const ISSUE = {
+    code: "fever",
+    opened_at: "2026-12-05",
+    missing_fields: ["temp_c"],
+    status: "open" as const,
+  };
+
+  const withHistory = () =>
+    toReview(
+      response({
+        meta: {
+          visit_kind: "antenatal",
+          readback_cap: 4,
+          thresholds: { green: 0.85, amber: 0.6 },
+          conditions_active: ["diabetes", "hypertension"],
+          open_issues: [ISSUE],
+        },
+      }),
+    );
+
+  it("removes and restores a chronic condition", () => {
+    const cured = visitReducer(withHistory(), {
+      type: "RESOLVE_CONDITION",
+      code: "diabetes",
+    });
+    expect(cured.conditionsActive).toEqual(["hypertension"]);
+
+    const restored = visitReducer(cured, {
+      type: "RESTORE_CONDITION",
+      code: "diabetes",
+    });
+    expect(restored.conditionsActive).toEqual(["diabetes", "hypertension"]);
+  });
+
+  it("removes and restores an open illness", () => {
+    const cured = visitReducer(withHistory(), {
+      type: "RESOLVE_OPEN_ISSUE",
+      code: "fever",
+    });
+    expect(cured.openIssues).toEqual([]);
+
+    const restored = visitReducer(cured, {
+      type: "RESTORE_OPEN_ISSUE",
+      issue: ISSUE,
+    });
+    expect(restored.openIssues).toEqual([ISSUE]);
+  });
+
+  it("snoozes an open illness instead of curing it", () => {
+    const snoozed = visitReducer(withHistory(), {
+      type: "SNOOZE_OPEN_ISSUE",
+      code: "fever",
+    });
+    expect(snoozed.openIssues[0]?.status).toBe("snoozed");
+  });
+
+  it("ignores the chip actions outside review", () => {
+    expect(
+      visitReducer(initialState(), { type: "RESOLVE_CONDITION", code: "diabetes" })
+        .conditionsActive,
+    ).toEqual([]);
+  });
+});

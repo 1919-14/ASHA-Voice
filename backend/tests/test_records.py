@@ -271,3 +271,60 @@ class TestStorage:
 
         second = Store(path)
         assert [record["id"] for record in second.records()] == ["kept"]
+
+
+class TestOpenIssues:
+    """OPEN-1/OPEN-2: the episodic list survives a sync and can be closed."""
+
+    ISSUE = {
+        "code": "fever",
+        "opened_at": "2026-12-05",
+        "missing_fields": ["temp_c"],
+        "status": "open",
+    }
+
+    def test_a_synced_record_keeps_and_returns_open_issues(
+        self, client: TestClient
+    ) -> None:
+        client.post("/api/records", json=make_record(open_issues=[self.ISSUE]))
+
+        stored = client.get("/api/records").json()["records"][0]
+        assert stored["open_issues"] == [self.ISSUE]
+
+    def test_a_record_saved_before_open_issues_reads_as_empty(self, store: Store) -> None:
+        store.save(make_record(id="old"))
+
+        assert store.records()[0]["open_issues"] == []
+
+    def test_the_records_screen_can_cure_a_condition_and_an_issue(
+        self, client: TestClient
+    ) -> None:
+        client.post(
+            "/api/records",
+            json=make_record(
+                conditions_active=["diabetes", "hypertension"],
+                open_issues=[self.ISSUE],
+            ),
+        )
+
+        edited = client.put(
+            "/api/records/visit_abc",
+            json={"conditions_active": ["hypertension"], "open_issues": []},
+        )
+        assert edited.status_code == 200
+
+        stored = client.get("/api/records").json()["records"][0]
+        assert stored["conditions_active"] == ["hypertension"]
+        assert stored["open_issues"] == []
+
+    def test_omitted_lists_are_left_alone(self, client: TestClient) -> None:
+        client.post(
+            "/api/records",
+            json=make_record(open_issues=[self.ISSUE]),
+        )
+
+        client.put("/api/records/visit_abc", json={"summary": "bas"})
+
+        stored = client.get("/api/records").json()["records"][0]
+        assert stored["open_issues"] == [self.ISSUE]
+        assert stored["summary"] == "bas"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { copyFor, fieldLabel } from "./i18n";
+import { copyFor, conditionLabel, fieldLabel, issueLabel } from "./i18n";
 import { SAMPLES } from "./samples";
 
 const DEVANAGARI = /[\u0900-\u097F]/;
@@ -60,5 +60,22 @@ describe("dynamic field labels", () => {
 
   it("falls back to the raw key for a field it has never seen", () => {
     expect(fieldLabel("blood_lactate", "en")).toBe("blood_lactate");
+  });
+});
+
+describe("condition and open-issue labels", () => {
+  it("names a known condition in each language", () => {
+    expect(conditionLabel("diabetes", "en")).toBe("Diabetes");
+    expect(conditionLabel("diabetes", "hinglish")).toBe("Sugar");
+  });
+
+  it("names an open illness in each language", () => {
+    expect(issueLabel("fever", "en")).toBe("Fever");
+    expect(issueLabel("wound_infection", "hinglish")).toBe("Ghav ka infection");
+  });
+
+  it("keeps an unknown code visible instead of hiding it", () => {
+    expect(conditionLabel("new_condition", "en")).toBe("new_condition");
+    expect(issueLabel("new_issue", "hi")).toBe("new_issue");
   });
 });
