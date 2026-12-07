@@ -94,6 +94,12 @@ def update_record(
         ),
         summary=update.summary,
         corrections=update.corrections,
+        conditions_active=update.conditions_active,
+        open_issues=(
+            [issue.model_dump() for issue in update.open_issues]
+            if update.open_issues is not None
+            else None
+        ),
     )
     return RecordUpdated(id=record_id, updated=updated)
 

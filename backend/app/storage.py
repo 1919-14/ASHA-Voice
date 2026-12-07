@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS records (
     alerts_json     TEXT NOT NULL DEFAULT '[]',
     fields_json     TEXT NOT NULL DEFAULT '[]',
     conditions_json TEXT NOT NULL DEFAULT '[]',
+    open_issues_json TEXT NOT NULL DEFAULT '[]',
     audits          INTEGER NOT NULL DEFAULT 0,
     audit_errors    INTEGER NOT NULL DEFAULT 0,
     summary         TEXT NOT NULL DEFAULT ''
@@ -86,6 +87,10 @@ class Store:
                     connection.execute(
                         "ALTER TABLE records ADD COLUMN conditions_json TEXT NOT NULL DEFAULT '[]'"
                     )
+                if "open_issues_json" not in columns:
+                    connection.execute(
+                        "ALTER TABLE records ADD COLUMN open_issues_json TEXT NOT NULL DEFAULT '[]'"
+                    )
                 if "audits" not in columns:
                     connection.execute(
                         "ALTER TABLE records ADD COLUMN audits INTEGER NOT NULL DEFAULT 0"
@@ -113,8 +118,9 @@ class Store:
                 INSERT OR IGNORE INTO records (
                     id, saved_at, received_at, visit_kind, transcript, lang, noise_level,
                     asr_confidence, corrections, readbacks, duration_ms, alerts_json,
-                    fields_json, conditions_json, audits, audit_errors, summary
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    fields_json, conditions_json, open_issues_json, audits, audit_errors,
+                    summary
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record["id"],
@@ -131,6 +137,7 @@ class Store:
                     json.dumps(record.get("alerts", []), ensure_ascii=False),
                     json.dumps(record.get("fields", []), ensure_ascii=False),
                     json.dumps(record.get("conditions_active", []), ensure_ascii=False),
+                    json.dumps(record.get("open_issues", []), ensure_ascii=False, default=str),
                     int((record.get("stats") or {}).get("audits", 0)),
                     int((record.get("stats") or {}).get("audit_errors", 0)),
                     record.get("summary", ""),
@@ -145,6 +152,8 @@ class Store:
         fields: list[dict[str, Any]] | None = None,
         summary: str | None = None,
         corrections: int | None = None,
+        conditions_active: list[str] | None = None,
+        open_issues: list[dict[str, Any]] | None = None,
     ) -> bool:
         """Edit a stored record in place. False when the id is unknown.
 
@@ -162,6 +171,12 @@ class Store:
         if corrections is not None:
             assignments.append("corrections = ?")
             values.append(int(corrections))
+        if conditions_active is not None:
+            assignments.append("conditions_json = ?")
+            values.append(json.dumps(conditions_active, ensure_ascii=False))
+        if open_issues is not None:
+            assignments.append("open_issues_json = ?")
+            values.append(json.dumps(open_issues, ensure_ascii=False, default=str))
         if not assignments:
             return True
 
@@ -213,6 +228,7 @@ class Store:
         record["alerts"] = json.loads(record.pop("alerts_json") or "[]")
         record["fields"] = json.loads(record.pop("fields_json") or "[]")
         record["conditions_active"] = json.loads(record.pop("conditions_json") or "[]")
+        record["open_issues"] = json.loads(record.pop("open_issues_json") or "[]")
         record["stats"] = {
             "audits": int(record.pop("audits") or 0),
             "audit_errors": int(record.pop("audit_errors") or 0),

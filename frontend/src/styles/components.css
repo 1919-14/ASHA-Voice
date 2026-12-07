@@ -1642,3 +1642,105 @@
 .listening__actions .pill--solid {
   flex: 0 1 240px;
 }
+
+/* ---------- open-issue and condition chips (OPEN-2) ---------- */
+
+.issuechips {
+  display: grid;
+  gap: 10px;
+}
+
+.issuechips__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issuechip {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift-sm);
+}
+
+.issuechip--condition {
+  border-left: 6px solid var(--status-amber);
+  background: var(--status-amber-tint);
+}
+
+.issuechip--issue {
+  border-left: 6px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.issuechip__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.issuechip__name {
+  font-weight: 700;
+}
+
+.issuechip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.issuebtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.issuebtn--cured {
+  background: var(--status-green);
+  color: var(--on-accent);
+}
+
+.issuebtn--still {
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+}
+
+.issuebtn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.issuechips__undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--status-green-tint);
+  color: var(--status-green);
+}
+
+.issuechips__notice {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--fs-label);
+}

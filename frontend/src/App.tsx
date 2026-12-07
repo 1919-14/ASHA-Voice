@@ -511,7 +511,13 @@ export default function App() {
   const editStoredRecord = useCallback(
     async (
       record: VisitRecord,
-      patch: { fields: RecordField[]; summary: string; corrections: number },
+      patch: {
+        fields: RecordField[];
+        summary: string;
+        corrections: number;
+        conditions_active?: string[];
+        open_issues?: VisitRecord["open_issues"];
+      },
     ) => {
       const updated: VisitRecord = {
         ...record,
@@ -519,6 +525,12 @@ export default function App() {
         summary: patch.summary,
         corrections: patch.corrections,
       };
+      if (patch.conditions_active !== undefined) {
+        updated.conditions_active = patch.conditions_active;
+      }
+      if (patch.open_issues !== undefined) {
+        updated.open_issues = patch.open_issues;
+      }
       try {
         await store.save(updated);
         setLocalRecords((current) =>
@@ -527,7 +539,15 @@ export default function App() {
       } catch {
         // The edit stays on screen even if the device refuses storage.
       }
-      updateRecord(record.id, patch).catch(() => {
+      updateRecord(record.id, {
+        fields: patch.fields,
+        summary: patch.summary,
+        corrections: patch.corrections,
+        ...(patch.conditions_active !== undefined
+          ? { conditions_active: patch.conditions_active }
+          : {}),
+        ...(patch.open_issues !== undefined ? { open_issues: patch.open_issues } : {}),
+      }).catch(() => {
         // Offline: the local copy is the source of truth until the next sync.
       });
     },
@@ -687,6 +707,11 @@ export default function App() {
             dispatch({ type: "EDIT_FIELD", field: name, value, display })
           }
           onRetry={(text) => dispatch({ type: "RETRY_TEXT", transcript: text })}
+          onResolveCondition={(code) => dispatch({ type: "RESOLVE_CONDITION", code })}
+          onRestoreCondition={(code) => dispatch({ type: "RESTORE_CONDITION", code })}
+          onResolveIssue={(issue) => dispatch({ type: "RESOLVE_OPEN_ISSUE", code: issue.code })}
+          onRestoreIssue={(issue) => dispatch({ type: "RESTORE_OPEN_ISSUE", issue })}
+          onSnoozeIssue={(issue) => dispatch({ type: "SNOOZE_OPEN_ISSUE", code: issue.code })}
         />
       );
       break;

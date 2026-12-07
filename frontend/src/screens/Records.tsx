@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import type { RecordField, VisitRecord } from "../api/types";
+import type { OpenIssue, RecordField, VisitRecord } from "../api/types";
+import IssueChips from "../components/IssueChips";
 import { fieldLabel, type Copy } from "../i18n";
 import type { Lang } from "../api/types";
 import { parseCorrection } from "../lib/corrections";
@@ -13,7 +14,13 @@ export interface RecordsProps {
   onRefresh: () => void;
   onEdit: (
     record: VisitRecord,
-    patch: { fields: RecordField[]; summary: string; corrections: number },
+    patch: {
+      fields: RecordField[];
+      summary: string;
+      corrections: number;
+      conditions_active?: string[];
+      open_issues?: OpenIssue[];
+    },
   ) => void;
 }
 
@@ -76,6 +83,19 @@ export default function Records({
     setEditing(null);
   };
 
+  /** A cure/snooze changes the stored lists, not the measured fields. */
+  const saveLists = (
+    record: VisitRecord,
+    patch: { conditions_active?: string[]; open_issues?: OpenIssue[] },
+  ) => {
+    onEdit(record, {
+      fields: record.fields,
+      summary: record.summary ?? "",
+      corrections: record.corrections,
+      ...patch,
+    });
+  };
+
   return (
     <div className="screen screen--records">
       <header className="screen__head">
@@ -113,6 +133,50 @@ export default function Records({
                     <strong>{copy.summaryLabel}:</strong> {record.summary}
                   </p>
                 ) : null}
+
+                <IssueChips
+                  conditions={record.conditions_active ?? []}
+                  issues={record.open_issues ?? []}
+                  lang={record.lang as Lang}
+                  copy={copy}
+                  onResolveCondition={(code) =>
+                    saveLists(record, {
+                      conditions_active: (record.conditions_active ?? []).filter(
+                        (entry) => entry !== code,
+                      ),
+                    })
+                  }
+                  onRestoreCondition={(code) => {
+                    const current = record.conditions_active ?? [];
+                    if (!current.includes(code)) {
+                      saveLists(record, {
+                        conditions_active: [...current, code].sort(),
+                      });
+                    }
+                  }}
+                  onResolveIssue={(issue) =>
+                    saveLists(record, {
+                      open_issues: (record.open_issues ?? []).filter(
+                        (entry) => entry.code !== issue.code,
+                      ),
+                    })
+                  }
+                  onRestoreIssue={(issue) => {
+                    const current = record.open_issues ?? [];
+                    if (!current.some((entry) => entry.code === issue.code)) {
+                      saveLists(record, { open_issues: [...current, issue] });
+                    }
+                  }}
+                  onSnoozeIssue={(issue) =>
+                    saveLists(record, {
+                      open_issues: (record.open_issues ?? []).map((entry) =>
+                        entry.code === issue.code
+                          ? { ...entry, status: "snoozed" as const }
+                          : entry,
+                      ),
+                    })
+                  }
+                />
 
                 <div className="recordrow__actions">
                   <button

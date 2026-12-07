@@ -154,6 +154,28 @@ reports the same shapes with AI assist off. See `docs/RECORDS_API.md` and
 - `prior` is ignored unless the normalised name and village match the current note, so
   sending the newest saved visit is safe.
 
+## Additive: curing a condition or an open illness (OPEN-2)
+
+`PUT /api/records/{id}` accepts two optional lists alongside `fields`, `summary` and
+`corrections`:
+
+```json
+{
+  "conditions_active": ["hypertension"],
+  "open_issues": [
+    {"code": "cough", "opened_at": "2026-12-05", "missing_fields": [], "status": "snoozed"}
+  ]
+}
+```
+
+- `conditions_active` replaces the stored chronic-condition list; `open_issues` replaces
+  the stored episodic list. An omitted key leaves that list exactly as stored.
+- The client writes the device copy first, so curing works offline; the `PUT` is sent on
+  the next sync. `POST /api/records` and `/api/records/sync` already accept `open_issues`,
+  and `GET /api/records` returns both lists.
+- A stored record saved before these lists existed reads back as empty lists, not as an
+  error.
+
 ## Additive: open episodic illness follow-ups (OPEN-1)
 
 An *open issue* is a short-lived problem (fever, cough, diarrhoea, vomiting, a wound

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 
-import type { Lang } from "../api/types";
+import type { Lang, OpenIssue } from "../api/types";
 import StatusBadge from "../components/StatusBadge";
+import IssueChips from "../components/IssueChips";
 import { fieldLabel, type Copy } from "../i18n";
 import { parseCorrection } from "../lib/corrections";
 import type { VisitState } from "../state/visitMachine";
@@ -15,6 +16,11 @@ export interface ReviewProps {
   onSaveField: (name: string, value: unknown, display: string) => void;
   /** Re-run extraction on an edited transcript when nothing was found. */
   onRetry: (transcript: string) => void;
+  onResolveCondition: (code: string) => void;
+  onRestoreCondition: (code: string) => void;
+  onResolveIssue: (issue: OpenIssue) => void;
+  onRestoreIssue: (issue: OpenIssue) => void;
+  onSnoozeIssue: (issue: OpenIssue) => void;
 }
 
 export default function Review({
@@ -24,6 +30,11 @@ export default function Review({
   onCancel,
   onSaveField,
   onRetry,
+  onResolveCondition,
+  onRestoreCondition,
+  onResolveIssue,
+  onRestoreIssue,
+  onSnoozeIssue,
 }: ReviewProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -78,6 +89,18 @@ export default function Review({
           </ul>
         </section>
       ) : null}
+
+      <IssueChips
+        conditions={state.conditionsActive}
+        issues={state.openIssues}
+        lang={state.lang as Lang}
+        copy={copy}
+        onResolveCondition={onResolveCondition}
+        onRestoreCondition={onRestoreCondition}
+        onResolveIssue={onResolveIssue}
+        onRestoreIssue={onRestoreIssue}
+        onSnoozeIssue={onSnoozeIssue}
+      />
 
       {state.fields.length === 0 ? (
         <>

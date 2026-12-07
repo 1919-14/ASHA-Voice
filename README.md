@@ -96,18 +96,23 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 | A small perceptron tagger is a recovery tier, not a replacement for rules | 96.1% entity F1 on held-out synthetic text, but 59.5% name/village F1 on the 84 messy fixtures vs 100% rules, so it only runs in the cascade (D-032) |
 | Rules → tagger → optional model is a measured cost curve | 66.7% of simulated visits called the model at 0.85; 33.3% never left the rules; 100% name/BP accuracy; messy fixtures called it on 13.1% (D-032) |
 | Measurements are data, not hardcoded branches | "sugar 250, BP 140/100, fever 120 degree" records sugar 250 and BP 140/100 and marks the temperature **red at 120** (not 48.9°C) so the worker is asked again; temperature, heart rate, SpO₂ and breathing rate come from one JSON registry (`docs/ARCHITECTURE.md`, D-036) |
+| A passing illness is asked about on the next visit, then expires | fever with no temperature becomes an open issue; visit 2 asks "Pichhli visit ka bukhar kaisa hai? Temperature kitna tha?", visit 3 closes it on "theek ho gaya"; at most two follow-ups, below red fields and above generic asks (`backend/tests/test_open_issues.py`, D-038) |
+| A cure is one large tap with an undo, and works offline | one chip per chronic condition and open illness, 56 px **Theek ho gaya** / **Abhi bhi hai** buttons with icon, word and colour, 10-second undo; the device copy is written first and the change syncs later (`frontend/src/components/IssueChips.test.tsx`, D-039) |
 | Anonymous correction counts can be shared, off by default, only for 3+ reporting devices | 0% published with no sharing, 30.8–35.5% true-key coverage at epsilon 1/2/5, 100% centralised upper bound; simulation, no secure aggregation (D-034) |
 | A consented real-speech benchmark can be run without building tooling | `tools/benchmark/` recorder + 10-minute script + scorer; **no human recordings or WER yet** (`docs/BENCHMARK_RESULTS.md`, D-035) |
 
 `docs/PHASE_FINALE_REPORT.md` contains the actual output of every check, regenerated
-with `bash scripts/finale_report.sh`. Work that is not finished is listed in
+with `bash scripts/finale_report.sh`. `docs/PHASE_OPEN_REPORT.md` records the OPEN-3,
+OPEN-1 and OPEN-2 before/after checks. Work that is not finished is listed in
 `docs/QUESTIONS.md` rather than claimed in this README.
 
-### Condition-aware asks (PROD-4)
+### Patient-aware questions (PROD-4, OPEN-1, OPEN-2)
 
 The visit now asks only what this patient actually has. The note "Sunita ji ko sugar aur BP hai" adds both conditions to her profile; the next visit asks for sugar only because she has diabetes, and asks for BP only because she has hypertension. Missing name is always asked. A condition the note says is cured ("sugar theek ho gaya") leaves the profile and is not asked about again until she says it is back; "sugar control me hai" is not a cure. A condition ask can be skipped only with a reason, and that reason is saved with the visit.
 
 A passing illness is followed up separately, and expires. If a visit records "bukhar" with no temperature, the next visit for the same patient asks a patient-specific fever follow-up ("Pichhli visit ka bukhar kaisa hai? Temperature kitna tha?") instead of a generic question, and the illness is dropped once the note says "theek ho gaya" or the worker marks it cured on screen. This is an *open issue*, not a chronic condition: it never enters the condition profile, at most two are asked per visit, and re-mentioning the illness after it resolves opens a fresh one. See D-038 and `docs/CONTRACT.md`.
+
+The review screen and the records screen show each chronic condition and each open illness as a chip, marked *Purani bimari* or *Abhi chal rahi*. A large **Theek ho gaya** button cures it and a large **Abhi bhi hai** button keeps it; every button pairs an icon, a word and a colour, has an accessible name and is at least 56 px tall. A cure can be undone for ten seconds, and the change is written to the device first, so it works with no network and is sent to the server on the next sync. See D-039.
 
 ## Feature update: the visit explains itself, and remembers the last one
 
@@ -252,9 +257,9 @@ with exactly what the recogniser returned.
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 793 passed, 1 skipped
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 817 passed, 1 skipped
 cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine
-cd frontend && npm test                                    # 177 passed
+cd frontend && npm test                                    # 195 passed
 python scripts/stress_test.py --requests 2000 --concurrency 48  # see docs/STRESS_TEST_REPORT.md
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```

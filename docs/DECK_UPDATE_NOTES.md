@@ -16,6 +16,7 @@ a generated number; do not add a claim that is not in this table.
 | Spelling and script variation no longer defeats matching | 84.4% → 97.5% on 397 variants, 0/31 false matches | `docs/NLP_RESULTS.md` |
 | The owner's real sentences work without a key | 11/11 fully correct | `docs/MESSY_TRANSCRIPTS.md` |
 | A passing illness is asked about on the next visit | fever with no temperature -> fever follow-up on visit 2 | `backend/tests/test_open_issues.py`, `docs/CONTRACT.md` (OPEN-1) |
+| A cure is one large tap, not a sentence | 56 px buttons, icon + word + colour, 10-second undo | `frontend/src/components/IssueChips.test.tsx`, D-039 |
 
 Say "simulated" wherever the evaluation is mentioned: recognition errors and worker
 behaviour are generated, not observed. The honest framing is stronger than a claim the
