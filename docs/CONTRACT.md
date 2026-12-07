@@ -167,8 +167,10 @@ with the measurement's own parser. Unknown field names return `unclear`, not a 4
 
 If a note records a symptom that requires a measurement (`fever` requires `temp_c`) and
 the measurement is missing, the read-back plan includes a non-skippable question for it.
-Temperature is stored in Celsius; an explicit Fahrenheit unit, or an unstated value
-above 45, is converted and noted.
+Temperature is stored in Celsius. An explicit unit is respected and then range-checked.
+A value with no unit is read as Fahrenheit only inside 90-111 and as Celsius only inside
+32-44; any other unitless value is red and asked again, never silently converted. The
+plausible range is 32-44°C (90-111°F).
 
 ## Additive: simulated federated analytics (FED-2)
 

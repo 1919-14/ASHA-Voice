@@ -162,10 +162,11 @@ patterns, read-back prompts and a missing-value prompt. Today the registry cover
 Extraction, scoring, display, planning, answer parsing and persisted labels all read the
 same registry, so a new measurement does not need a new frontend field map.
 
-Temperature is canonicalised to Celsius. An explicit Fahrenheit unit, or a value above
-45 with no unit, is converted and noted. This is why “fever 120 degree” becomes
-`48.9°C` rather than disappearing; if the value is outside the configured range it is
-red and must be corrected, never silently accepted.
+Temperature is canonicalised to Celsius. An explicit unit is respected and then
+range-checked. A value with no unit is read as Fahrenheit only inside 90-111 and as
+Celsius only inside 32-44; anything else keeps its number and is red rather than
+being silently converted. This is why “fever 120 degree” is rejected instead of
+becoming a survivable `48.9°C`, and the worker is asked for the real reading.
 
 ## 7. Stage 4 — Decide (`app/engine/confidence.py`, `cascade.py`, `llm/merge.py`)
 
@@ -372,5 +373,6 @@ and a 390px layout checked by `scripts/browser_check.mjs transparency`.
 - Danger rules are illustrative demo rules, not clinical guidance.
 - Dynamic measurements are single-valued per visit today: “BP 140/100, then 150/90” keeps
   the first reading. Repeated/time-series readings need an explicit representation.
-- Temperature unit inference uses 45°C as the boundary: a number above it is treated as
-  Fahrenheit. An explicit unit always wins.
+- Temperature unit inference is bounded: a unitless value is read as Fahrenheit only
+  inside 90-111 and as Celsius only inside 32-44 (the configured range). An explicit
+  unit always wins but is still range-checked, so an impossible value is red.

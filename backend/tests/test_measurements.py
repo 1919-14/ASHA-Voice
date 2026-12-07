@@ -35,9 +35,11 @@ def test_multi_value_note_keeps_sugar_bp_and_temperature() -> None:
     fields = result["fields"]
     assert fields["blood_sugar"].value == 250
     assert fields["bp"].value == {"sys": 140, "dia": 100}
-    assert fields["temp_c"].value == 48.9
-    assert fields["temp_c"].display == "48.9°C"
-    assert "temperature_from_fahrenheit" in fields["temp_c"].reasons
+    # 120 with no unit cannot be a temperature on either scale: it stays as
+    # spoken so plausibility rejects it instead of the old 48.9 C conversion.
+    assert fields["temp_c"].value == 120
+    assert fields["temp_c"].status == "red"
+    assert "temperature_from_fahrenheit" not in fields["temp_c"].reasons
     assert [item.field for item in result["plan"]] == ["bp", "blood_sugar", "temp_c"]
 
 
@@ -45,6 +47,43 @@ def test_temperature_in_celsius_is_not_converted() -> None:
     fields = run("Sunita ko temperature 38.5 C hai, gaon Rampur.")["fields"]
     assert fields["temp_c"].value == 38.5
     assert fields["temp_c"].display == "38.5°C"
+
+
+@pytest.mark.parametrize(
+    ("transcript", "expected"),
+    [
+        ("Sunita ko bukhar 100 degree hai, gaon Rampur.", 37.8),
+        ("Sunita ko bukhar 102 degree hai, gaon Rampur.", 38.9),
+        ("Sunita ko temperature 38.5 hai, gaon Rampur.", 38.5),
+        ("Sunita ko temperature 32 C hai, gaon Rampur.", 32.0),
+        ("Sunita ko temperature 44 C hai, gaon Rampur.", 44.0),
+    ],
+)
+def test_unitless_temperature_is_inferred_only_when_unambiguous(
+    transcript: str, expected: float
+) -> None:
+    fields = run(transcript)["fields"]
+    assert fields["temp_c"].value == expected
+    assert fields["temp_c"].status != "red"
+
+
+@pytest.mark.parametrize(
+    "transcript",
+    [
+        "Sunita ko bukhar 45 degree hai, gaon Rampur.",
+        "Sunita ko bukhar 89 degree hai, gaon Rampur.",
+        "Sunita ko bukhar 112 degree hai, gaon Rampur.",
+        "Sunita ko bukhar 120 degree hai, gaon Rampur.",
+        "Sunita ko temperature 100 C hai, gaon Rampur.",
+        "Sunita ko temperature 120 F hai, gaon Rampur.",
+        "Sunita ko temperature 31.9 C hai, gaon Rampur.",
+        "Sunita ko temperature 44.1 C hai, gaon Rampur.",
+    ],
+)
+def test_impossible_temperature_is_red_not_converted(transcript: str) -> None:
+    fields = run(transcript)["fields"]
+    assert fields["temp_c"].status == "red"
+    assert fields["temp_c"].confidence == 0.0
 
 
 def test_fever_without_temperature_asks_for_it() -> None:
