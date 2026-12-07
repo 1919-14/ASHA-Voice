@@ -51,14 +51,13 @@ class MeasurementSpec:
                 # still converts to 48.9 C and is rejected by the bounds.
                 value = (value - 32) * 5 / 9
                 notes.append("temperature_from_fahrenheit")
-            elif not spoken_unit:
+            elif not spoken_unit and 90 <= value <= 111:
                 # No unit: only infer a scale when the number cannot be the other
                 # one. 90-111 is Fahrenheit; 32-44 is Celsius. Anything else is
                 # kept as spoken so plausibility marks it invalid instead of
                 # inventing a survivable reading.
-                if 90 <= value <= 111:
-                    value = (value - 32) * 5 / 9
-                    notes.append("temperature_from_fahrenheit")
+                value = (value - 32) * 5 / 9
+                notes.append("temperature_from_fahrenheit")
             value = round(value, 1)
         elif self.value_type == "integer":
             value = int(round(value))
