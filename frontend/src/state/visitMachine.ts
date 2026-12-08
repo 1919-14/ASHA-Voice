@@ -122,6 +122,7 @@ export type VisitAction =
   | { type: "SPEECH_FAILED"; reason: FailureReason }
   | { type: "CANCEL" }
   | { type: "EXTRACT_SUCCEEDED"; response: ExtractResponse }
+  | { type: "EXTRACT_MERGED"; response: ExtractResponse }
   | { type: "EXTRACT_FAILED"; message: string }
   | { type: "CONTINUE_REVIEW" }
   | { type: "PROMPT_SPOKEN" }
@@ -476,6 +477,30 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         corrections: 0,
         keypadField: null,
         error: null,
+      };
+    }
+
+    case "EXTRACT_MERGED": {
+      // WF-F2: a later server response wins while the visit is still on review.
+      if (state.phase !== "review") return state;
+      const { response } = action;
+      return {
+        ...state,
+        fields: toFieldStates(response.fields),
+        plan: response.readback_plan,
+        alerts: response.danger_alerts,
+        trendNotices: response.trend_notices ?? [],
+        conditionsActive: response.meta.conditions_active ?? state.conditionsActive,
+        openIssues: response.meta.open_issues ?? state.openIssues,
+        visitKind: response.meta.visit_kind,
+        engine: response.meta.engine ?? "rules",
+        llmStatus: response.meta.llm_status ?? "disabled",
+        transcript: response.normalized_transcript || state.transcript,
+        index: 0,
+        mode: "speaking",
+        unclearCount: 0,
+        corrections: 0,
+        keypadField: null,
       };
     }
 
