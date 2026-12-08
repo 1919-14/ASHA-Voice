@@ -343,4 +343,34 @@ Rules the client applies:
 This is additive client behaviour. The server already accepts and stores `next_visit`
 like any other field; `docs/RECORDS_API.md` remains authoritative for the record shape.
 
+## Additive: care-track routing (WF-A1)
+
+`POST /api/extract` accepts an optional `track` hint (`"ANC" | "HBNC" | "GENERAL"`),
+and `prior` accepts an optional `active_track`. The router chooses one track before
+fields are scored. The response adds three keys inside `meta`:
+
+```json
+"meta": {
+  "track": "ANC",
+  "track_confidence": 0.94,
+  "track_reason": "anchor"
+}
+```
+
+- `track_reason` is one of `prior_track`, `anchor`, `triggers`, `track_ambiguous` or
+  `no_track_signal`. A supplied hint wins with confidence `1.0`; a known patient's
+  `prior.active_track` is used only when the note's name and village are plausibly the
+  same patient.
+- Only shared identity fields plus the active track's clinical fields are extracted,
+  scored, read back or used for danger alerts. The field lists and trigger vocabulary
+  live in `backend/app/data/tracks.json`; they are product configuration, not a
+  clinical classification.
+- An ambiguous note returns `track: "GENERAL"`, `track_reason: "track_ambiguous"` and
+  a `readback_plan` item with `field: "track"` asking
+  `"Garbhvati hai ya bachcha?"` / `"Is this for a pregnant woman or a baby?"`. This is
+  a routing question, not a saved clinical field, and still counts inside the
+  four-question cap.
+- `visit_kind` remains in `meta` with its previous values (`antenatal`, `newborn`,
+  `immunisation`, `general`) for older clients. `track` is the new field-scoping signal.
+
 

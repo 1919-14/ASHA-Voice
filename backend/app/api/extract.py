@@ -25,6 +25,7 @@ from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
 from app.nlp import measurements
+from app.nlp import router as track_router
 from app.nlp.extractor import FieldCandidate, extract
 from app.nlp.ngram import rescore
 from app.schemas import (
@@ -41,26 +42,12 @@ from app.schemas import (
 
 router = APIRouter(tags=["extract"])
 
-# Response order follows the contract's field list, not extraction order.
-FIELD_ORDER: tuple[str, ...] = (
-    "name",
-    "village",
-    "visit_type",
-    "pregnancy_months",
-    "pregnancy_weeks",
-    "baby_age_days",
-    "bp",
-    "weight_kg",
-    "symptoms",
-    "next_visit",
-)
-
-
-def _sort_key(field: ScoredField) -> int:
+def _sort_key(field: ScoredField, order: tuple[str, ...]) -> int:
+    """Response order follows the active track's field list, not extraction order."""
     try:
-        return FIELD_ORDER.index(field.name)
+        return order.index(field.name)
     except ValueError:
-        return len(FIELD_ORDER)
+        return len(order)
 
 
 def _replace_word(text: str, alias: str, canonical: str) -> str:
@@ -150,7 +137,32 @@ def extract_response(
     extraction = extract(best_text, today)
     if hints is not None:
         extraction = _apply_hints(extraction, hints)
-    candidates = extraction.candidates
+
+    # WF-A1: route before scoring, so a pregnancy note can never be scored on
+    # baby weight (or the reverse). Prior track is used only for a plausible same
+    # patient; an explicit request hint is always honoured.
+    preliminary_values = {
+        name: candidate.value for name, candidate in extraction.candidates.items()
+    }
+    prior_hint = None
+    if (
+        request.prior is not None
+        and request.prior.active_track is not None
+        and trends.same_patient(preliminary_values, request.prior.model_dump())
+    ):
+        prior_hint = request.prior.active_track
+    decision = track_router.classify(
+        extraction.normalized.text,
+        candidates=extraction.candidates,
+        hint=request.track or prior_hint,
+    )
+    allowed = track_router.allowed_fields(decision.track)
+    candidates = {
+        name: candidate
+        for name, candidate in extraction.candidates.items()
+        if name in allowed
+    }
+    track_order = track_router.field_order(decision.track)
     engine = "rules"
     llm_status = "disabled"
     tiers_used: list[str] = ["rules"]
@@ -185,7 +197,7 @@ def extract_response(
             )
             for candidate in current.values()
         ]
-        rows.sort(key=_sort_key)
+        rows.sort(key=lambda field: _sort_key(field, track_order))
         return rows
 
     scored = score_all(candidates)
@@ -280,7 +292,7 @@ def extract_response(
     )
 
     asks: list[ReadbackItem] = []
-    if not has("bp"):
+    if decision.track in {"ANC", "GENERAL"} and not has("bp"):
         bp_code = "condition_bp_missing" if "hypertension" in profile else "bp_missing"
         # A known patient with no BP condition is not asked. A first visit, or a
         # different patient, still asks once, and the worker can skip it.
@@ -297,7 +309,11 @@ def extract_response(
                 )
             )
 
-    if not has("blood_sugar") and "diabetes" in profile:
+    if (
+        decision.track == "GENERAL"
+        and not has("blood_sugar")
+        and "diabetes" in profile
+    ):
         asks.append(
             ReadbackItem(
                 field="blood_sugar",
@@ -307,6 +323,22 @@ def extract_response(
                 why_hinglish=reasons.REASONS["condition_sugar_missing"][0],
                 why_en=reasons.REASONS["condition_sugar_missing"][1],
                 skippable=True,
+            )
+        )
+
+    # A note that could be either track gets one disambiguating question, still
+    # inside the four-question cap. It is not a clinical field and is never saved
+    # as one; the UI resolves it before continuing.
+    track_asks: list[ReadbackItem] = []
+    if decision.reason == "track_ambiguous":
+        track_asks.append(
+            ReadbackItem(
+                field="track",
+                prompt_hinglish="Garbhvati hai ya bachcha?",
+                prompt_en="Is this for a pregnant woman or a baby?",
+                priority=1,
+                why_hinglish="Track clear nahi hai, isliye pooch rahe hain.",
+                why_en="The care track is unclear, so we are asking.",
             )
         )
 
@@ -345,7 +377,7 @@ def extract_response(
     # temperature is an incomplete fever record, so ask for it now. The field is
     # added by the normal read-back answer path and stored like any other.
     for required in measurements.required_for_symptoms(values.get("symptoms")):
-        if has(required.name):
+        if has(required.name) or required.name not in allowed:
             continue
         asks.append(
             ReadbackItem(
@@ -383,7 +415,7 @@ def extract_response(
         red_fields = {field.name for field in scored if field.status == "red"}
         red_plan = [item for item in plan if item.field in red_fields]
         other_plan = [item for item in plan if item.field not in red_fields]
-        combined = [*red_plan, *open_asks, *asks, *other_plan]
+        combined = [*red_plan, *track_asks, *open_asks, *asks, *other_plan]
         planned: list[ReadbackItem] = []
         seen_fields: set[str] = set()
         for item in combined:
@@ -396,6 +428,10 @@ def extract_response(
         plan = [
             replace(item, priority=index + 1) for index, item in enumerate(planned)
         ]
+    elif track_asks:
+        # No clinical field was found, but the note itself is genuinely ambiguous.
+        # Ask the routing question instead of silently treating junk as GENERAL.
+        plan = [replace(track_asks[0], priority=1)]
 
     # POL-4: occasionally read back a field the engine accepted. It is chosen only
     # when there is room inside the cap, so audits never push out a real question,
@@ -503,6 +539,9 @@ def extract_response(
             ),
             engine=engine,
             llm_status=llm_status,
+            track=decision.track,
+            track_confidence=decision.confidence,
+            track_reason=decision.reason,
             kin_reference=(
                 KinReference(head=str(kin["head"]) if kin.get("head") else None,
                              relation=str(kin["relation"]))

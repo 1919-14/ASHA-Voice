@@ -17,6 +17,7 @@ Lang = Literal["hi", "en", "hinglish"]
 NoiseLevel = Literal["low", "high"]
 Status = Literal["green", "amber", "red"]
 Intent = Literal["confirm", "reject", "correct", "unclear"]
+Track = Literal["ANC", "HBNC", "GENERAL"]
 
 def _reject_non_finite(value: Any) -> Any:
     """Reject NaN/Infinity wherever a request accepts free-form JSON.
@@ -98,6 +99,9 @@ class PriorVisit(BaseModel):
     # Additive (OPEN-1): episodic illnesses still open at the last visit. Only
     # used when `trends.same_patient` says this is the same person.
     open_issues: list[OpenIssue] = Field(default_factory=list)
+    # Additive (WF-A1): the patient's stored care track. A hint, not a diagnosis;
+    # the note still wins when no matching patient is known.
+    active_track: Track | None = None
 
 
 class LexiconHints(BaseModel):
@@ -124,6 +128,9 @@ class ExtractRequest(BaseModel):
     audit_seed: int | None = None
     # Additive (FED-1): local, per-device corrections. Never required.
     lexicon_hints: LexiconHints | None = None
+    # Additive (WF-A1): optional track hint from the matched patient/profile.
+    # Invalid values are rejected rather than silently treated as a track.
+    track: Track | None = None
 
     @field_validator("transcript")
     @classmethod
@@ -297,6 +304,11 @@ class MetaOut(BaseModel):
     # it back as `prior.open_issues`.
     open_issues: list[OpenIssue] = Field(default_factory=list)
     open_issues_resolved: list[str] = Field(default_factory=list)
+    # Additive (WF-A1): the chosen care track and why. Existing clients can
+    # ignore these; `visit_kind` remains for compatibility.
+    track: Track = "GENERAL"
+    track_confidence: float = 1.0
+    track_reason: str = "not_routed"
 
 
 class ExtractResponse(BaseModel):
