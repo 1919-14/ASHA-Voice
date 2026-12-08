@@ -1,0 +1,42 @@
+{
+  "_note": "Mirrors backend/app/data/incentives.json. Amounts stay null until a human enters an official, sourced figure.",
+  "reviewed_by_clinician": false,
+  "milestones": [
+    {
+      "id": "anc_visits",
+      "label_en": "ANC visits (of 4)",
+      "label_hinglish": "ANC visits (4 mein se)",
+      "target": 4,
+      "target_csection": null,
+      "amount_inr": null,
+      "source": ""
+    },
+    {
+      "id": "institutional_delivery",
+      "label_en": "Institutional delivery",
+      "label_hinglish": "Sanstha mein delivery",
+      "target": 1,
+      "target_csection": null,
+      "amount_inr": null,
+      "source": ""
+    },
+    {
+      "id": "hbnc_visits",
+      "label_en": "HBNC visits (of 6, or 7 after caesarean)",
+      "label_hinglish": "HBNC visits (6, caesarean ke baad 7)",
+      "target": 6,
+      "target_csection": 7,
+      "amount_inr": null,
+      "source": ""
+    },
+    {
+      "id": "immunisation_entries",
+      "label_en": "Immunisation entries",
+      "label_hinglish": "Teekakaaran entries",
+      "target": 1,
+      "target_csection": null,
+      "amount_inr": null,
+      "source": ""
+    }
+  ]
+}
