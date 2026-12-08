@@ -22,6 +22,7 @@ def render(
     grid_rows: list[tuple[float, float, float]],
     test_table: dict[str, dict[str, Any]],
     seed: int,
+    router: dict[str, Any],
 ) -> str:
     lines: list[str] = []
     add = lines.append
@@ -33,14 +34,23 @@ def render(
     add("")
     add("## What this measures, and what it does not")
     add("")
+    add("| | |")
+    add("|---|---|")
+    add("| **Status** | **Simulated evaluation — not real-world accuracy** |")
+    add("| Data | 180 seeded scripted utterances; no real patient data |")
+    add("| ASR | Synthetic corruption from a fixed seed, not a recogniser benchmark |")
+    add("| Worker | Simulated 90% supply of truth when a wrong value is read back |")
+    add("")
     add("ASR errors are **simulated**: a seeded generator corrupts numerals, swaps a name or")
     add("a village, drops a symptom phrase, or mixes scripts. Worker behaviour is")
     add("**simulated** too. This is not a field study and not real recogniser accuracy.")
     add("")
     add("## Assumptions")
     add("")
-    add(f"- Dataset: 60 scripted Hinglish utterances, seed {seed}, 30 development and 30 test,")
-    add("  split by id parity.")
+    add(f"- Dataset: 180 scripted, track-aware Hinglish utterances, seed {seed}, 90 development")
+    add("  and 90 test, split by id parity. 60 ANC, 60 HBNC and 60 GENERAL/immunisation.")
+    add("  Schema: `id, kind, track, text, truth, split, danger_expected`; each truth is a")
+    add("  field-name to value mapping. `eval.perturb` adds the synthetic ASR errors.")
     add(f"- Estimated cost of one read-back: {SECONDS_PER_READBACK:.0f} s.")
     add(
         f"- When a read-back is wrong, the worker supplies the truth with probability "
@@ -95,6 +105,46 @@ def render(
 
     gate = test_table["B_gate"]["all"]
     plain = test_table["A_plain"]["all"]
+
+    add("## Per-track results (system B, all noise levels)")
+    add("")
+    add("These are the same arithmetic as the overall table, not a second average.")
+    add("")
+    add(
+        "| expected track | visits | fields | silent error | accuracy before | accuracy after "
+        "| read-backs/visit |"
+    )
+    add("|---|---|---|---|---|---|---|")
+    for track in ("ANC", "HBNC", "GENERAL"):
+        row = gate["by_track"][track]
+        add(
+            f"| {track} | {row['visits']} | {row['fields']} | {pct(row['silent_error_rate'])} "
+            f"| {pct(row['accuracy_before'])} | {pct(row['accuracy_after'])} "
+            f"| {row['readbacks_per_visit']:.2f} |"
+        )
+    add("")
+    add("A weak track is left visible here rather than hidden in the overall percentage.")
+    add("")
+
+    add("## Router accuracy")
+    add("")
+    add(f"Fixed set of {router['cases']} hand-written routing cases. Overall accuracy: ")
+    add(f"**{pct(router['accuracy'])}** ({router['correct']}/{router['cases']}).")
+    add("")
+    add("| expected track | cases | correct | accuracy |")
+    add("|---|---|---|---|")
+    for track in ("ANC", "HBNC", "GENERAL"):
+        row = router["by_track"][track]
+        add(
+            f"| {track} | {row['cases']} | {row['correct']} | {pct(row['accuracy'])} |"
+        )
+    add("")
+    if router["mistakes"]:
+        add("Mistakes are listed rather than removed:")
+        add("")
+        for mistake in router["mistakes"]:
+            add(f"- `{mistake}`")
+        add("")
 
     add("## Did it meet the Round 1 targets?")
     add("")

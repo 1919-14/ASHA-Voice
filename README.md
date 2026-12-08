@@ -68,7 +68,7 @@ What works right now:
 - a **Madad / Help** tab that explains the loop in the chosen language, with numbered
   markers over real screenshots of every screen.
 
-The evaluation harness lives in `backend/eval/`: 60 scripted utterances, simulated
+The evaluation harness lives in `backend/eval/`: 180 scripted, track-aware utterances, simulated
 recognition errors at three noise levels, three systems side by side, thresholds tuned on
 a development half and then frozen before the test half was run once. The numbers,
 including where they miss the Round 1 targets, are in `docs/EVAL_RESULTS.md`:

@@ -23,10 +23,12 @@ from typing import Any
 from app.api.extract import extract_response
 from app.engine import config
 from app.engine.rules import evaluate_danger
+from app.nlp.router import classify
 from app.schemas import ExtractRequest
 from eval.build_dataset import SEED, Example, build, by_split
 from eval.perturb import NOISE_LEVELS, perturb
 from eval.report import SECONDS_PER_READBACK, SUPPLY_PROBABILITY, render
+from eval.router_cases import ROUTER_CASES
 
 TODAY = date(2026, 11, 29)
 SYSTEMS = ("A_plain", "B_gate", "C_readall")
@@ -57,6 +59,7 @@ class VisitResult:
     system: str
     noise: str
     kind: str
+    track: str = "GENERAL"
     fields: int = 0
     wrong_before: int = 0
     wrong_after: int = 0
@@ -107,7 +110,9 @@ def _extract(
         if wrong and name in example.truth and supply_rng.random() < SUPPLY_PROBABILITY:
             final[name] = example.truth[name]
 
-    result = VisitResult(system=system, noise=noise, kind=example.kind)
+    result = VisitResult(
+        system=system, noise=noise, kind=example.kind, track=example.track
+    )
     result.danger_expected = example.danger_expected
     # The rules are judged on the values the visit would be saved with, after any
     # correction, not on the values as first heard (#116).
@@ -145,7 +150,7 @@ def _rate(numerator: int, denominator: int) -> float:
     return round(numerator / denominator, 4) if denominator else 0.0
 
 
-def aggregate(results: list[VisitResult]) -> dict[str, Any]:
+def _core_metrics(results: list[VisitResult]) -> dict[str, Any]:
     fields = sum(item.fields for item in results)
     visits = len(results)
     readbacks = sum(item.readbacks for item in results)
@@ -186,6 +191,47 @@ def aggregate(results: list[VisitResult]) -> dict[str, Any]:
             sum(1 for item in danger_cases if item.danger_raised), len(danger_cases)
         ),
         "danger_cases": len(danger_cases),
+    }
+
+
+def aggregate(results: list[VisitResult]) -> dict[str, Any]:
+    """Overall metrics plus the same arithmetic split by expected care track."""
+    summary = _core_metrics(results)
+    summary["by_track"] = {
+        track: _core_metrics([item for item in results if item.track == track])
+        for track in ("ANC", "HBNC", "GENERAL")
+    }
+    return summary
+
+
+def router_accuracy() -> dict[str, Any]:
+    """Run the fixed router set and keep the mistakes visible per expected track."""
+    rows: dict[str, dict[str, int]] = {
+        track: {"cases": 0, "correct": 0} for track in ("ANC", "HBNC", "GENERAL")
+    }
+    mistakes: list[str] = []
+    for text, expected in ROUTER_CASES:
+        predicted = classify(text).track
+        rows[expected]["cases"] += 1
+        if predicted == expected:
+            rows[expected]["correct"] += 1
+        else:
+            mistakes.append(f"{expected} -> {predicted}: {text}")
+
+    total = len(ROUTER_CASES)
+    correct = sum(row["correct"] for row in rows.values())
+    return {
+        "cases": total,
+        "correct": correct,
+        "accuracy": _rate(correct, total),
+        "by_track": {
+            track: {
+                **row,
+                "accuracy": _rate(row["correct"], row["cases"]),
+            }
+            for track, row in rows.items()
+        },
+        "mistakes": mistakes,
     }
 
 
@@ -253,7 +299,13 @@ def main() -> None:
     _apply_thresholds(tuned)
 
     test_table = _run_split(test, SEED + 100)
-    markdown = render(tuned, grid_rows, test_table, seed=SEED)
+    markdown = render(
+        tuned,
+        grid_rows,
+        test_table,
+        seed=SEED,
+        router=router_accuracy(),
+    )
 
     print(markdown)
 

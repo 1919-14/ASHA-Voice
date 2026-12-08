@@ -6,7 +6,8 @@ import random
 
 from eval.build_dataset import build, by_split
 from eval.perturb import perturb
-from eval.run import VisitResult, _same, aggregate
+from eval.router_cases import ROUTER_CASES
+from eval.run import VisitResult, _same, aggregate, router_accuracy
 
 
 def visit(system: str, **over) -> VisitResult:
@@ -59,6 +60,7 @@ class TestAggregate:
 
         assert summary["visits"] == 2
         assert summary["fields"] == 4
+        assert set(summary["by_track"]) == {"ANC", "HBNC", "GENERAL"}
         assert summary["silent_error_rate"] == 0.25
         assert summary["accuracy_before"] == 0.5
         assert summary["accuracy_after"] == 0.75
@@ -109,12 +111,29 @@ class TestSame:
 
 
 class TestDataset:
-    def test_is_60_examples_split_evenly(self) -> None:
+    def test_is_180_examples_split_evenly(self) -> None:
         examples = build()
 
-        assert len(examples) == 60
-        assert len(by_split(examples, "dev")) == 30
-        assert len(by_split(examples, "test")) == 30
+        assert len(examples) == 180
+        assert len(by_split(examples, "dev")) == 90
+        assert len(by_split(examples, "test")) == 90
+
+    def test_is_track_aware_with_at_least_60_per_track(self) -> None:
+        examples = build()
+        counts = {track: 0 for track in ("ANC", "HBNC", "GENERAL")}
+        for example in examples:
+            counts[example.track] += 1
+            assert example.track in {"ANC", "HBNC", "GENERAL"}
+
+        assert counts == {"ANC": 60, "HBNC": 60, "GENERAL": 60}
+
+    def test_router_set_is_at_least_60_and_scored(self) -> None:
+        assert len(ROUTER_CASES) >= 60
+        result = router_accuracy()
+
+        assert result["cases"] == len(ROUTER_CASES)
+        assert 0 <= result["accuracy"] <= 1
+        assert set(result["by_track"]) == {"ANC", "HBNC", "GENERAL"}
 
     def test_is_the_same_every_time(self) -> None:
         first = build()
