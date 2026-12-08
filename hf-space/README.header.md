@@ -37,7 +37,9 @@ The source, the evaluation and the one-command local setup are on GitHub:
   a quiet period can take up to a minute.
 - Server-side records live in SQLite under `/tmp`, so **they reset when the Space
   restarts**. Records saved in the browser stay on that device and can be re-synced.
-- No keys, no accounts, no paid services.
+- No API keys or paid services are required. Create an email/password account in the
+  browser; the owner console at `/admin` is enabled only when the Space has
+  `ASHA_ADMIN_EMAIL` and `ASHA_ADMIN_PASSWORD` set as secrets.
 
 ## Reproduce locally
 
