@@ -4,8 +4,10 @@ import type { Capabilities, Lang, NoiseLevel } from "../api/types";
 import type { Copy } from "../i18n";
 import type { VisitState } from "../state/visitMachine";
 import { SAMPLES } from "../samples";
+import AudioQueue from "../components/AudioQueue";
 import CloudSpeech from "../components/CloudSpeech";
 import MicIcon from "../components/MicIcon";
+import { AUDIO_QUEUE_ENABLED, type AudioClip } from "../lib/audioQueue";
 import type { CheckTodayItem } from "../lib/checkToday";
 
 export type HealthState = "checking" | "connected" | "unreachable";
@@ -25,6 +27,12 @@ export interface HomeProps {
   cloudBusy?: boolean;
   cloudError?: boolean;
   onCloudAudio?: (blob: Blob) => void;
+  audioClips?: AudioClip[];
+  audioBusy?: boolean;
+  audioError?: boolean;
+  onSaveAudioClip?: (blob: Blob, durationMs: number | null) => void;
+  onTranscribeAudioClip?: (clip: AudioClip) => void;
+  onDeleteAudioClip?: (clip: AudioClip) => void;
   /** WF-C2: at most two local checks; the card is hidden when empty. */
   checkToday?: CheckTodayItem[];
   onCheckToday?: (item: CheckTodayItem) => void;
@@ -46,6 +54,12 @@ export default function Home({
   cloudBusy = false,
   cloudError = false,
   onCloudAudio,
+  audioClips = [],
+  audioBusy = false,
+  audioError = false,
+  onSaveAudioClip,
+  onTranscribeAudioClip,
+  onDeleteAudioClip,
   checkToday = [],
   onCheckToday,
   debug,
@@ -127,6 +141,24 @@ export default function Home({
           <p className="alert" role="alert">
             {state.error.message}
           </p>
+        ) : null}
+
+        {AUDIO_QUEUE_ENABLED &&
+        (!micSupported || Boolean(state.error)) &&
+        onSaveAudioClip &&
+        onTranscribeAudioClip &&
+        onDeleteAudioClip ? (
+          <AudioQueue
+            copy={copy}
+            lang={state.lang}
+            clips={audioClips}
+            hasKey={Boolean(capabilities?.stt)}
+            busy={audioBusy}
+            error={audioError}
+            onSave={onSaveAudioClip}
+            onTranscribe={onTranscribeAudioClip}
+            onDelete={onDeleteAudioClip}
+          />
         ) : null}
 
         <div className="row">

@@ -206,6 +206,18 @@ export interface Copy {
   stopRecording: string;
   recording: string;
   cloudFailed: string;
+  audioQueueTitle: string;
+  audioQueueHint: string;
+  audioQueueLocalOnly: string;
+  audioQueueEmpty: string;
+  audioQueueStored: string;
+  audioQueueDeleteHint: string;
+  audioQueueTranscribe: string;
+  audioQueueDelete: string;
+  audioQueueNoKey: string;
+  audioQueueConsent: string;
+  audioQueueBusy: string;
+  audioQueueFailed: string;
   engineRules: string;
   engineAi: string;
   aiAssistOff: string;
@@ -424,6 +436,21 @@ const HINGLISH: Copy = {
   stopRecording: "Rokein",
   recording: "Record ho raha hai…",
   cloudFailed: "Cloud awaaz nahi chali. Browser wala try karein.",
+  audioQueueTitle: "Awaaz note (local)",
+  audioQueueHint:
+    "Browser sun nahi pa raha? Chhota clip record karein. Clip sirf is phone par rehta hai jab tak aap use process ya delete na karein.",
+  audioQueueLocalOnly:
+    "Clip IndexedDB mein hi rehta hai. Automatic upload, sync ya log nahi hota; browser cache mein bhi nahi jaata. Delete karne par blob mit jaata hai.",
+  audioQueueEmpty: "Abhi koi local clip saved nahi hai.",
+  audioQueueStored: "Local clip",
+  audioQueueDeleteHint: "Delete is clip and its audio permanently from this phone.",
+  audioQueueTranscribe: "Cloud se transcribe karein",
+  audioQueueDelete: "Clip delete karein",
+  audioQueueNoKey: "Cloud key nahi hai — clip sirf manual review ke liye phone par rakha ja sakta hai.",
+  audioQueueConsent:
+    "Main is clip ko cloud transcription ke liye bhejne ki anumati deta/deti hoon. Ye har clip ke liye alag hai.",
+  audioQueueBusy: "Transcribe ho raha hai…",
+  audioQueueFailed: "Transcription nahi hui. Clip phone par safe hai; dobara try karein ya delete karein.",
   engineRules: "Rules",
   engineAi: "Rules + AI",
   aiAssistOff: "AI assist: key nahi hai",
@@ -642,6 +669,21 @@ const ENGLISH: Copy = {
   stopRecording: "Stop",
   recording: "Recording…",
   cloudFailed: "Cloud speech failed. Try the browser recogniser.",
+  audioQueueTitle: "Voice note (local)",
+  audioQueueHint:
+    "Browser cannot listen? Record a short clip. It stays on this phone until you process or delete it.",
+  audioQueueLocalOnly:
+    "The clip stays in IndexedDB. It is not uploaded, synced or logged automatically, and it is not put in the browser cache. Delete removes the blob permanently.",
+  audioQueueEmpty: "No local clip saved yet.",
+  audioQueueStored: "Local clip",
+  audioQueueDeleteHint: "Delete this clip and its audio permanently from this phone.",
+  audioQueueTranscribe: "Transcribe with cloud",
+  audioQueueDelete: "Delete clip",
+  audioQueueNoKey: "No cloud key is configured. The clip can stay on the phone for manual review only.",
+  audioQueueConsent:
+    "I agree to send this clip for cloud transcription. This consent applies to this clip only.",
+  audioQueueBusy: "Transcribing…",
+  audioQueueFailed: "Transcription failed. The clip is safe on the phone; retry or delete it.",
   engineRules: "Rules",
   engineAi: "Rules + AI",
   aiAssistOff: "AI assist: key not set",
@@ -694,6 +736,21 @@ const HINDI: Copy = {
   stopRecording: "रोकें",
   recording: "रिकॉर्ड हो रहा है…",
   cloudFailed: "क्लाउड आवाज़ नहीं चली। ब्राउज़र वाला आज़माएँ।",
+  audioQueueTitle: "आवाज़ नोट (लोकल)",
+  audioQueueHint:
+    "ब्राउज़र सुन नहीं पा रहा? छोटा क्लिप रिकॉर्ड करें। क्लिप तब तक इस फ़ोन पर रहता है जब तक आप उसे process या delete नहीं करते।",
+  audioQueueLocalOnly:
+    "क्लिप सिर्फ IndexedDB में रहता है। अपने आप upload, sync या log नहीं होता; browser cache में भी नहीं जाता। Delete करने पर blob मिट जाता है।",
+  audioQueueEmpty: "अभी कोई लोकल क्लिप सेव नहीं है।",
+  audioQueueStored: "लोकल क्लिप",
+  audioQueueDeleteHint: "इस क्लिप की आवाज़ इस फ़ोन से हमेशा के लिए मिटाएँ।",
+  audioQueueTranscribe: "क्लाउड से transcribe करें",
+  audioQueueDelete: "क्लिप delete करें",
+  audioQueueNoKey: "क्लाउड key नहीं है — क्लिप सिर्फ manual review के लिए फ़ोन पर रखा जा सकता है।",
+  audioQueueConsent:
+    "मैं इस क्लिप को क्लाउड transcription के लिए भेजने की अनुमति देता/देती हूँ। यह अनुमति सिर्फ इस क्लिप के लिए है।",
+  audioQueueBusy: "Transcribe हो रहा है…",
+  audioQueueFailed: "Transcription नहीं हुई। क्लिप फ़ोन पर सुरक्षित है; दोबारा try करें या delete करें।",
   engineRules: "नियम",
   engineAi: "नियम + AI",
   aiAssistOff: "AI सहायता: कुंजी नहीं है",

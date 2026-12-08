@@ -42,6 +42,11 @@ import {
 } from "./lib/speech";
 import { getStore, type FailedNote } from "./lib/db";
 import { buildFailedNote } from "./lib/failedNotes";
+import {
+  buildAudioClip,
+  getAudioStore,
+  type AudioClip,
+} from "./lib/audioQueue";
 import { extractOfflineLite, mergeServerExtraction } from "./lib/offlineLite";
 import { getAccount } from "./lib/auth";
 import { isSharing, reportFor, setSharing } from "./lib/federated";
@@ -134,6 +139,7 @@ export default function App() {
   // second account on the same browser must not see the first account's records.
   const workerId = useMemo(() => getAccount()?.id ?? getWorkerId(), []);
   const store = useMemo(() => getStore(workerId), [workerId]);
+  const audioStore = useMemo(() => getAudioStore(workerId), [workerId]);
   const patientStore = useMemo(() => getPatientStore(), []);
   /** When the visit began, for the median time per record. */
   const visitStartedAt = useRef<number | null>(null);
@@ -141,6 +147,9 @@ export default function App() {
   const [view, setView] = useState<View>("visit");
   const [localRecords, setLocalRecords] = useState<VisitRecord[]>([]);
   const [failedNotes, setFailedNotes] = useState<FailedNote[]>([]);
+  const [audioClips, setAudioClips] = useState<AudioClip[]>([]);
+  const [audioBusy, setAudioBusy] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [openRecordId, setOpenRecordId] = useState<string | null>(null);
   const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
@@ -254,9 +263,21 @@ export default function App() {
     }
   }, [store]);
 
+  const refreshAudio = useCallback(async () => {
+    try {
+      setAudioClips(await audioStore.all());
+    } catch {
+      setAudioClips([]);
+    }
+  }, [audioStore]);
+
   useEffect(() => {
     void refreshFailed();
   }, [refreshFailed]);
+
+  useEffect(() => {
+    void refreshAudio();
+  }, [refreshAudio]);
 
   /**
    * Pull this account's records from HF into the offline cache. Only missing ids
@@ -764,6 +785,65 @@ export default function App() {
     [store, refreshFailed],
   );
 
+  /* ---------- local audio queue (WF-F3) ---------- */
+
+  const saveAudioClip = useCallback(
+    (blob: Blob, durationMs: number | null) => {
+      const clip = buildAudioClip({
+        blob,
+        durationMs,
+        lang: stateRef.current.lang,
+        workerId,
+      });
+      setAudioError(false);
+      void audioStore
+        .save(clip)
+        .then(refreshAudio)
+        .catch(() => setAudioError(true));
+    },
+    [audioStore, refreshAudio, workerId],
+  );
+
+  const deleteAudioClip = useCallback(
+    (clip: AudioClip) => {
+      setAudioError(false);
+      void audioStore
+        .delete(clip.id)
+        .then(refreshAudio)
+        .catch(() => setAudioError(true));
+    },
+    [audioStore, refreshAudio],
+  );
+
+  const transcribeAudioClip = useCallback(
+    (clip: AudioClip) => {
+      // F3: no key means no cloud path. The clip stays available for manual review.
+      if (!capabilities?.stt) {
+        setAudioError(true);
+        return;
+      }
+      setAudioBusy(true);
+      setAudioError(false);
+      transcribeAudio(clip.blob, clip.lang)
+        .then((result) => {
+          // The clip has been processed; remove the blob before starting extraction.
+          void audioStore
+            .delete(clip.id)
+            .then(refreshAudio)
+            .catch(() => undefined);
+          dispatch({
+            type: "CLOUD_TRANSCRIPT",
+            transcript: result.text,
+            confidence: result.asr_confidence ?? undefined,
+          });
+          setView("visit");
+        })
+        .catch(() => setAudioError(true))
+        .finally(() => setAudioBusy(false));
+    },
+    [audioStore, capabilities, refreshAudio],
+  );
+
   /* ---------- records ---------- */
 
   const editStoredRecord = useCallback(
@@ -933,6 +1013,12 @@ export default function App() {
     cloudBusy,
     cloudError,
     onCloudAudio: handleCloudAudio,
+    audioClips,
+    audioBusy,
+    audioError,
+    onSaveAudioClip: saveAudioClip,
+    onTranscribeAudioClip: transcribeAudioClip,
+    onDeleteAudioClip: deleteAudioClip,
     checkToday,
     onCheckToday: (item: CheckTodayItem) => {
       if (item.recordId) {
