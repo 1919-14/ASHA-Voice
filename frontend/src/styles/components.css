@@ -961,6 +961,35 @@
   color: var(--ink-muted);
 }
 
+.updatebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  font-size: 14px;
+}
+
+.updatebar__text {
+  margin: 0;
+  font-weight: 600;
+}
+
+.updatebar .pill--solid {
+  background: var(--on-accent);
+  color: var(--accent-strong);
+}
+
+.updatebar .linkbtn {
+  color: var(--on-accent);
+}
+
 .gate {
   display: grid;
   place-items: center;

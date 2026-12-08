@@ -508,6 +508,21 @@ IndexedDB store; `postSync` strips it, and it never appears in an API request,
 response, log or federated report. The 4-digit PIN and its PBKDF2 salt/hash live
 in local storage only and are never part of the contract.
 
+### PWA cache (WF-D2)
+
+The build emits `manifest.webmanifest`, `sw.js` and a precache of the shell and
+hashed assets. Navigations are network-first with a 3-second timeout and fall
+back to the last cached shell. Hashed `/assets/` files are cache-first. Every
+`/api/` request is network-only; audio, transcripts, JSON data and patient paths
+are never cached. A new worker waits and the page shows an **Update karein**
+banner; activating it reloads into the new build. `nginx` serves `sw.js` and the
+manifest with `no-cache`. No runtime font, icon or CDN request is added.
+
+Rollback: rebuild from the previous commit and upload the new `build/space`; the
+new hashed assets and `sw.js` replace the old ones, and the update prompt moves
+open clients to the new shell. The previous cached shell remains only as the
+offline fallback until the new worker activates.
+
 ### Login wake ping (WF-D3)
 
 After the PIN lock screen renders, the client may send one `GET /api/health` with
