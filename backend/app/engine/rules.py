@@ -30,6 +30,7 @@ class DangerAlert:
     message_en: str
     matched_fields: tuple[str, ...]
     reviewed_by_clinician: bool = False
+    severity: str = "alert"
 
 
 def _load_json(name: str) -> object:
@@ -143,6 +144,22 @@ def _condition_holds(condition: Mapping[str, Any], fields: Mapping[str, Any]) ->
             return target in value
         return value == target
 
+    # Numeric comparators are data, not one function per threshold. This keeps
+    # every boundary in the JSON and makes the below/at/above tests mechanical.
+    for operator in ("gte", "gt", "lte", "lt"):
+        if operator not in condition:
+            continue
+        if not isinstance(value, int | float) or isinstance(value, bool):
+            return False
+        threshold = float(condition[operator])
+        if operator == "gte":
+            return value >= threshold
+        if operator == "gt":
+            return value > threshold
+        if operator == "lte":
+            return value <= threshold
+        return value < threshold
+
     test_name = condition.get("test")
     if test_name is None:
         return False
@@ -152,18 +169,35 @@ def _condition_holds(condition: Mapping[str, Any], fields: Mapping[str, Any]) ->
     return tester(value)
 
 
-def evaluate_danger(
-    fields: Mapping[str, Any], visit_kind: str
-) -> list[DangerAlert]:
-    """Every danger rule whose context and conditions match.
+_TRACK_BY_CONTEXT = {
+    "antenatal": "ANC",
+    "newborn": "HBNC",
+    "general": "GENERAL",
+    "immunisation": "GENERAL",
+}
 
-    A rule with no context applies to any visit kind.
+
+def evaluate_danger(
+    fields: Mapping[str, Any],
+    visit_kind: str,
+    track: str | None = None,
+) -> list[DangerAlert]:
+    """Every danger rule whose track/context and conditions match.
+
+    `track` is authoritative when supplied. The legacy `visit_kind` is used when
+    older callers do not send a track, so existing clients do not lose alerts.
     """
+    effective_track = track or _TRACK_BY_CONTEXT.get(visit_kind)
     alerts: list[DangerAlert] = []
     for rule in danger_rules():
-        context = rule.get("context")
-        if context is not None and context != visit_kind:
-            continue
+        rule_track = rule.get("track")
+        if rule_track is not None:
+            if effective_track is not None and str(rule_track) != effective_track:
+                continue
+        else:
+            context = rule.get("context")
+            if context is not None and context != visit_kind:
+                continue
         conditions = rule.get("all", [])
         if not conditions or not all(_condition_holds(c, fields) for c in conditions):
             continue
@@ -176,7 +210,10 @@ def evaluate_danger(
                 message_hinglish=str(rule["message_hinglish"]),
                 message_en=str(rule["message_en"]),
                 matched_fields=matched,
-                reviewed_by_clinician=danger_rules_reviewed(),
+                reviewed_by_clinician=bool(
+                    rule.get("reviewed_by_clinician", danger_rules_reviewed())
+                ),
+                severity=str(rule.get("severity", "alert")),
             )
         )
     return alerts

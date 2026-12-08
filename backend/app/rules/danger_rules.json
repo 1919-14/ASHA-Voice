@@ -4,7 +4,6 @@
   "rules": [
     {
       "id": "preg_high_bp_headache",
-      "context": "antenatal",
       "all": [
         {
           "field": "bp",
@@ -16,11 +15,12 @@
         }
       ],
       "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
-      "message_en": "Possible danger sign. Please consider referral as per protocol."
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "track": "ANC",
+      "reviewed_by_clinician": false
     },
     {
       "id": "preg_bleeding",
-      "context": "antenatal",
       "all": [
         {
           "field": "symptoms",
@@ -28,11 +28,12 @@
         }
       ],
       "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
-      "message_en": "Possible danger sign. Please consider referral as per protocol."
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "track": "ANC",
+      "reviewed_by_clinician": false
     },
     {
       "id": "newborn_not_feeding_fever",
-      "context": "newborn",
       "all": [
         {
           "field": "symptoms",
@@ -44,11 +45,12 @@
         }
       ],
       "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
-      "message_en": "Possible danger sign. Please consider referral as per protocol."
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "track": "HBNC",
+      "reviewed_by_clinician": false
     },
     {
       "id": "newborn_fast_breathing",
-      "context": "newborn",
       "all": [
         {
           "field": "symptoms",
@@ -56,7 +58,239 @@
         }
       ],
       "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
-      "message_en": "Possible danger sign. Please consider referral as per protocol."
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "track": "HBNC",
+      "reviewed_by_clinician": false
+    },
+    {
+      "id": "anc_high_bp",
+      "track": "ANC",
+      "all": [
+        {
+          "field": "bp",
+          "test": "sys_gte_140_or_dia_gte_90"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "anc_low_hb",
+      "track": "ANC",
+      "all": [
+        {
+          "field": "hb_level",
+          "lt": 7.0
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "anc_severe_headache",
+      "track": "ANC",
+      "all": [
+        {
+          "field": "symptoms",
+          "contains": "headache"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "anc_blurred_vision",
+      "track": "ANC",
+      "all": [
+        {
+          "field": "symptoms",
+          "contains": "blurred_vision"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "anc_bp_swelling",
+      "track": "ANC",
+      "all": [
+        {
+          "field": "bp",
+          "test": "sys_gte_140_or_dia_gte_90"
+        },
+        {
+          "field": "symptoms",
+          "contains": "swelling"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_temp_high",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "temp_c",
+          "gt": 37.5
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_temp_low",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "temp_c",
+          "lt": 35.8
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_fast_breathing_rate",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "breathing_rate",
+          "gte": 60
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_fast_breathing_resp",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "respiratory_rate",
+          "gte": 60
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_not_feeding",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "symptoms",
+          "contains": "not_feeding"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_cord_pus",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "cord_condition",
+          "contains": "pus"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_cord_redness",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "cord_condition",
+          "contains": "redness"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "hbnc_low_birth_weight",
+      "track": "HBNC",
+      "all": [
+        {
+          "field": "baby_weight_kg",
+          "lt": 2.5
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "note",
+      "note": "Low birth weight is a risk note, not an automatic emergency."
+    },
+    {
+      "id": "general_cough_14_days",
+      "track": "GENERAL",
+      "all": [
+        {
+          "field": "cough_days",
+          "gte": 14
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert",
+      "note": "Consider sputum-test referral as per protocol."
+    },
+    {
+      "id": "general_high_bp",
+      "track": "GENERAL",
+      "all": [
+        {
+          "field": "bp",
+          "test": "sys_gte_140_or_dia_gte_90"
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
+    },
+    {
+      "id": "general_high_sugar",
+      "track": "GENERAL",
+      "all": [
+        {
+          "field": "blood_sugar",
+          "gt": 200
+        }
+      ],
+      "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+      "message_en": "Possible danger sign. Please consider referral as per protocol.",
+      "reviewed_by_clinician": false,
+      "severity": "alert"
     }
   ]
 }

@@ -402,4 +402,33 @@ ignore unknown names and missing fields stay absent rather than becoming null ro
   `normal`, `redness` or `pus`; `breastfeeding` is `yes`/`no`; `vaccines_given` is a
   list of short names such as `BCG`, `OPV`, `Hep B`, `Measles`.
 
+## Additive: track-scoped danger alerts (WF-A3)
+
+`POST /api/danger` and the `danger_alerts` in `POST /api/extract` now accept/use an
+optional authoritative `track` (`ANC`, `HBNC`, `GENERAL`). Omitted `/api/danger`
+callers keep the legacy `visit_kind` mapping. Each alert keeps its existing shape and
+adds optional `severity`:
+
+```json
+{
+  "rule_id": "anc_low_hb",
+  "message_hinglish": "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+  "message_en": "Possible danger sign. Please consider referral as per protocol.",
+  "matched_fields": ["hb_level"],
+  "reviewed_by_clinician": false,
+  "severity": "alert"
+}
+```
+
+- Alerts only fire in their own track and only from fields that track collected. A
+  newborn temperature is not checked by an ANC rule; the mother's BP is not checked by
+  a newborn rule.
+- `severity` is `alert` for referral-worthy signs and `note` for the low-birth-weight
+  risk note (birth weight <2.5 kg). A note is never presented as an emergency.
+- Multiple rules may match the same confirmed values (for example high BP plus
+  headache also matches the individual high-BP and headache rules). The API does not
+  hide a real rule to make the list shorter.
+- Every rule has an id and `reviewed_by_clinician: false`. Thresholds are illustrative
+  assumptions, not a validated protocol; see `docs/DECISIONS.md` D-041.
+
 
