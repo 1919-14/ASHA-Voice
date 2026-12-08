@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 
-import { isoToday, type VisitRecord } from "../api/types";
+import { isoToday, type Lang, type VisitRecord } from "../api/types";
+import DueSoon from "../components/DueSoon";
 import type { Copy } from "../i18n";
+import type { Patient } from "../lib/patients";
 import { lastDays, monthToDate } from "../lib/dates";
 import {
   activeDeadlines,
@@ -16,8 +18,11 @@ import {
 
 export interface TrackerProps {
   records: VisitRecord[];
+  patients?: Patient[];
+  lang?: Lang;
   copy: Copy;
   onStartVisit: () => void;
+  onStartPatient?: (patientId: string) => void;
 }
 
 type Preset = "7" | "30" | "month" | "all" | "custom";
@@ -64,7 +69,14 @@ function daysText(deadline: Deadline, copy: Copy): string {
   return `${deadline.daysUntil} ${deadline.daysUntil === 1 ? copy.dayLeft : copy.daysLeft}`;
 }
 
-export default function Tracker({ records, copy, onStartVisit }: TrackerProps) {
+export default function Tracker({
+  records,
+  patients = [],
+  lang = "hinglish",
+  copy,
+  onStartVisit,
+  onStartPatient,
+}: TrackerProps) {
   const today = useMemo(() => isoToday(), []);
   const [preset, setPreset] = useState<Preset>("30");
   const [range, setRange] = useState<DateRange>(() => lastDays(today, 30));
@@ -147,6 +159,16 @@ export default function Tracker({ records, copy, onStartVisit }: TrackerProps) {
           </p>
         )}
       </section>
+
+      <DueSoon
+        patients={patients}
+        records={records}
+        lang={lang}
+        onStartVisit={(patientId) => {
+          if (onStartPatient) onStartPatient(patientId);
+          else onStartVisit();
+        }}
+      />
 
       <div className="tiles">
         <div className="tile">

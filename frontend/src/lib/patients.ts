@@ -427,6 +427,26 @@ export function createMemoryPatientStore(initial: Patient[] = []): PatientStore 
   };
 }
 
+const WORKER_KEY = "asha-voice-worker-id";
+
+/**
+ * A device-local worker key, not a login. It scopes the patient cache to this
+ * browser profile without collecting a name, phone or RCH ID.
+ */
+export function getWorkerId(): string {
+  if (typeof localStorage !== "undefined") {
+    const existing = localStorage.getItem(WORKER_KEY);
+    if (existing) return existing;
+    const created =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? `worker-${crypto.randomUUID()}`
+        : `worker-${Date.now().toString(36)}`;
+    localStorage.setItem(WORKER_KEY, created);
+    return created;
+  }
+  return "worker-local";
+}
+
 let fallback: PatientStore | null = null;
 
 export function getPatientStore(): PatientStore {

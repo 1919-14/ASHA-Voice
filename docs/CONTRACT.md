@@ -448,4 +448,15 @@ of existing records is one-time and assigns them to the first worker profile.
 `rch_id`, `phone`, patient identity and visit links are never sent, logged or included
 in federated reports. Clearing app data deletes them; this is not an encrypted vault.
 
+### Due Soon (WF-C1)
+
+The Tracker shows a device-local **Due Soon** list built from the patient cache and
+saved visits. It needs no network: an offline save changes the list immediately.
+The four ANC windows and the HBNC day windows are illustrative demo schedules,
+mirrored from the `schedule` blocks in `backend/app/data/tracks.json` into
+`frontend/src/data/due_schedules.json`; they are not a validated protocol and the
+UI says “clinician review pending”. A patient without an LMP/DOB anchor is listed as
+unscheduled rather than guessed. The due calculation takes an injectable `today`, so
+it is testable and does not depend on the device clock at module load.
+
 
