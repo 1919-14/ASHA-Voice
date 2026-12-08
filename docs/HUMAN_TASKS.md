@@ -131,11 +131,11 @@ The Groq recording path is mocked in tests. With a key, tick "Cloud speech (Groq
 
 ### H-21: Check the tracker with real visits for one person
 Save a visit with a name, village and next date a few days ahead. Save a second visit for
-the same person before that date with no new date and confirm the deadline stays. Save a
-third on or after the date with no new date and confirm the deadline disappears. Also
-check that a visit missing a village appears under "no next date" rather than being merged
-with the named patient. The unit tests encode this rule; a real set of visits is the
-honest confirmation.
+the same person before that date with no new date and confirm the deadline disappears
+(the newest visit owns the plan). Save a third that sets a new date and confirm only that
+date shows. Also check that a visit missing a village appears under "no next date" rather
+than being merged with the named patient. The unit tests encode this rule; a real set of
+visits is the honest confirmation.
 
 
 ---

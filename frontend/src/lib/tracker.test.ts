@@ -107,7 +107,7 @@ describe("deadline supersession", () => {
     });
   });
 
-  it("keeps an upcoming deadline when an earlier visit gives no new date", () => {
+  it("clears an upcoming deadline when a newer visit gives no new date", () => {
     const deadlines = activeDeadlines(
       [
         visit("a", "2026-12-05", "Sunita", "Rampur", "2026-12-10"),
@@ -115,7 +115,24 @@ describe("deadline supersession", () => {
       ],
       TODAY,
     );
-    expect(deadlines[0]).toMatchObject({ due: "2026-12-10", lastVisit: "2026-12-08" });
+    expect(deadlines).toEqual([]);
+  });
+
+  it("does not show the 9 Dec plan after a same-day repeat visit", () => {
+    const deadlines = activeDeadlines(
+      [
+        {
+          ...visit("scheduled", "2026-12-08", "Sunita", "Rampur", "2026-12-09"),
+          saved_at: "2026-12-08T20:23:00",
+        },
+        {
+          ...visit("repeat", "2026-12-08", "Sunita", "Rampur", null),
+          saved_at: "2026-12-08T21:06:00",
+        },
+      ],
+      TODAY,
+    );
+    expect(deadlines).toEqual([]);
   });
 
   it("clears the old deadline when the deadline visit gives no new date", () => {
