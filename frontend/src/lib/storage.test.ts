@@ -10,6 +10,24 @@ const OPEN_ISSUE = {
   status: "open" as const,
 };
 
+describe("local-only location in a record", () => {
+  it("persists it so the map can be opened later", () => {
+    const location = {
+      lat: 28.6139,
+      lng: 77.209,
+      accuracy_m: 15,
+      captured_at: "2026-12-08T10:00:00.000Z",
+    };
+    const record = buildVisitRecord(
+      { ...initialState(), localLocation: location },
+      null,
+      Date.parse("2026-12-08T10:00:00Z"),
+    );
+
+    expect(record.local_location).toEqual(location);
+  });
+});
+
 describe("open issues in a record", () => {
   it("persists the active list and sends it back as prior", () => {
     const state = { ...initialState(), openIssues: [OPEN_ISSUE] };

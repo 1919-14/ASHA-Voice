@@ -51,6 +51,7 @@ function renderReview(
       onCancel={() => undefined}
       onSaveField={onSaveField}
       onSetNextVisit={onSetNextVisit}
+      onSetLocation={() => undefined}
       onRetry={() => undefined}
       onResolveCondition={() => undefined}
       onRestoreCondition={() => undefined}
