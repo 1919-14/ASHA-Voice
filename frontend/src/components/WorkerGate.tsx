@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import {
   createProfile,
@@ -9,6 +9,7 @@ import {
   wipeLocalData,
   type WorkerProfile,
 } from "../lib/profile";
+import { wakeServer } from "../lib/wake";
 
 type GateMode = "loading" | "setup" | "locked" | "open";
 
@@ -167,6 +168,18 @@ function Lock({
   const [forgot, setForgot] = useState(false);
   const [wipeWord, setWipeWord] = useState("");
   const [wiping, setWiping] = useState(false);
+  const woke = useRef(false);
+
+  // After the lock screen is interactive, nudge a sleeping Space. The timer is
+  // cleared on unmount and never blocks PIN entry or lockout.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (woke.current) return;
+      woke.current = true;
+      void wakeServer();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (remaining <= 0) return;

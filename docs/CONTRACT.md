@@ -508,4 +508,11 @@ IndexedDB store; `postSync` strips it, and it never appears in an API request,
 response, log or federated report. The 4-digit PIN and its PBKDF2 salt/hash live
 in local storage only and are never part of the contract.
 
+### Login wake ping (WF-D3)
+
+After the PIN lock screen renders, the client may send one `GET /api/health` with
+a 5-second timeout and `cache: no-store`. It carries no patient data, is not
+retried, and never blocks PIN entry or lockout. A failure is silent. It starts
+from the lock screen effect, not at module import.
+
 
