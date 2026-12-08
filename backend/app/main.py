@@ -13,11 +13,14 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import (
+    admin,
     answer,
+    auth,
     capabilities,
     danger,
     extract,
@@ -46,7 +49,25 @@ def create_app() -> FastAPI:
             "read-back. Demo only; not medical advice."
         ),
     )
+    origins = [
+        item.strip()
+        for item in os.environ.get(
+            "ASHA_ALLOWED_ORIGINS",
+            "http://localhost:5173,http://localhost:8080,http://127.0.0.1:5173,"
+            "https://localhost,capacitor://localhost",
+        ).split(",")
+        if item.strip()
+    ]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
+    )
+
     app.include_router(health.router, prefix="/api")
+    app.include_router(auth.router, prefix="/api")
+    app.include_router(admin.router, prefix="/api")
     app.include_router(extract.router, prefix="/api")
     app.include_router(answer.router, prefix="/api")
     app.include_router(records.router, prefix="/api")

@@ -7,6 +7,7 @@
  */
 
 import { getStore } from "./db";
+import { getAccount } from "./auth";
 import { getWorkerId } from "./patients";
 
 export interface WorkerProfile {
@@ -167,8 +168,9 @@ export async function createProfile(
 
   const store = getStore();
   const records = await store.all();
+  const owner = getAccount()?.id ?? profile.id;
   for (const record of records) {
-    if (!record.worker_id) await store.save({ ...record, worker_id: profile.id });
+    if (!record.worker_id) await store.save({ ...record, worker_id: owner });
   }
   return profile;
 }

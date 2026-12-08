@@ -22,7 +22,8 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     ASHA_STATIC_DIR=/app/static \
-    ASHA_DB_PATH=/tmp/asha.db
+    ASHA_DB_PATH=/tmp/asha.db \
+    ASHA_REQUIRE_AUTH=1
 
 WORKDIR /app
 

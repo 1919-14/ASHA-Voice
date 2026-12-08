@@ -36,6 +36,9 @@ jobs:
         run: npm ci
 
       - name: Build web app
+        env:
+          # The APK is a shell: HF is the sole backend.
+          VITE_API_BASE: https://vssksn-asha-voice.hf.space
         run: npm run build
 
       - name: Add Android platform

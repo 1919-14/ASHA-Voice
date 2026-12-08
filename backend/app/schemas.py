@@ -529,6 +529,104 @@ class QualityResponse(BaseModel):
     drift: bool = False
 
 
+class AuthRegisterRequest(BaseModel):
+    """POST /api/auth/register."""
+
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def email_shape(cls, value: str) -> str:
+        value = value.strip().lower()
+        if "@" not in value or value.startswith("@") or value.endswith("@"):
+            raise ValueError("must be an email address")
+        return value
+
+
+class AuthLoginRequest(BaseModel):
+    """POST /api/auth/login."""
+
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class UserOut(BaseModel):
+    """The account fields returned to the browser. Never the password hash."""
+
+    id: str
+    email: str
+    created_at: str
+
+
+class AuthResponse(BaseModel):
+    """A short-lived-in-practice Bearer token and the public account."""
+
+    token: str
+    user: UserOut
+
+
+class AdminLoginRequest(BaseModel):
+    """POST /api/admin/login. Credentials live in the server environment."""
+
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class AdminAuthResponse(BaseModel):
+    """A one-time admin Bearer token; no worker account is created."""
+
+    token: str
+    email: str
+
+
+class AdminEvent(BaseModel):
+    """One non-clinical account event."""
+
+    id: int
+    kind: str
+    detail: str = ""
+    created_at: str
+
+
+class AdminRecentEvent(AdminEvent):
+    """The same event, with the account it belongs to."""
+
+    owner_id: str
+    email: str | None = None
+
+
+class AdminAccount(BaseModel):
+    """Account metadata and counts; never records or patient data."""
+
+    id: str
+    email: str
+    created_at: str
+    record_count: int = 0
+    last_record_at: str | None = None
+    active_sessions: int = 0
+    last_session_at: str | None = None
+    last_activity_at: str | None = None
+    recent_events: list[AdminEvent] = Field(default_factory=list)
+
+
+class AdminTotals(BaseModel):
+    accounts: int = 0
+    records: int = 0
+    active_sessions: int = 0
+    events: int = 0
+    events_this_week: int = 0
+
+
+class AdminOverview(BaseModel):
+    """GET /api/admin/overview."""
+
+    generated_at: str
+    totals: AdminTotals
+    accounts: list[AdminAccount] = Field(default_factory=list)
+    recent_events: list[AdminRecentEvent] = Field(default_factory=list)
+
+
 class MetricsResponse(BaseModel):
     records: int
     fields: int

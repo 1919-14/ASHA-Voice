@@ -531,3 +531,45 @@ retried, and never blocks PIN entry or lockout. A failure is silent. It starts
 from the lock screen effect, not at module import.
 
 
+
+## Additive: server accounts (WF-E3)
+
+Records are scoped to a server account. `ASHA_REQUIRE_AUTH=1` is set in the Docker
+and HF images; tests leave it `0` for the legacy unscoped store.
+
+- `POST /api/auth/register`
+  `{"email":"asha@example.com","password":"at-least-8-chars"}` ->
+  `{"token":"opaque","user":{"id":"user_...","email":"...","created_at":"..."}}`.
+  A duplicate email is `409`; the password is stored only as a random-salt scrypt hash.
+- `POST /api/auth/login` with the same body -> the same response, or `401` with one
+  generic message for an unknown email and a wrong password.
+- `GET /api/auth/me` with `Authorization: Bearer <token>` -> the public user.
+- `POST /api/auth/logout` -> `{"ok":true}`; the session token is deleted server-side.
+- Sessions are opaque 32-byte tokens, stored only as SHA-256 digests, and expire after
+  30 days. The token is returned once to the browser and is not a PIN.
+- `/api/records`, `/api/records/sync`, `/api/records/{id}`, `/api/metrics` and
+  `/api/quality` require the Bearer token when auth is required. They filter by the
+  session user, so a client-supplied worker id can never widen the scope.
+
+For local development with the frontend served separately, `ASHA_ALLOWED_ORIGINS` is
+a comma-separated allow-list; the default includes localhost and the Capacitor
+`https://localhost` origin.
+
+## Additive: owner admin panel (/admin)
+
+The admin console is separate from worker accounts and is disabled unless both
+`ASHA_ADMIN_EMAIL` and `ASHA_ADMIN_PASSWORD` are set on the server. Credentials are
+compared in constant time and are never returned. Admin sessions are opaque tokens
+stored only as SHA-256 digests and expire after 12 hours.
+
+- `POST /api/admin/login` `{"email":"...","password":"..."}` ->
+  `{"token":"opaque","email":"..."}`; wrong credentials are `401`, missing
+  configuration is `503`.
+- `GET /api/admin/overview` with `Authorization: Bearer <admin token>` -> totals,
+  account metadata (email, joined, record count, last visit, active sessions) and a
+  recent non-clinical event feed.
+- `POST /api/admin/logout` deletes that admin session.
+
+The overview never selects transcripts, patient names, RCH IDs, precise locations,
+password hashes or record payloads. Activity events carry an account id, event kind,
+a non-clinical count/detail and a timestamp.

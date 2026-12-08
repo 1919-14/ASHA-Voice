@@ -9,6 +9,10 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+# Empty means same-origin (docker compose/HF). Set it to the HF Space URL when
+# this frontend should use HF as its sole backend.
+ARG VITE_API_BASE=
+ENV VITE_API_BASE=$VITE_API_BASE
 RUN npm run build
 
 # ---- runtime stage ----

@@ -16,6 +16,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends
 from pydantic import ValidationError
 
+from app import auth
 from app.schemas import (
     MetricsResponse,
     RecordIn,
@@ -45,8 +46,12 @@ def get_store() -> Store:
 def create_record(
     record: RecordIn,
     store: Annotated[Store, Depends(get_store)],
+    user: Annotated[dict | None, Depends(auth.require_user)],
 ) -> RecordSaved:
-    created = store.save(record.model_dump())
+    owner = user["id"] if user else "legacy"
+    created = store.save(record.model_dump(), owner_id=owner)
+    if created and user is not None:
+        store.log_activity(owner, "record_saved", "One visit record")
     return RecordSaved(id=record.id, created=created)
 
 
@@ -54,10 +59,13 @@ def create_record(
 def sync_records(
     payload: SyncRequest,
     store: Annotated[Store, Depends(get_store)],
+    user: Annotated[dict | None, Depends(auth.require_user)],
 ) -> SyncResponse:
     """Accept what is valid, reject the rest with reasons, never fail the batch."""
     accepted: list[str] = []
     rejected: list[RejectedRecord] = []
+    owner = user["id"] if user else "legacy"
+    created_count = 0
 
     for raw in payload.records:
         try:
@@ -72,9 +80,16 @@ def sync_records(
             )
             continue
 
-        store.save(parsed.model_dump())
+        if store.save(parsed.model_dump(), owner_id=owner):
+            created_count += 1
         accepted.append(parsed.id)
 
+    if created_count and user is not None:
+        store.log_activity(
+            owner,
+            "records_synced",
+            f"{created_count} new record{'s' if created_count != 1 else ''}",
+        )
     return SyncResponse(accepted=accepted, rejected=rejected)
 
 
@@ -83,6 +98,7 @@ def update_record(
     record_id: str,
     update: RecordUpdate,
     store: Annotated[Store, Depends(get_store)],
+    user: Annotated[dict | None, Depends(auth.require_user)],
 ) -> RecordUpdated:
     """Persist an edit made on the records screen."""
     updated = store.update(
@@ -100,16 +116,20 @@ def update_record(
             if update.open_issues is not None
             else None
         ),
+        owner_id=user["id"] if user else "legacy",
     )
+    if updated and user is not None:
+        store.log_activity(user["id"], "record_updated", "Record edited")
     return RecordUpdated(id=record_id, updated=updated)
 
 
 @router.get("/records", response_model=RecordsResponse, response_model_exclude_none=True)
 def list_records(
     store: Annotated[Store, Depends(get_store)],
+    user: Annotated[dict | None, Depends(auth.require_user)],
 ) -> RecordsResponse:
     records: list[StoredRecord] = []
-    for raw in store.records():
+    for raw in store.records(owner_id=user["id"] if user else "legacy"):
         record = StoredRecord.model_validate(raw)
         # Records saved before summaries existed have an empty column. The template
         # is deterministic and local, so fill it here instead of showing a card
@@ -126,8 +146,11 @@ def list_records(
 @router.get("/metrics", response_model=MetricsResponse)
 def metrics(
     store: Annotated[Store, Depends(get_store)],
+    user: Annotated[dict | None, Depends(auth.require_user)],
 ) -> MetricsResponse:
-    return MetricsResponse.model_validate(store.metrics())
+    return MetricsResponse.model_validate(
+        store.metrics(owner_id=user["id"] if user else "legacy")
+    )
 
 
 def _location(location: Any) -> str:
