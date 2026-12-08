@@ -19,6 +19,7 @@ import "./styles/base.css";
 import "./styles/components.css";
 
 import App from "./App";
+import WorkerGate from "./components/WorkerGate";
 
 const container = document.getElementById("root");
 
@@ -28,6 +29,8 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <WorkerGate>
+      <App />
+    </WorkerGate>
   </StrictMode>,
 );

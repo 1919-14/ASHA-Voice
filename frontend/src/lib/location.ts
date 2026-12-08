@@ -35,6 +35,7 @@ export function accuracyLabel(location: LocalLocation): string {
 export function withoutLocalLocation(record: VisitRecord): VisitRecord {
   const copy = { ...record };
   delete copy.local_location;
+  delete copy.worker_id;
   return copy;
 }
 

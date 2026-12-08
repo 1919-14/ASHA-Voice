@@ -38,6 +38,7 @@ import {
   type SpeechFailure,
 } from "./lib/speech";
 import { getStore } from "./lib/db";
+import { loadProfile } from "./lib/profile";
 import { isSharing, reportFor, setSharing } from "./lib/federated";
 import {
   EMPTY_LEARNING,
@@ -122,7 +123,7 @@ export default function App() {
   const [heard, setHeard] = useState("");
   const heardRef = useRef<RecognitionResult[]>([]);
 
-  const store = useMemo(() => getStore(), []);
+  const store = useMemo(() => getStore(loadProfile()?.id), []);
   const patientStore = useMemo(() => getPatientStore(), []);
   const workerId = useMemo(() => getWorkerId(), []);
   /** When the visit began, for the median time per record. */

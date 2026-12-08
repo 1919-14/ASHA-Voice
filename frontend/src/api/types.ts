@@ -260,6 +260,8 @@ export interface LocalLocation {
 
 export interface VisitRecord {
   id: string;
+  /** Device-local worker scope. Stripped from sync like local_location. */
+  worker_id?: string;
   /** WF-B1: device-local patient link; never required by the server. */
   patient_id?: string;
   /** WF-C4: local-only; stripped before every sync payload. */
