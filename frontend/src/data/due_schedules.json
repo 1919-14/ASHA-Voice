@@ -1,0 +1,27 @@
+{
+  "_note": "Mirror of the illustrative schedule keys in backend/app/data/tracks.json. Not a validated clinical protocol; reviewed_by_clinician is false.",
+  "reviewed_by_clinician": false,
+  "ANC": {
+    "anchor": "lmp_date",
+    "unit": "days",
+    "visits": [
+      { "id": "anc_1", "label_en": "ANC visit 1", "label_hinglish": "ANC visit 1", "from": 84, "to": 112 },
+      { "id": "anc_2", "label_en": "ANC visit 2", "label_hinglish": "ANC visit 2", "from": 140, "to": 168 },
+      { "id": "anc_3", "label_en": "ANC visit 3", "label_hinglish": "ANC visit 3", "from": 196, "to": 224 },
+      { "id": "anc_4", "label_en": "ANC visit 4", "label_hinglish": "ANC visit 4", "from": 252, "to": 280 }
+    ]
+  },
+  "HBNC": {
+    "anchor": "dob",
+    "unit": "days",
+    "visits": [
+      { "id": "hbnc_1", "label_en": "HBNC day 1", "label_hinglish": "HBNC din 1", "from": 0, "to": 2 },
+      { "id": "hbnc_3", "label_en": "HBNC day 3", "label_hinglish": "HBNC din 3", "from": 2, "to": 4 },
+      { "id": "hbnc_7", "label_en": "HBNC day 7", "label_hinglish": "HBNC din 7", "from": 6, "to": 8 },
+      { "id": "hbnc_14", "label_en": "HBNC day 14", "label_hinglish": "HBNC din 14", "from": 13, "to": 15 },
+      { "id": "hbnc_21", "label_en": "HBNC day 21", "label_hinglish": "HBNC din 21", "from": 20, "to": 22 },
+      { "id": "hbnc_28", "label_en": "HBNC day 28", "label_hinglish": "HBNC din 28", "from": 27, "to": 29 },
+      { "id": "hbnc_42", "label_en": "HBNC day 42", "label_hinglish": "HBNC din 42", "from": 41, "to": 43 }
+    ]
+  }
+}

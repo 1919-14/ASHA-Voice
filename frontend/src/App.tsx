@@ -56,6 +56,16 @@ import {
   transcriptExport,
 } from "./lib/storage";
 import { sessionMetrics } from "./lib/metrics";
+import {
+  createPatient,
+  findForInput,
+  getPatientStore,
+  getWorkerId,
+  inputFromVisit,
+  mergePatient,
+  migratePatients,
+  type Patient,
+} from "./lib/patients";
 import { buildPriorVisitLine } from "./lib/priorVisit";
 import { syncQueue } from "./lib/sync";
 import type { TranscriptExport } from "./lib/storage";
@@ -112,11 +122,14 @@ export default function App() {
   const heardRef = useRef<RecognitionResult[]>([]);
 
   const store = useMemo(() => getStore(), []);
+  const patientStore = useMemo(() => getPatientStore(), []);
+  const workerId = useMemo(() => getWorkerId(), []);
   /** When the visit began, for the median time per record. */
   const visitStartedAt = useRef<number | null>(null);
 
   const [view, setView] = useState<View>("visit");
   const [localRecords, setLocalRecords] = useState<VisitRecord[]>([]);
+  const [patients, setPatients] = useState<Patient[]>([]);
   const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
   const [serverMetricsError, setServerMetricsError] = useState(false);
   const [serverQuality, setServerQuality] = useState<QualityResponse | null>(null);
@@ -214,10 +227,39 @@ export default function App() {
     }
   }, [store]);
 
-  // Reload the list whenever the screens or the flow could have changed it.
+  /**
+   * Load the device-local patient cache. The one-time migration only runs when
+   * there is no cache yet, so an explicit patient edit is never overwritten by
+   * old visit records.
+   */
+  const refreshPatients = useCallback(async () => {
+    try {
+      let rows = await patientStore.all(workerId);
+      if (rows.length === 0) {
+        const records = await store.all();
+        if (records.length > 0) {
+          const migrated = migratePatients(records, workerId);
+          for (const patient of migrated.patients) await patientStore.save(patient);
+          for (const record of records) {
+            const patientId = migrated.byRecord.get(record.id);
+            if (patientId && record.patient_id !== patientId) {
+              await store.save({ ...record, patient_id: patientId });
+            }
+          }
+          rows = migrated.patients;
+        }
+      }
+      setPatients(rows);
+    } catch {
+      setPatients([]);
+    }
+  }, [patientStore, store, workerId]);
+
+  // Reload the lists whenever the screens or the flow could have changed them.
   useEffect(() => {
     void refreshLocal();
-  }, [refreshLocal, view, state.phase]);
+    void refreshPatients();
+  }, [refreshLocal, refreshPatients, view, state.phase]);
 
   useEffect(() => {
     if (view !== "metrics") return;
@@ -490,6 +532,28 @@ export default function App() {
         // Saving must never wait on the summary.
       }
 
+      // B1: link this visit to a local patient on a unique match, or create a
+      // patient when name and village are present. Ambiguous names are left
+      // unlinked rather than guessed.
+      try {
+        const known = await patientStore.all(workerId);
+        const match = findForInput(known, inputFromVisit(record), workerId);
+        if (match.kind === "one") {
+          const existing = match.patients[0]!;
+          const updated = mergePatient(existing, inputFromVisit(record), record.saved_at);
+          await patientStore.save(updated);
+          record.patient_id = updated.id;
+        } else if (match.kind === "none") {
+          const created = createPatient(inputFromVisit(record), workerId, record.saved_at);
+          if (created) {
+            await patientStore.save(created);
+            record.patient_id = created.id;
+          }
+        }
+      } catch {
+        // A patient-cache failure must not lose the visit itself.
+      }
+
       try {
         await store.save(record);
         await store.enqueue({ id: record.id, queued_at: record.saved_at });
@@ -521,7 +585,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [state.phase, store, syncNow]);
+  }, [state.phase, store, patientStore, workerId, syncNow, refreshPatients]);
 
   /* ---------- records ---------- */
 
@@ -828,8 +892,11 @@ export default function App() {
     content = (
       <Tracker
         records={localRecords}
+        patients={patients}
+        lang={state.lang}
         copy={copy}
         onStartVisit={() => setView("visit")}
+        onStartPatient={() => setView("visit")}
       />
     );
   }
