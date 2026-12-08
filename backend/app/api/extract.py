@@ -241,6 +241,14 @@ def extract_response(
                 llm_status = outcome.status
                 if outcome.status == "ok":
                     candidates = merge_candidates(candidates, outcome.values)
+                    # The model is another source, not an exemption from the track
+                    # boundary: a fluent newline can otherwise reintroduce the
+                    # mother's BP into a newborn visit after the rules were filtered.
+                    candidates = {
+                        name: candidate
+                        for name, candidate in candidates.items()
+                        if name in allowed
+                    }
                     engine = "rules+llm"
                     scored = score_all(candidates)
     elif provider is not None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from app.llm.provider import LlmOutcome
 from app.main import create_app
 from app.nlp.router import allowed_fields, classify, track_for_visit_kind
 
@@ -209,3 +210,28 @@ def test_ambiguous_note_with_no_fields_still_asks_track() -> None:
     assert payload["fields"] == []
     assert payload["meta"]["track_reason"] == "track_ambiguous"
     assert [item["field"] for item in payload["readback_plan"]] == ["track"]
+
+
+def test_llm_cannot_reintroduce_fields_from_another_track(monkeypatch) -> None:
+    class FakeProvider:
+        def extract(self, transcript: str, *, today: object, lang: str) -> LlmOutcome:
+            return LlmOutcome(
+                status="ok",
+                values={
+                    "bp": {"sys": 150, "dia": 100},
+                    "pregnancy_months": 7,
+                },
+            )
+
+    monkeypatch.setattr("app.api.extract.get_llm", lambda: FakeProvider())
+    payload = _extract(
+        {"transcript": "bachcha 10 din ka hai", "today": "2026-12-08"}
+    )
+
+    assert payload["meta"]["track"] == "HBNC"
+    assert payload["meta"]["engine"] == "rules+llm"
+    names = {field["name"] for field in payload["fields"]}
+    assert "baby_age_days" in names
+    assert "bp" not in names
+    assert "pregnancy_months" not in names
+    assert "bp" not in {item["field"] for item in payload["readback_plan"]}
