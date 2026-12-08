@@ -499,4 +499,11 @@ URL with no embedded map and no API key; opening it discloses the coordinate to
 Google. Permission denial or an unsupported browser leaves the form and address
 usable.
 
+### Worker scope (WF-D1)
+
+Records may carry a device-local `worker_id`. It is used only to filter the local
+IndexedDB store; `postSync` strips it, and it never appears in an API request,
+response, log or federated report. The 4-digit PIN and its PBKDF2 salt/hash live
+in local storage only and are never part of the contract.
+
 

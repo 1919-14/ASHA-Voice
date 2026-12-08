@@ -181,11 +181,47 @@ export function createMemoryStore(): RecordStore {
 
 let fallbackStore: RecordStore | null = null;
 
+/**
+ * Scope a store to one local worker. Old records without a worker are excluded
+ * until the first-profile migration assigns them; they are never shown to a
+ * second worker.
+ */
+function scopedStore(base: RecordStore, workerId: string): RecordStore {
+  const own = (record: VisitRecord) => record.worker_id === workerId;
+  return {
+    save(record) {
+      return base.save({ ...record, worker_id: workerId });
+    },
+    async all() {
+      return (await base.all()).filter(own);
+    },
+    async pending() {
+      return (await base.pending()).filter(own);
+    },
+    markSynced(ids) {
+      return base.markSynced(ids);
+    },
+    markRejected(id, reasons) {
+      return base.markRejected(id, reasons);
+    },
+    enqueue(item) {
+      return base.enqueue(item);
+    },
+    async queue() {
+      const ids = new Set((await base.all()).filter(own).map((record) => record.id));
+      return (await base.queue()).filter((item) => ids.has(item.id));
+    },
+    dequeue(ids) {
+      return base.dequeue(ids);
+    },
+  };
+}
+
 /** The store the app uses: IndexedDB if present, memory otherwise. */
-export function getStore(): RecordStore {
-  if (typeof indexedDB === "undefined") {
-    fallbackStore ??= createMemoryStore();
-    return fallbackStore;
-  }
-  return createIndexedDbStore();
+export function getStore(workerId?: string): RecordStore {
+  const base =
+    typeof indexedDB === "undefined"
+      ? (fallbackStore ??= createMemoryStore())
+      : createIndexedDbStore();
+  return workerId ? scopedStore(base, workerId) : base;
 }

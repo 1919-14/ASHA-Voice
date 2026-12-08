@@ -7,6 +7,7 @@
 
 import type { PriorVisit, VisitRecord } from "../api/types";
 import type { VisitState } from "../state/visitMachine";
+import { getWorkerId } from "./patients";
 
 const DEBUG_KEY = "asha:debug";
 
@@ -50,6 +51,7 @@ export function buildVisitRecord(
 ): VisitRecord {
   return {
     id: newRecordId(now),
+    worker_id: getWorkerId(),
     saved_at: new Date(now).toISOString(),
     ...(state.localLocation ? { local_location: state.localLocation } : {}),
     visit_kind: state.visitKind,

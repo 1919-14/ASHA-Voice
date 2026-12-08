@@ -336,3 +336,11 @@ during the build.
 - **Limits:** no diagnosis, no severity triage beyond `alert`/`note`, no guarantee that 108 is available, and no official-programme claim.
 - **Tests:** `backend/tests/test_danger_tracks.py` covers below/at/above for every numeric boundary, wrong-track non-firing, the low-birth-weight note, and unreviewed alerts; existing danger/API tests were updated for the now-scoped duplicate alerts.
 
+## D-042: The worker profile and PIN are a convenience lock, not security (WF-D1)
+- **Context:** a shared sub-centre phone can expose every stored visit. A local profile and PIN reduce casual exposure, but a 4-digit PIN and unencrypted browser storage cannot protect against someone with the unlocked phone or developer tools.
+- **Decision:** first run creates a device-local profile (name, mobile, village, sub-centre) and a 4-digit PIN. Only a random-salt PBKDF2-SHA-256 hash is stored; the PIN is never stored, logged or sent. Later opens require the PIN. Attempts 3, 4, 5… add growing waits up to 15 minutes.
+- **Scoping:** visits carry a local `worker_id`, and the app reads records through a worker-scoped store. Patients were already worker-scoped. Records created before the profile existed are assigned to the first profile, never deleted. The worker id and location are stripped from sync.
+- **Forgot PIN:** there is no reset. The only path is a two-step, typed **MITAO** confirmation that wipes local records, patients, profile and PIN. It never touches the server and never happens silently.
+- **Honest wording:** the setup and lock screens say the PIN is a convenience lock, the prototype data is not encrypted at rest, and this is not a server account.
+- **Tests:** `frontend/src/lib/profile.test.ts` (hash/verify, delays, migration, scoping, no local fields on the wire) and `frontend/src/components/WorkerGate.test.tsx` (setup, wrong/correct PIN, typed wipe confirmation).
+
