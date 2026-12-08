@@ -73,12 +73,14 @@ recognition errors at three noise levels, three systems side by side, thresholds
 a development half and then frozen before the test half was run once. The numbers,
 including where they miss the Round 1 targets, are in `docs/EVAL_RESULTS.md`:
 
-- silent error — a wrong field never read back — **11.8%** with the gate against
-  **44.2%** for plain dictation;
-- **3.23** read-backs per visit, none over the cap of four;
-- field accuracy **55.8% → 84.7%**;
-- danger-case recall **91.7%**, above the 90% target, because the rules are re-run on the
+- silent error — a wrong field never read back — **12.0%** with the gate against
+  **40.5%** for plain dictation;
+- **3.62** read-backs per visit, none over the cap of four;
+- field accuracy **59.5% → 85.0%**;
+- danger-case recall **100.0%** on 39 scripted cases, because the rules are re-run on the
   confirmed values before a visit is saved.
+- ANC is the weakest track at **14.4%** silent error (HBNC 11.9%, GENERAL 9.2%); that
+  table is kept visible rather than hidden in the overall average.
 
 All of it is simulated: not a field study, not real recogniser accuracy.
 
@@ -87,8 +89,8 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 | Change | Evidence |
 |---|---|
 | Names and villages match the way people actually say them: phonetic key, then n-gram Dice, then fuzzy, with Devanagari resolving to the canonical demo values | 84.4% → 97.5% on 397 generated variants, 0 of 31 function words matched (`docs/NLP_RESULTS.md`, `python -m eval.nlp_variants`) |
-| The confidence score is calibrated, so "0.85" is not a fake probability | ECE 12.72% → 8.71% on the test split (`docs/EVAL_RESULTS.md`, `python -m eval.calibration`) |
-| The gate's risk is reported with an interval and a figure, not one number | 2.24 read-backs/visit, 11.4% residual silent error, 95% CI 9.2–13.5% (`docs/figs/risk_coverage.svg`) |
+| The confidence score is calibrated, so "0.85" is not a fake probability | ECE 20.51% → 6.87% on the test split (`docs/EVAL_RESULTS.md`, `python -m eval.calibration`) |
+| The gate's risk is reported with an interval and a figure, not one number | 2.52 read-backs/visit, 17.5% residual silent error, 95% CI 15.7–19.2% (`docs/figs/risk_coverage.svg`) |
 | Every read-back explains itself in one Hinglish and one English sentence, spoken only on **Kyun?** | `docs/CONTRACT.md`, D-025 |
 | A change since the patient's last visit is shown as a quiet notice, never as a danger alert | `docs/CONTRACT.md`, D-027, `backend/tests/test_trends.py` |
 | The one-page HOD brief is generated from the result files, so it cannot drift | `docs/HOD_BRIEF.md`, `python -m eval.hod_brief` |
@@ -135,6 +137,28 @@ forever while still allowing an early visit. Identity is deliberately conservati
 normalised full name **and** village must both match, so "Sunita, Rampur" and "Sunita,
 Sitapur" are two people, and a missing name or village is never merged with anyone. See
 D-040 and `docs/CONTRACT.md`.
+
+### Register summary, milestones and failed notes
+
+The Tracker opens a **register-style summary** built only from this phone's patients and
+visits: pregnant women with EDD, last BP/Hb/ANC and a high-risk flag; newborns with birth
+weight, delivery place and HBNC done/due. Missing values are dashes, the print layout is
+A4 landscape with repeating headers, and the CSV escapes quotes, commas and newlines and
+prefixes leading `= + - @` so a spreadsheet cannot evaluate a name. It is explicitly
+**not** an official RCH/NHM register. `frontend/src/lib/anmSummary.test.ts`.
+
+The same tab shows this calendar month's **workflow milestones** for ANC visits,
+institutional delivery, HBNC visits and immunisation entries, counted from stored visits.
+Every amount is `null` and every source is empty in
+`backend/app/data/incentives.json`; no money is rendered until a human supplies a sourced
+figure, and the UI says these are not entitlements or earnings estimates.
+`frontend/src/lib/milestones.test.ts`.
+
+If extraction fails, the exact raw note stays in an IndexedDB **needs review** tray with
+retry and delete. That path makes no server call. When the API is unreachable, a tiny
+digit-only fallback reads BP, weight, temperature, baby age, Hb and pregnancy months,
+marks every result amber with `offline_lite`, and says **Offline, limited**; the real
+server result replaces it and duplicates are removed. `frontend/src/lib/offlineLite.test.ts`.
 
 ## Feature update: the visit explains itself, and remembers the last one
 
@@ -349,9 +373,9 @@ with exactly what the recogniser returned.
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 817 passed, 1 skipped
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 1048 passed, 1 skipped
 cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine
-cd frontend && npm test                                    # 235 passed
+cd frontend && npm test                                    # 360 passed
 python scripts/stress_test.py --requests 2000 --concurrency 48  # see docs/STRESS_TEST_REPORT.md
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
@@ -438,8 +462,12 @@ a deliberately limited digit-only fallback reads BP, weight, temperature, baby a
 and pregnancy months. Every fallback field is amber with `offline_lite`, must be read
 back, and is replaced by the server result when it returns. It is **not** full offline
 extraction and does not parse free text; the app says "Offline, limited" while it is in
-use. That limitation is stated here, in the demo, and on the deck rather than left for a
-judge to discover.
+use. If browser recognition is unavailable or fails, a **local audio queue** can record a
+short clip and keep it only in IndexedDB; it is never uploaded automatically. Deletion
+removes the blob, with no key it stays manual-review only, and cloud transcription needs
+both the existing key and a per-clip consent tick. Audio is not in the visit sync, logs,
+federated payloads or service-worker precache. That limitation is stated here, in the
+demo, and on the deck rather than left for a judge to discover.
 
 ## Where this goes next
 

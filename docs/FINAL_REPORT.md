@@ -43,21 +43,22 @@ Test half of the evaluation, all noise levels:
 
 | system | silent error | accuracy before → after | read-backs/visit |
 |---|---|---|---|
-| plain dictation | 44.2% | 55.8% → 55.8% | 0.00 |
-| **the gate** | **11.8%** | 55.8% → **84.7%** | 3.23 |
-| read everything back | 10.1% | 55.8% → 85.9% | 4.04 |
+| plain dictation | 40.5% | 59.5% → 59.5% | 0.00 |
+| **the gate** | **12.0%** | 59.5% → **85.0%** | 3.62 |
+| read everything back | 6.6% | 59.5% → 90.2% | 4.60 |
 
 Targets: silent error at most half of plain — met; four or fewer read-backs — met;
-danger-case recall at least 90% — **met at 91.7%**, because the rules are re-run on the
-confirmed values before a visit is saved (#116, fixed in D-019).
+danger-case recall at least 90% — **met at 100.0% on 39 cases**, because the rules are re-run
+on the confirmed values before a visit is saved (#116, fixed in D-019).
 
-These are **simulated** recognition errors on 60 scripted utterances with a simulated
-worker. They are not field results and not recogniser accuracy.
+These are **simulated** recognition errors on 180 track-aware utterances with a simulated
+worker. They are not field results and not recogniser accuracy. ANC is the weakest track
+at 14.4% silent error; `docs/EVAL_RESULTS.md` keeps that visible.
 
 ## Verification actually run
 
-- Backend: **347 passed, 1 skipped**; `ruff` clean.
-- Frontend: **122 passed**; `eslint` and `tsc` clean.
+- Backend: **1048 passed, 1 skipped**; `ruff` clean.
+- Frontend: **360 passed**; `eslint` and `tsc` clean.
 - Clean clone: `CLEAN_START_OK`, health and home page through nginx on 8080.
 - Offline visit: pending shown, server count unchanged, then synced (A4.1).
 - Metrics: session and server totals identical to a hand count (A4.2).
@@ -97,7 +98,7 @@ All in `docs/DECISIONS.md`; the ones that shape the product:
 ```bash
 docker compose up --build                                  # app on :8080
 bash scripts/clean_start_test.sh                           # CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q    # 347 passed, 1 skipped
-cd frontend && npm test                                    # 122 passed
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q    # 1048 passed, 1 skipped
+cd frontend && npm test                                    # 360 passed
 docker compose run --rm api python -m eval.run             # eval tables
 ```

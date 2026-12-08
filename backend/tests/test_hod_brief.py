@@ -14,5 +14,12 @@ def test_every_quoted_figure_is_found() -> None:
     assert values["gate_silent"].endswith("%") is False  # the template adds it
     page = render(values)
     assert "%" in page and "%%" not in page
-    for key in ("gate_silent", "gate_accuracy", "coverage_error", "danger"):
+    for key in (
+        "gate_silent",
+        "gate_accuracy",
+        "coverage_error",
+        "budget_random",
+        "budget_lowest",
+        "danger",
+    ):
         assert values[key]

@@ -23,14 +23,14 @@ field turns amber and is read back.
 
 | Contribution | Result | Source of the number |
 |---|---|---|
-| Selective verification beats plain dictation and is cheaper than reading back everything | silent error 11.8% against 44.2% plain, at 3.23 read-backs per visit (read-all: 10.1% at 4.04, 16.7% of visits over the cap) | `docs/EVAL_RESULTS.md`, simulated test split |
-| Accuracy after the read-backs | 84.7% from 55.8% before | `docs/EVAL_RESULTS.md` |
-| Calibration is reported honestly, with an interval | gate leaves 11.4% residual silent error at 2.24 read-backs, 95% CI 9.2%-13.5%; lowest-confidence-first at budget four reaches 3.4% against 4.4% random | `docs/EVAL_RESULTS.md`, `docs/figs/risk_coverage.svg` |
-| Danger rules fire on the saved values | 91.7% recall on 24 scripted danger cases | `docs/EVAL_RESULTS.md` |
+| Selective verification beats plain dictation and is cheaper than reading back everything | silent error 12.0% against 40.5% plain, at 3.62 read-backs per visit (read-all: 6.6% at 4.60, 47.0% of visits over the cap) | `docs/EVAL_RESULTS.md`, simulated test split |
+| Accuracy after the read-backs | 85.0% from 59.5% before | `docs/EVAL_RESULTS.md` |
+| Calibration is reported honestly, with an interval | gate leaves 17.5% residual silent error at 2.52 read-backs, 95% CI 15.7%-19.2%; lowest-confidence-first at budget four reaches 8.6% against 10.2% random | `docs/EVAL_RESULTS.md`, `docs/figs/risk_coverage.svg` |
+| Danger rules fire on the saved values | 100.0% recall on 39 scripted danger cases | `docs/EVAL_RESULTS.md` |
 | Names survive how people actually speak them (titles, kin, visit context) | 1675 of 1675 generated named cases, no title or kin word taken as a patient | `docs/NLP_RESULTS.md`, `backend/tests/test_person_names.py` |
 | Spelling and script variation no longer defeats matching | 84.4% -> 97.0% on 397 generated variants, 0.0% false matches on 31 negatives | `docs/NLP_RESULTS.md`, `backend/eval/nlp_variants.py` |
 | The owner's real sentences | 11/11 fully correct, rules only (no key) | `docs/MESSY_TRANSCRIPTS.md` |
-| Regressions are pinned | 84 messy transcripts and 60 simulated utterances in the suite | `backend/tests/fixtures/`, `docs/EVAL_RESULTS.md` |
+| Regressions are pinned | 84 messy transcripts and 180 simulated utterances in the suite | `backend/tests/fixtures/`, `docs/EVAL_RESULTS.md` |
 
 ## What is simulated, and what that means
 
@@ -41,7 +41,7 @@ field turns amber and is read back.
   10, which is an assumption, not an observation.
 - The lexicon is a demo list of names and villages; matching is measured against
   it, not against a district's population.
-- The dataset is 60 scripted utterances. The intervals reflect that
+- The dataset is 180 scripted utterances. The intervals reflect that
   size and say so instead of hiding it.
 
 ## Areas worth verifying next

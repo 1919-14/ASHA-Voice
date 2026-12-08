@@ -33,8 +33,8 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 
 ## 2. Tests (minimums)
 
-- [x] Backend: at least 100 tests → **347 passed, 1 skipped** (`pytest -q` in `backend/`)
-- [x] Frontend: at least 25 tests → **122 passed** (`npm test` in `frontend/`)
+- [x] Backend: at least 100 tests → **1048 passed, 1 skipped** (`pytest -q` in `backend/`)
+- [x] Frontend: at least 25 tests → **360 passed** (`npm test` in `frontend/`)
 - [x] Reducer: every state transition has a test → 42 tests in `visitMachine.test.ts`,
       each guarded action also tested from a phase where it must be ignored
 - [x] Sample utterances a, b, c pass end to end (backend API tests, and again through

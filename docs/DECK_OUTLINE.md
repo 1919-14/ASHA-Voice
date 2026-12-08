@@ -18,8 +18,8 @@ sections). Numbers below come from `docs/EVAL_RESULTS.md`; do not add any others
   correction, seeded danger rules, offline save with a sync queue, records and metrics
   tabs, and a reproducible evaluation.
 
-**One number for this slide:** silent error — a wrong field never questioned — 44.2%
-plain dictation against **11.8%** with the gate, on the simulated test set.
+**One number for this slide:** silent error — a wrong field never questioned — 40.5%
+plain dictation against **12.0%** with the gate, on the simulated test set.
 
 ## 2. Who it is for, and how many
 
@@ -43,8 +43,10 @@ device, and it is not clinically validated.
 | Groq API (optional) | Model extraction, cloud speech, summaries | Off without a key; rules and the browser recogniser carry the demo; swappable provider |
 | Wispr Flow | Build tool and evaluation baseline only | Not a runtime dependency; the app runs without it |
 
-**State the boundary plainly:** offline means **saving and the sync queue**. Extraction
-runs on our backend, so a visit is entered with a connection and saved without one.
+**State the boundary plainly:** offline normally means **saving and the sync queue**.
+Extraction runs on our backend. A limited digit-only fallback covers six measurements
+when the API is unreachable, every fallback value is read back, and it is **not** full
+offline extraction.
 
 ## 4. Launch plan
 
@@ -60,8 +62,9 @@ runs on our backend, so a visit is entered with a connection and saved without o
 - **The gate in one diagram:** extract → score per field (transcript evidence,
   alternatives, plausibility, numeral penalty) → green accepted, amber/red read back,
   cap four → red can never be saved unconfirmed.
-- **Evaluation method and limits:** 60 scripted utterances, seed 42, 30/30 dev/test,
-  simulated recognition errors at three noise levels, simulated worker. Danger-case recall
-  is 91.7%, because the rules are re-run on the confirmed values before saving.
-- **Test evidence:** 347 backend tests, 122 frontend tests, clean-clone start,
+- **Evaluation method and limits:** 180 scripted track-aware utterances, seed 42, 90/90
+  dev/test, simulated recognition errors at three noise levels, simulated worker. Danger
+  recall is 100.0% on 39 scripted cases because the rules are re-run on the confirmed
+  values before saving. ANC is the weakest track at 14.4% silent error.
+- **Test evidence:** 1048 backend tests (1 skipped), 360 frontend tests, clean-clone start,
   `CLEAN_START_OK`.

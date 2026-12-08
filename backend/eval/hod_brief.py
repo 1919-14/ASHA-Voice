@@ -66,6 +66,11 @@ def numbers() -> dict[str, str]:
         evaluation,
         "the risk-coverage conclusion",
     )
+    budget = _must(
+        r"\| 4 \| ([\d.]+)% \| ([\d.]+)% \|",
+        evaluation,
+        "the four-read-back risk-coverage row",
+    )
     danger = _must(
         r"Danger recall at least 90%: \*\*([\d.]+)%\*\* on (\d+) scripted",
         evaluation,
@@ -117,6 +122,8 @@ def numbers() -> dict[str, str]:
         "coverage_error": coverage.group(2),
         "coverage_low": coverage.group(3),
         "coverage_high": coverage.group(4),
+        "budget_random": _pct(budget.group(1)),
+        "budget_lowest": _pct(budget.group(2)),
         "danger": _pct(danger.group(1)),
         "danger_cases": danger.group(2),
         "dataset": dataset.group(1),
@@ -156,7 +163,7 @@ def _table(n: dict[str, str]) -> str:
             f"gate leaves {n['coverage_error']}% residual silent error at "
             f"{n['coverage_readbacks']} read-backs, 95% CI {n['coverage_low']}%"
             f"-{n['coverage_high']}%; lowest-confidence-first at budget four "
-            "reaches 3.4% against 4.4% random",
+            f"reaches {n['budget_lowest']}% against {n['budget_random']}% random",
             "`docs/EVAL_RESULTS.md`, `docs/figs/risk_coverage.svg`",
         ),
         (

@@ -361,15 +361,64 @@ and a 390px layout checked by `scripts/browser_check.mjs transparency`.
 > next time that spelling is a hint. The model is optional and can never override a rule
 > or save an unconfirmed red field."
 
-## 15. Honest limits
+## 15. Workflow layer (finale)
 
-- The accuracy/risk numbers come from 60 scripted utterances and simulated recognition
-  noise. They are not a field study.
+**Care tracks.** `app/nlp/router.py` chooses `ANC`, `HBNC` or `GENERAL` from an explicit
+prior-track hint, then a field anchor, then weighted trigger phrases. The active track
+limits which clinical fields the extractor may return; identity fields are shared, so a
+mother's BP never appears on a newborn HBNC record and a baby's weight never appears on
+an ANC record. The bridge in `track_for_visit_kind()` keeps old `antenatal`/`newborn`
+records readable. Every response carries `meta.track` and `meta.track_reason`.
+
+**Patients and visits.** `frontend/src/lib/patients.ts` keeps a local patient store
+separate from visits. A visit links to a patient only on a unique normalised name plus
+village match; an ambiguous match is left unlinked rather than guessed. The first profile
+migration assigns old worker records without exposing them to a second signed-in worker.
+The Tracker uses the same conservative identity rule for its deadline list.
+
+**Due Soon.** Deadlines are derived windows from LMP/DOB, not saved appointments. ANC and
+HBNC windows come from the schedule data; a new saved `next_visit` is a separate source
+and always wins. The visit that reaches a past deadline retires it.
+
+**Register summary and milestones.** `frontend/src/lib/anmSummary.ts` groups device-local
+patients and visits into pregnant/newborn rows. It never calls the API, shows missing
+values as dashes, and emits CSV with stable columns and formula-injection escaping.
+`frontend/src/lib/milestones.ts` counts calendar-month ANC, institutional delivery, HBNC
+(6, or 7 after caesarean) and immunisation entries. Money is rendered only when both
+`amount_inr` and `source` are present; the shipped data has neither.
+
+**Failed notes and offline-lite.** A failed extraction writes the exact transcript to an
+IndexedDB `failed` store scoped to the worker, with retry/delete in Records; that path
+makes no server call. An unreachable API (network or 5xx only) may use the digit-only
+`frontend/src/lib/offlineLite.ts`: six fields, all amber with `offline_lite`, all read
+back. A later server response replaces those values and reasons, deduplicated by name.
+
+**Local audio queue.** When browser recognition is unavailable or fails, `AudioQueue`
+records a short clip through the existing MediaRecorder path and stores it in a separate
+`asha-voice-audio` IndexedDB database, scoped to the worker. The visit store, sync queue,
+logs, federated payloads and PWA precache never see the blob. Deletion removes the blob
+and row. Cloud transcription is a per-clip action that requires both the existing `stt`
+capability and a consent tick; without that it is manual-review only. A successful
+transcription deletes the clip before extraction starts.
+
+**PWA cache.** `vite-plugin-pwa` precaches the shell and hashed assets only. Patient
+records, failed notes, audio clips and API responses are not in the service worker cache. The update banner appears when a new build is available; the worker opts in.
+
+**Admin console.** `/admin` is a separate app shell with its own environment credentials
+and session table (12-hour sessions). Its overview is metadata only: counts and recent
+activity, never transcripts, names, locations or RCH IDs.
+
+## 16. Honest limits
+
+- The accuracy/risk numbers come from 180 scripted, track-aware utterances and simulated
+  recognition noise. They are not a field study.
 - BENCH-1 has a recorder and scorer but **no human recordings**, so there is no WER yet.
 - The tagger is weak on hand-written messy text and is deliberately confined to the
   cascade's missing-name path.
 - FED-2 is a simulation with a k threshold, not secure aggregation.
-- Extraction needs the API container; **offline** covers saving and sync, not extraction.
+- Extraction needs the API container; **offline** normally covers saving and sync. The
+  digit-only fallback is limited to six measurements, every fallback field is read back,
+  and it is not full offline extraction.
 - Danger rules are illustrative demo rules, not clinical guidance.
 - Dynamic measurements are single-valued per visit today: “BP 140/100, then 150/90” keeps
   the first reading. Repeated/time-series readings need an explicit representation.

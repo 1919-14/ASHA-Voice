@@ -41,3 +41,6 @@ The demo already has working email/password auth, account-scoped records, the ph
 layout, the owner activity overview and an updated APK. These items are production
 hardening, not fixes for the current workflow. Do not start them ahead of the remaining
 tracked tickets.
+
+- **F3 local audio queue.** Delivered; see Q-007 for the local-only retention and consent
+  boundary.

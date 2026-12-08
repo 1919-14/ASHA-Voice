@@ -154,3 +154,34 @@ honestly, not show cached patient data. Deploy a new build and reopen: the **Upd
 karein** banner should appear; tap it and confirm the new asset hash is served. Record
 the phone model and Chrome version. This is a manual check because jsdom has no service
 worker.
+
+### H-23: Supply an official milestone amount and source
+Every `amount_inr` in `backend/app/data/incentives.json` is `null` and every `source` is
+empty, so the app shows no money. If a supervisor supplies an official figure and a
+written source, enter both, mirror the change in `frontend/src/data/incentives.json`, and
+have the supervisor confirm it before a build. Do not add an amount without a source;
+the app calls these workflow milestones, not an entitlement or earnings estimate.
+
+### H-24: Check the register summary against a paper register
+On a phone, open **Tracker → ANM register summary**. Confirm the pregnant/newborn grouping
+matches what the ANM expects, that a missing value is shown as `—`, and that **Print**
+does not clip a wide table (A4 landscape). Download the CSV and open it in a spreadsheet:
+names with commas/quotes must stay in one cell, and a name beginning `=` must not run as
+a formula. The summary is deliberately not an official RCH/NHM format.
+
+### H-25: Try a failed note and the limited offline fallback
+With the API unreachable, submit a note. If it contains only BP/weight/temperature/baby
+age/Hb/pregnancy months, the review screen must say **Offline, limited** and every field
+must be amber; restore the API and confirm the server replaces it without duplicate
+fields. For free text with no digits, check the exact note appears under **Notes needing
+review** in Records and that retry and delete work. This path is not full offline
+extraction and stores text, not audio.
+
+### H-26: Check the local audio queue on a phone
+With browser speech recognition blocked, tap **Record** in the voice-note panel, speak a
+few seconds, then **Stop**. Confirm the clip stays in the list after a reload, that no
+network request carried audio, and that **Delete clip** removes both the row and the blob.
+If a cloud key is configured, confirm **Transcribe with cloud** is disabled until the
+per-clip consent box is ticked; after a successful transcription the clip should disappear
+before the visit starts. If no key is configured, only manual review and delete should be
+available.
