@@ -38,14 +38,18 @@ function nextVisitField(value: string): FieldState {
   };
 }
 
-function renderReview(state: VisitState, onSetNextVisit: (date: string | null) => void) {
+function renderReview(
+  state: VisitState,
+  onSetNextVisit: (date: string | null) => void,
+  onSaveField: (name: string, value: unknown, display: string) => void = () => undefined,
+) {
   return render(
     <Review
       state={state}
       copy={copy}
       onContinue={() => undefined}
       onCancel={() => undefined}
-      onSaveField={() => undefined}
+      onSaveField={onSaveField}
       onSetNextVisit={onSetNextVisit}
       onRetry={() => undefined}
       onResolveCondition={() => undefined}
@@ -103,5 +107,35 @@ describe("Review next survey date", () => {
     renderReview(reviewState(), () => undefined);
 
     expect(screen.getByText(copy.nextSurveyNone)).toBeInTheDocument();
+  });
+
+  it("opens the full form, prefills extracted values and writes a typed field", () => {
+    const onSaveField = vi.fn();
+    const state = reviewState([
+      {
+        ...nextVisitField(addDays(TODAY, 7)),
+        field: {
+          name: "name",
+          value: "Sunita",
+          display: "Sunita",
+          confidence: 0.9,
+          status: "green",
+          reasons: [],
+          needs_readback: false,
+        },
+        value: "Sunita",
+        display: "Sunita",
+      },
+    ]);
+    renderReview(state, () => undefined, onSaveField);
+
+    fireEvent.click(screen.getByRole("button", { name: copy.manualFormOpen }));
+    expect(screen.getByRole("heading", { name: copy.manualFormTitle })).toBeInTheDocument();
+    expect(screen.getByLabelText("Naam")).toHaveValue("Sunita");
+
+    fireEvent.change(screen.getByLabelText("Vajan (kg)"), { target: { value: "55" } });
+    fireEvent.click(screen.getByRole("button", { name: copy.manualFormApply }));
+
+    expect(onSaveField).toHaveBeenCalledWith("weight_kg", 55, "55");
   });
 });

@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 
 import { isoToday, type Lang, type OpenIssue } from "../api/types";
 import StatusBadge from "../components/StatusBadge";
 import IssueChips from "../components/IssueChips";
+import ManualForm from "../components/ManualForm";
 import PriorVisitLine from "../components/PriorVisitLine";
+import { initialManualDraft, manualFieldsFor } from "../lib/manualForm";
 import type { PriorVisitLine as PriorLine } from "../lib/priorVisit";
 import { fieldLabel, type Copy } from "../i18n";
 import { parseCorrection } from "../lib/corrections";
@@ -46,9 +48,19 @@ export default function Review({
   onSnoozeIssue,
 }: ReviewProps) {
   const [editing, setEditing] = useState<string | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [transcript, setTranscript] = useState(state.transcript);
   const [retryError, setRetryError] = useState(false);
+
+  const manualFields = useMemo(
+    () => manualFieldsFor(state.visitKind, state.fields.map((entry) => entry.field)),
+    [state.visitKind, state.fields],
+  );
+  const manualInitial = useMemo(
+    () => initialManualDraft(state.fields, state.conditionsActive),
+    [state.fields, state.conditionsActive],
+  );
 
   // The next survey date is an ordinary stored field, edited here as a date picker.
   // Extractors may fill it from speech; the worker can always set or clear it.
@@ -111,6 +123,34 @@ export default function Review({
     onRetry(transcript);
   };
 
+  if (manualOpen) {
+    return (
+      <ManualForm
+        fields={manualFields}
+        initial={manualInitial}
+        lang={state.lang as Lang}
+        copy={copy}
+        onApply={(entries) => {
+          for (const entry of entries) {
+            onSaveField(entry.name, entry.value, entry.display);
+          }
+          const conditions = entries.find((entry) => entry.name === "conditions");
+          if (conditions && Array.isArray(conditions.value)) {
+            const next = conditions.value.map(String);
+            for (const code of state.conditionsActive) {
+              if (!next.includes(code)) onResolveCondition(code);
+            }
+            for (const code of next) {
+              if (!state.conditionsActive.includes(code)) onRestoreCondition(code);
+            }
+          }
+          setManualOpen(false);
+        }}
+        onClose={() => setManualOpen(false)}
+      />
+    );
+  }
+
   return (
     <div className="screen screen--review">
       <header className="screen__head">
@@ -120,6 +160,13 @@ export default function Review({
           <span aria-hidden="true">{state.engine === "rules+llm" ? "✦" : "✓"}</span>{" "}
           {state.engine === "rules+llm" ? copy.engineAi : copy.engineRules}
         </p>
+        <button
+          type="button"
+          className="pill pill--outline pill--tight review__form-open"
+          onClick={() => setManualOpen(true)}
+        >
+          {copy.manualFormOpen}
+        </button>
       </header>
 
       {priorLine ? (

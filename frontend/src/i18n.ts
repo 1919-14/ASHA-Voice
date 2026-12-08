@@ -35,6 +35,14 @@ export interface Copy {
 
   reviewTitle: string;
   reviewHint: string;
+  manualFormOpen: string;
+  manualFormTitle: string;
+  manualFormHint: string;
+  manualFormApply: string;
+  manualFormClose: string;
+  manualFormBlank: string;
+  manualFormInvalid: string;
+  manualFormError: string;
   checkTodayTitle: string;
   checkTodayHint: string;
   nothingFound: string;
@@ -237,6 +245,14 @@ const HINGLISH: Copy = {
 
   reviewTitle: "Aapne kya kaha",
   reviewHint: "Sirf uncertain cheezein verify hongi.",
+  manualFormOpen: "Poora form",
+  manualFormTitle: "Poora visit form",
+  manualFormHint: "Speech se mila data bhara hai. Baaki fields khud likhein; phir review par wapas aayein.",
+  manualFormApply: "Ye details use karein",
+  manualFormClose: "Review par wapas",
+  manualFormBlank: "Chunein",
+  manualFormInvalid: "Sahi value likhein",
+  manualFormError: "Kuch fields check karein.",
   checkTodayTitle: "Aaj check karein",
   checkTodayHint: "Sirf is phone ke local records se · 2 tak",
   nothingFound: "Is awaaz se koi field samajh nahi aaya. Dobara bolein, ya sample try karein.",
@@ -446,6 +462,14 @@ const ENGLISH: Copy = {
 
   reviewTitle: "What I heard",
   reviewHint: "Only the uncertain fields will be checked.",
+  manualFormOpen: "Full form",
+  manualFormTitle: "Full visit form",
+  manualFormHint: "Extracted values are filled in. Add or correct the rest, then return to review.",
+  manualFormApply: "Use these details",
+  manualFormClose: "Back to review",
+  manualFormBlank: "Select",
+  manualFormInvalid: "Enter a valid value",
+  manualFormError: "Check the highlighted fields.",
   checkTodayTitle: "Check today",
   checkTodayHint: "From this phone's local records only · up to 2",
   nothingFound: "No fields could be read from that. Try again, or use a sample.",
@@ -781,6 +805,14 @@ const HINDI: Copy = {
   cancel: "रुकें",
   reviewTitle: "आपने क्या कहा",
   reviewHint: "सिर्फ़ अनिश्चित बातें जाँची जाएँगी।",
+  manualFormOpen: "पूरा फ़ॉर्म",
+  manualFormTitle: "पूरा विज़िट फ़ॉर्म",
+  manualFormHint: "स्पीच से मिला डेटा भरा है। बाकी जानकारी खुद लिखें, फिर समीक्षा पर वापस आएँ।",
+  manualFormApply: "ये जानकारी इस्तेमाल करें",
+  manualFormClose: "समीक्षा पर वापस",
+  manualFormBlank: "चुनें",
+  manualFormInvalid: "सही जानकारी लिखें",
+  manualFormError: "कुछ फ़ील्ड जाँचें।",
   checkTodayTitle: "आज जाँच करें",
   checkTodayHint: "सिर्फ़ इस फ़ोन के स्थानीय रिकॉर्ड से · 2 तक",
   nothingFound: "इस आवाज़ से कोई जानकारी समझ नहीं आई। दोबारा बोलें, या सैंपल आज़माएँ।",
