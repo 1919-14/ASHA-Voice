@@ -344,3 +344,11 @@ during the build.
 - **Honest wording:** the setup and lock screens say the PIN is a convenience lock, the prototype data is not encrypted at rest, and this is not a server account.
 - **Tests:** `frontend/src/lib/profile.test.ts` (hash/verify, delays, migration, scoping, no local fields on the wire) and `frontend/src/components/WorkerGate.test.tsx` (setup, wrong/correct PIN, typed wipe confirmation).
 
+## D-043: The PWA caches the shell, never a patient (WF-D2)
+- **Context:** a previous release served a stale app shell, and offline support is only useful if a deploy cannot strand the worker on an old bundle.
+- **Decision:** `vite-plugin-pwa` generates the manifest and a Workbox service worker. Navigations are network-first with a 3-second timeout and fall back to the last cached shell; hashed `/assets/` files are cache-first. `/api/` is network-only. Audio, transcripts, JSON data and patient paths are never cached. The worker does not skip waiting; the page shows an **Update karein** banner and activates on tap.
+- **Why:** a cached API or patient payload would leak across workers and make stale clinical data look current. The network-first shell means a deploy wins when online, while the cache is only the offline fallback.
+- **Rollback:** rebuild the previous commit, upload the new Space build; hashed assets and `sw.js` replace the old ones and the update prompt moves clients. The old shell stays only as the offline fallback until activation.
+- **Manual check:** install on Android Chrome, open once online, reload offline, deploy a new build, confirm the update banner and that `/api/` is not served from cache.
+- **Tests:** `frontend/src/lib/cacheDecision.test.ts`; the production build is checked for `dist/sw.js`, the manifest and the generated precache.
+

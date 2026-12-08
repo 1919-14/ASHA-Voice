@@ -146,3 +146,11 @@ visits is the honest confirmation.
   the normaliser from "handles my examples" to "handles Chrome's actual output".
 - Nothing in the app requires an account, a key or a purchase, so there is no billing
   or credential task.
+
+### H-22: Install and update the PWA on an Android phone
+Open the live Space in Android Chrome, install it from the menu, open it once online,
+then turn data off and reload: the shell should open and any new extraction should fail
+honestly, not show cached patient data. Deploy a new build and reopen: the **Update
+karein** banner should appear; tap it and confirm the new asset hash is served. Record
+the phone model and Chrome version. This is a manual check because jsdom has no service
+worker.
