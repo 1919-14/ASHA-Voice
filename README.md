@@ -206,6 +206,22 @@ Free CPU sleeps when idle, so the first load can take up to a minute. Open the d
 block the microphone). Server-side records reset when the Space restarts; records saved
 in the browser stay on the device. Full limits in `docs/LIVE_LINK.md`.
 
+## Install the app
+
+On Android Chrome, open the live link and tap **App install** in the header. If Chrome
+offers the install prompt, accept it; otherwise use **Chrome menu → Add to Home screen**.
+The installed app still needs the Space for extraction and sync, and the service worker
+keeps the shell usable offline.
+
+A sideloadable Android APK is attached to the latest GitHub release:
+
+**<https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>**
+
+It is a **debug demo APK**, not a Play Store build and not clinically validated. Android
+will ask you to allow installs from the browser or file manager. The APK is built by
+`.github/workflows/android-apk.yml` from the same web build; the wrapper is Capacitor.
+The app package is `org.ashavoice.app`.
+
 ## Optional AI assist (Groq)
 
 The app is complete without it: the rule engine extracts, the browser recognises
