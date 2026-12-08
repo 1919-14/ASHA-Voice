@@ -25,7 +25,7 @@ four is the hard cap on questions.
 
 What works right now:
 
-- one command starts the stack: **no keys, no environment variables, no accounts**;
+- one command starts the stack: **no API keys and no external accounts**; create the app account and local PIN in the browser;
 - speech in, with the browser's own recogniser, plus typed input and three samples for
   every situation where the microphone is unavailable;
 - extraction into name, village, pregnancy months, blood pressure, weight, baby age and
@@ -189,7 +189,8 @@ local storage, and exports a CSV; nothing is uploaded by the page.
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. No environment variables, no keys, no accounts.
+Open <http://localhost:8080>. No environment variables or keys. The app asks you to
+create an email/password account and then a local 4-digit PIN.
 
 Chrome is recommended: speech recognition and speech synthesis use the browser's own
 engines. The app also works with typed input, and every failure path keeps the sample
@@ -205,6 +206,59 @@ Free CPU sleeps when idle, so the first load can take up to a minute. Open the d
 `*.hf.space` link (the huggingface.co wrapper puts the app in an iframe where Chrome may
 block the microphone). Server-side records reset when the Space restarts; records saved
 in the browser stay on the device. Full limits in `docs/LIVE_LINK.md`.
+
+## Accounts and sync
+
+ASHA-Voice now has real server accounts. The browser creates an email/password
+account; the server stores only a random-salt scrypt hash and issues an opaque session
+token. Every record, metric and quality total is filtered by that session's user id.
+The 4-digit PIN is a separate lock for the shared phone and is never sent.
+
+HF can be the sole backend. Both a local frontend and the APK can call the same HF
+Space:
+
+```bash
+# local frontend, HF as the only backend
+cd frontend
+VITE_API_BASE=https://vssksn-asha-voice.hf.space npm run build
+# or docker compose build with ASHA_API_BASE=https://vssksn-asha-voice.hf.space
+```
+
+The PWA keeps a local IndexedDB cache. Signed-in and offline, it opens the cached shell
+and records; a queue pushes new records when the network returns, and a pull adds that
+account's missing rows from HF. The pull never overwrites a pending local record.
+
+**Limitation:** the HF demo currently uses `/tmp/asha.db`, which is ephemeral. Accounts
+and server records reset when the Space is rebuilt or its filesystem is replaced. Enable
+HF persistent storage or use a managed Postgres before treating this as durable clinical
+storage. There is no email verification or password reset yet.
+
+### Owner admin panel
+
+Open **`/admin`** on the same deployment (for HF:
+<https://vssksn-asha-voice.hf.space/admin>). It is a separate, read-only owner view of
+accounts and activity: email, joined date, synced visit count, last visit, active
+sessions, and a short event feed (account created, signed in/out, visit saved, synced,
+edited).
+
+Set both variables on the server before signing in:
+
+```bash
+export ASHA_ADMIN_EMAIL=you@example.com
+export ASHA_ADMIN_PASSWORD='a-long-unique-password'
+docker compose up --build
+```
+
+On the HF Space, add the same names under **Settings → Variables and secrets**. They
+are read at request time, never baked into the image or the frontend. If either is
+missing, `/admin` shows a setup message and the API returns `503`; if the credentials
+are wrong, it returns `401`. Admin sessions are separate from worker sessions, stored
+only as SHA-256 digests, and expire after 12 hours.
+
+The panel deliberately does **not** show transcripts, patient names, RCH IDs, precise
+locations, passwords or record payloads. Events store a count and an event name only.
+This is a metadata dashboard, not a clinical review tool; the same ephemeral-database
+limit applies.
 
 ## Install the app
 

@@ -19,6 +19,8 @@ import "./styles/base.css";
 import "./styles/components.css";
 
 import App from "./App";
+import AdminApp from "./components/AdminApp";
+import AuthGate from "./components/AuthGate";
 import UpdateBanner from "./components/UpdateBanner";
 import WorkerGate from "./components/WorkerGate";
 
@@ -28,11 +30,21 @@ if (!container) {
   throw new Error("Root element #root is missing from index.html");
 }
 
+// /admin is the owner console; every other path is the worker app. Both are
+// served by the same SPA fallback, so no extra server route is needed.
+const isAdminPath = /^\/admin\/?$/.test(window.location.pathname);
+
 createRoot(container).render(
   <StrictMode>
-    <WorkerGate>
-      <UpdateBanner />
-      <App />
-    </WorkerGate>
+    {isAdminPath ? (
+      <AdminApp />
+    ) : (
+      <AuthGate>
+        <WorkerGate>
+          <UpdateBanner />
+          <App />
+        </WorkerGate>
+      </AuthGate>
+    )}
   </StrictMode>,
 );

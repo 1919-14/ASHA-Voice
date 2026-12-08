@@ -11,6 +11,11 @@ services:
     environment:
       # Inside the container the database lives on the mounted volume.
       ASHA_DB_PATH: /data/asha.db
+      # Accounts are required so records are scoped by owner. Tests set this to 0.
+      ASHA_REQUIRE_AUTH: "1"
+      # Optional owner console at /admin. Leave both empty to disable it.
+      ASHA_ADMIN_EMAIL: ${ASHA_ADMIN_EMAIL:-}
+      ASHA_ADMIN_PASSWORD: ${ASHA_ADMIN_PASSWORD:-}
       # Optional AI assist. Empty by default, so `docker compose up --build` still
       # works with no environment variables and no key.
       GROQ_API_KEY: ${GROQ_API_KEY:-}
@@ -31,7 +36,11 @@ services:
     restart: unless-stopped
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # Optional: point a local frontend at HF so both share accounts/data.
+        VITE_API_BASE: ${ASHA_API_BASE:-}
     ports:
       # 8080 unless ASHA_WEB_PORT overrides it.
       - "${ASHA_WEB_PORT:-8080}:80"

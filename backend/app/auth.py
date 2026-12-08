@@ -1,0 +1,145 @@
+"""Real server accounts: scrypt password hashes and opaque session tokens (WF-E3).
+
+No third-party identity provider and no key at startup. A password is never stored
+or logged; only a random-salt scrypt hash is kept. A session token is returned once
+to the browser and stored server-side only as a SHA-256 digest.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import re
+import secrets
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from fastapi import Header, HTTPException, status
+
+from app.storage import Store
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PASSWORD_MIN = 8
+PASSWORD_MAX = 128
+SESSION_DAYS = 30
+SCRYPT_N = 2**14
+SCRYPT_R = 8
+SCRYPT_P = 1
+
+_store = Store()
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+def normalise_email(email: str) -> str:
+    return email.strip().lower()
+
+
+def valid_email(email: str) -> bool:
+    return bool(EMAIL_RE.match(email)) and len(email) <= 254
+
+
+def hash_password(password: str, salt: bytes | None = None) -> str:
+    """Return `salt_b64$hash_b64`; never the password itself."""
+    salt = salt or secrets.token_bytes(16)
+    digest = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=SCRYPT_N,
+        r=SCRYPT_R,
+        p=SCRYPT_P,
+        dklen=32,
+    )
+    return f"{base64.b64encode(salt).decode()}${base64.b64encode(digest).decode()}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        salt_b64, expected_b64 = stored.split("$", 1)
+        salt = base64.b64decode(salt_b64)
+        expected = base64.b64decode(expected_b64)
+    except (ValueError, TypeError):
+        return False
+    actual = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=SCRYPT_N,
+        r=SCRYPT_R,
+        p=SCRYPT_P,
+        dklen=32,
+    )
+    return hmac.compare_digest(actual, expected)
+
+
+def token_digest(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def new_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def session_expiry() -> str:
+    return (_now() + timedelta(days=SESSION_DAYS)).isoformat()
+
+
+def create_user(email: str, password: str, store: Store | None = None):
+    """Create a user, or return None when the email already exists."""
+    target = store or _store
+    user_id = f"user_{uuid.uuid4().hex}"
+    return target.create_user(
+        user_id=user_id,
+        email=normalise_email(email),
+        password_hash=hash_password(password),
+        created_at=_now().isoformat(),
+    )
+
+
+def login(email: str, password: str, store: Store | None = None):
+    target = store or _store
+    user = target.user_by_email(normalise_email(email))
+    if user is None or not verify_password(password, user["password_hash"]):
+        return None
+    token = new_token()
+    target.create_session(
+        token_hash=token_digest(token),
+        user_id=user["id"],
+        expires_at=session_expiry(),
+        created_at=_now().isoformat(),
+    )
+    return token, public_user(user)
+
+
+def public_user(user: dict) -> dict:
+    return {"id": user["id"], "email": user["email"], "created_at": user["created_at"]}
+
+
+def require_user(
+    authorization: str | None = Header(default=None),
+) -> dict | None:
+    """Resolve a Bearer token. When ASHA_REQUIRE_AUTH is on, missing/expired is 401."""
+    target = _store
+    token: str | None = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    user = target.user_for_token(token_digest(token)) if token else None
+    if user is not None:
+        return user
+
+    import os
+
+    if os.environ.get("ASHA_REQUIRE_AUTH", "0") == "1":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sign in required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return None
+
+
+def logout(token: str | None, store: Store | None = None) -> None:
+    if token:
+        (store or _store).delete_session(token_digest(token))

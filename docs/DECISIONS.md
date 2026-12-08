@@ -344,6 +344,14 @@ during the build.
 - **Honest wording:** the setup and lock screens say the PIN is a convenience lock, the prototype data is not encrypted at rest, and this is not a server account.
 - **Tests:** `frontend/src/lib/profile.test.ts` (hash/verify, delays, migration, scoping, no local fields on the wire) and `frontend/src/components/WorkerGate.test.tsx` (setup, wrong/correct PIN, typed wipe confirmation).
 
+## D-044: Real accounts scope records on the server (WF-E3)
+- **Context:** the local PIN profile kept a shared phone private, but it could not make two devices show the same account, and each deployment had its own records.
+- **Decision:** email/password accounts live in the same FastAPI process. Passwords use random-salt scrypt with `hmac.compare_digest`; sessions are opaque 32-byte tokens stored only as SHA-256 digests and expire after 30 days. Records, metrics and quality are filtered by the session's user id. The local 4-digit PIN remains a separate phone lock; it is not sent and cannot read another account.
+- **HF as sole backend:** the HF build serves the frontend and API together. A local or APK frontend can set `VITE_API_BASE=https://vssksn-asha-voice.hf.space`; CORS allows the Capacitor and localhost origins. Offline reads come from IndexedDB; the queue pushes to HF when online, and `mergeRemoteRecords` pulls missing account rows into the cache without overwriting a pending local copy.
+- **Why server-issued sessions:** a `worker_id`, PIN or mobile number is not authentication. Anyone who knows it could read an account's records. The server must derive the owner from a session, never from a client-supplied field.
+- **Limits:** no email verification or password reset yet; a stolen session token is a bearer credential. HF's current `/tmp/asha.db` is ephemeral, so accounts and server records reset when the Space is rebuilt or its filesystem is replaced. Enable HF persistent storage or move to a managed Postgres before relying on this for real records. The API is not a substitute for clinical data governance.
+- **Tests:** `backend/tests/test_auth.py` (register/login/me/logout, hash-only storage, two-account isolation, sync/metrics scoping); `frontend/src/components/AuthGate.test.tsx`; `frontend/src/lib/syncDown.test.ts`.
+
 ## D-043: The PWA caches the shell, never a patient (WF-D2)
 - **Context:** a previous release served a stale app shell, and offline support is only useful if a deploy cannot strand the worker on an old bundle.
 - **Decision:** `vite-plugin-pwa` generates the manifest and a Workbox service worker. Navigations are network-first with a 3-second timeout and fall back to the last cached shell; hashed `/assets/` files are cache-first. `/api/` is network-only. Audio, transcripts, JSON data and patient paths are never cached. The worker does not skip waiting; the page shows an **Update karein** banner and activates on tap.
@@ -352,3 +360,11 @@ during the build.
 - **Manual check:** install on Android Chrome, open once online, reload offline, deploy a new build, confirm the update banner and that `/api/` is not served from cache.
 - **Tests:** `frontend/src/lib/cacheDecision.test.ts`; the production build is checked for `dist/sw.js`, the manifest and the generated precache.
 
+
+## D-045: The owner console is a separate, metadata-only admin session (WF-E4)
+- **Context:** the live Space needed an owner view of who signed up and whether they were using the app, without turning the worker database into an admin account or exposing patient data.
+- **Decision:** `/admin` uses `ASHA_ADMIN_EMAIL` / `ASHA_ADMIN_PASSWORD` from the environment, compared in constant time. Admin tokens live in their own table, are stored as SHA-256 digests, and expire after 12 hours. The overview returns account email, timestamps, record/session counts and a short event feed; `activity` stores event names and counts only, never transcripts, names, RCH IDs or locations.
+- **Why separate sessions:** a worker account must never be able to become an admin by guessing a URL, and an admin session must not open the worker app or read a worker's records. Reusing the users table would also make the admin email collide with registration.
+- **Why metadata only:** the owner needs adoption/activity signals, not clinical review. Selecting record payloads would turn a demo console into a second copy of patient data and break the local-only claim for RCH IDs and precise locations.
+- **Limits:** no password reset, MFA, role management or audit export yet; brute-force protection is left to the platform. The HF database is still ephemeral, so the account/event history resets with it.
+- **Tests:** `backend/tests/test_admin.py` (disabled without env, wrong credentials, worker token rejected, metadata-only response, logout isolation); `frontend/src/components/AdminApp.test.tsx`.

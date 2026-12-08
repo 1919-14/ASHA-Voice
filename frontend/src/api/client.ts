@@ -9,6 +9,7 @@
  */
 
 import { mockAnswer, mockExtract } from "../mocks/fixtures";
+import { authHeaders, type Account } from "../lib/auth";
 import { withoutLocalLocation } from "../lib/location";
 import type {
   AnswerRequest,
@@ -32,6 +33,9 @@ import type {
 
 export const USE_MOCKS: boolean = import.meta.env.VITE_USE_MOCKS === "true";
 
+/** HF is the sole backend: the APK and a local frontend can point here. */
+export const API_BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/$/, "");
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -43,9 +47,9 @@ export class ApiError extends Error {
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(`${API_BASE}${path}`, {
     ...init,
-    headers: { Accept: "application/json", ...init?.headers },
+    headers: { Accept: "application/json", ...authHeaders(), ...init?.headers },
   });
 
   if (!response.ok) {
@@ -65,6 +69,29 @@ function postJson<T>(path: string, body: unknown): Promise<T> {
 
 export function fetchHealth(): Promise<Health> {
   return requestJson<Health>("/api/health");
+}
+
+/* ------------------------------ accounts ------------------------------ */
+
+export interface AuthSession {
+  token: string;
+  user: Account;
+}
+
+export function registerAccount(email: string, password: string): Promise<AuthSession> {
+  return postJson<AuthSession>("/api/auth/register", { email, password });
+}
+
+export function loginAccount(email: string, password: string): Promise<AuthSession> {
+  return postJson<AuthSession>("/api/auth/login", { email, password });
+}
+
+export function fetchMe(): Promise<Account> {
+  return requestJson<Account>("/api/auth/me");
+}
+
+export function logoutAccount(): Promise<{ ok: boolean }> {
+  return requestJson<{ ok: boolean }>("/api/auth/logout", { method: "POST" });
 }
 
 export async function extractVisit(request: ExtractRequest): Promise<ExtractResponse> {
@@ -134,7 +161,11 @@ export async function transcribeAudio(
   const form = new FormData();
   form.append("audio", blob, "note.webm");
   form.append("lang", lang);
-  const response = await fetch("/api/transcribe", { method: "POST", body: form });
+  const response = await fetch(`${API_BASE}/api/transcribe`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: form,
+  });
   if (!response.ok) {
     throw new ApiError(`Transcription failed with ${response.status}`, response.status);
   }

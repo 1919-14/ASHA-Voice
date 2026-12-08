@@ -13,6 +13,12 @@
   /* the single surface everything is moulded from */
   --surface: #e0e5ec;
   --surface-soft: #e6eaf0;
+  /* aliases used by the gate/input layer; keep them tied to the palette */
+  --paper: #eef1f6;
+  --line: rgba(61, 72, 82, 0.18);
+  --shadow-card: var(--lift);
+  --amber: var(--status-amber);
+  --danger: var(--status-red);
 
   /* text */
   --ink: #3d4852;

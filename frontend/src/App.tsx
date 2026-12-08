@@ -9,6 +9,7 @@ import {
   fetchHealth,
   fetchMetrics,
   fetchQuality,
+  fetchRecords,
   fetchSummary,
   postFedReport,
   postSync,
@@ -39,7 +40,7 @@ import {
   type SpeechFailure,
 } from "./lib/speech";
 import { getStore } from "./lib/db";
-import { loadProfile } from "./lib/profile";
+import { getAccount } from "./lib/auth";
 import { isSharing, reportFor, setSharing } from "./lib/federated";
 import {
   EMPTY_LEARNING,
@@ -71,6 +72,7 @@ import {
 } from "./lib/patients";
 import { buildPriorVisitLine } from "./lib/priorVisit";
 import { syncQueue } from "./lib/sync";
+import { mergeRemoteRecords } from "./lib/syncDown";
 import type { TranscriptExport } from "./lib/storage";
 import DangerScreen from "./screens/DangerScreen";
 import Help from "./screens/Help";
@@ -124,9 +126,11 @@ export default function App() {
   const [heard, setHeard] = useState("");
   const heardRef = useRef<RecognitionResult[]>([]);
 
-  const store = useMemo(() => getStore(loadProfile()?.id), []);
+  // Local caches are scoped to the signed-in account, not just the device: a
+  // second account on the same browser must not see the first account's records.
+  const workerId = useMemo(() => getAccount()?.id ?? getWorkerId(), []);
+  const store = useMemo(() => getStore(workerId), [workerId]);
   const patientStore = useMemo(() => getPatientStore(), []);
-  const workerId = useMemo(() => getWorkerId(), []);
   /** When the visit began, for the median time per record. */
   const visitStartedAt = useRef<number | null>(null);
 
@@ -236,6 +240,30 @@ export default function App() {
       setLocalRecords([]);
     }
   }, [store]);
+
+  /**
+   * Pull this account's records from HF into the offline cache. Only missing ids
+   * are inserted: a local pending copy is never overwritten by an older server row.
+   */
+  const pullRemote = useCallback(async () => {
+    try {
+      const remote = await fetchRecords();
+      await mergeRemoteRecords(store, remote.records);
+      await refreshLocal();
+    } catch {
+      // Offline or signed out: the local cache remains the view.
+    }
+  }, [store, refreshLocal]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.onLine) return;
+    void pullRemote();
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) void pullRemote();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [pullRemote]);
 
   /**
    * Load the device-local patient cache. The one-time migration only runs when

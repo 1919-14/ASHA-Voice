@@ -3,7 +3,8 @@ FROM python:3.11-slim
 # No bytecode in the image, and logs appear immediately.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    ASHA_DB_PATH=/data/asha.db
+    ASHA_DB_PATH=/data/asha.db \
+    ASHA_REQUIRE_AUTH=1
 
 WORKDIR /srv
 
