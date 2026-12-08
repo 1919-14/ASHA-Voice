@@ -986,11 +986,25 @@
   white-space: nowrap;
 }
 
+.install__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  cursor: pointer;
+}
+
 .install__panel {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   z-index: 30;
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
   display: grid;
   gap: 8px;
   width: min(300px, calc(100vw - 28px));
@@ -1066,6 +1080,26 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-card);
+}
+
+.gate__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gatelang {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.gatelang .pill {
+  padding: 4px 8px;
+  font-size: 11px;
 }
 
 .gate__eyebrow {

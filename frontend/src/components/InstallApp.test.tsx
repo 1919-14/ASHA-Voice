@@ -14,4 +14,25 @@ describe("InstallApp", () => {
     expect(screen.getByText(/Chrome menu/)).toBeInTheDocument();
     expect(screen.getByText(/debug APK/)).toBeInTheDocument();
   });
+
+  it("closes from the blurred backdrop and restores scrolling", () => {
+    render(<InstallApp lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: /Install app/ }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    const backdrop = document.querySelector(".install__backdrop");
+    expect(backdrop).not.toBeNull();
+    fireEvent.click(backdrop as Element);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("closes on Escape", () => {
+    render(<InstallApp lang="en" />);
+    fireEvent.click(screen.getByRole("button", { name: /Install app/ }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });

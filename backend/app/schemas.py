@@ -54,7 +54,7 @@ FieldName = Literal[
 
 
 class HealthResponse(BaseModel):
-    """GET /api/health -> {"status": "ok", "version": "0.2.0"}."""
+    """GET /api/health -> {"status": "ok", "version": "0.2.1"}."""
 
     status: Literal["ok"] = Field(default="ok")
     version: str

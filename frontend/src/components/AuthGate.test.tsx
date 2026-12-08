@@ -70,6 +70,23 @@ describe("AuthGate", () => {
     expect(screen.queryByText("APP CONTENT")).not.toBeInTheDocument();
   });
 
+  it("lets the worker choose the login and install language", () => {
+    render(
+      <AuthGate>
+        <div>APP CONTENT</div>
+      </AuthGate>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Email se log in" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "हिंदी" }));
+
+    expect(screen.getByRole("heading", { name: "ईमेल से लॉग इन करें" })).toBeInTheDocument();
+    expect(localStorage.getItem("asha-voice-lang")).toBe("hi");
+
+    fireEvent.click(screen.getByRole("button", { name: "ऐप इंस्टॉल" }));
+    expect(screen.getByRole("dialog", { name: "ASHA-Voice ऐप" })).toBeInTheDocument();
+  });
+
   it("keeps a cached session usable when /me is unavailable", async () => {
     saveSession({
       token: "cached",
