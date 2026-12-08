@@ -28,6 +28,7 @@ import {
   type VisitRecord,
 } from "./api/types";
 import DebugTranscript from "./components/DebugTranscript";
+import InstallApp from "./components/InstallApp";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
 import { copyFor } from "./i18n";
@@ -993,6 +994,8 @@ export default function App() {
           <span className="brand__mark" aria-hidden="true" />
           <span className="brand__text">ASHA-Voice</span>
         </div>
+
+        <InstallApp lang={state.lang} />
 
         {!midFlow ? (
           <nav className="nav" aria-label={copy.tabVisit}>
