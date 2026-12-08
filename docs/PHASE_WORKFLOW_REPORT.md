@@ -107,9 +107,12 @@ metrics, help and transparency at phone and desktop widths. They load from
 was not captured on a physical phone in this session; H-24 is the human check for print
 and CSV behaviour. No mocked HTML screenshot was added.
 
-The last recorded layout checks at 390px and 1280px found zero horizontal overflow. They
-were not re-run after every final docs edit; this is a documentation release, not a new
-layout.
+The last recorded layout checks at 390px and 1280px found zero horizontal overflow. The
+mobile install-dialog fix was checked against the live Space in headless Chrome at a
+360×800 viewport: the open panel measured `left=12`, `right=348` and the document
+`scrollWidth` stayed `360`, so it no longer runs off the left edge. The rest of the
+layout was not re-run after every final docs edit; this is a documentation release, not
+a new layout.
 
 ## Audio queue limits
 
@@ -130,6 +133,15 @@ layout.
 - H-2/H-19: native Hindi review of Devanagari entries.
 - H-20/H-22: real phone cloud speech and PWA install/update check.
 - Clinician review of danger wording and thresholds (`reviewed_by_clinician: false`).
+
+## Release verification
+
+- HF `/api/health` returns `{"status":"ok","version":"0.2.0"}`. `/`, `/admin`, worker
+  registration, an authenticated empty record list and the admin overview all returned
+  200. The live CSS contains both the install-dialog fix and the audio-queue styles.
+- APK workflow run `48132819876` completed successfully. The release asset is 4,818,826
+  bytes, SHA-256 `68ce9f09bd57b425491814d5e1a31005b159ceb9c115da5a21ef05db4d40e74f`, and
+  bundles the same `index-1Qnde7R2.css` as the live Space.
 
 ## Known limits
 

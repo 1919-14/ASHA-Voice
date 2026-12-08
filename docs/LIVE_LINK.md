@@ -53,7 +53,7 @@ HfApi().upload_folder(repo_id='vssksn/asha-voice', folder_path='build/space',
 Measured against the live URL, not locally:
 
 ```
-GET  /api/health  200  {"status":"ok","version":"0.1.0"}
+GET  /api/health  200  {"status":"ok","version":"0.2.0"}
 GET  /            200  contains "ASHA-Voice"
 GET  /assets/index-*.css  200
 POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
@@ -71,7 +71,10 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The live deployment is commit `5ce9416` (stress-hardening build).
+fever. The current live deployment is `finale` at commit `d42574a`, version **0.2.0**.
+The served CSS contains the mobile install-dialog fix and the local audio queue styles;
+worker registration, an authenticated empty record list and the admin overview all
+returned 200 in the deploy check.
 
 The Metrics transparency panel was verified against this URL at 1280×900 and 390×900:
 the dialog is 920px wide on desktop and 370px on mobile, Escape closes it, and the
@@ -80,6 +83,17 @@ published keys on this fresh Space; that is the in-memory simulation, not real w
 
 The stress-hardening build returns a clean JSON 422 for `asr_confidence: NaN` (it used to
 be a 500/hang); the full local report is `docs/STRESS_TEST_REPORT.md`.
+
+## Android APK
+
+- Latest download: <https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>
+- Release: `v1.0.0-demo`, title **ASHA-Voice demo APK 0.2.0**, built by Android APK run
+  `48132819876` from `finale`.
+- Size: 4,818,826 bytes. SHA-256:
+  `68ce9f09bd57b425491814d5e1a31005b159ceb9c115da5a21ef05db4d40e74f`.
+- The APK bundles the same `index-1Qnde7R2.css` hash as the live Space.
+- It is a debug APK; Android asks for "install unknown apps" permission. It is not a
+  Play-Store build.
 
 ## Backup of the previous Space
 
