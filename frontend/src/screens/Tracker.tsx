@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { isoToday, type Lang, type VisitRecord } from "../api/types";
 import DueSoon from "../components/DueSoon";
+import InfoTip from "../components/InfoTip";
 import type { Copy } from "../i18n";
 import type { Patient } from "../lib/patients";
 import { lastDays, monthToDate } from "../lib/dates";
@@ -33,6 +34,30 @@ const PRESETS: { id: Preset; label: keyof Copy }[] = [
   { id: "month", label: "rangeThisMonth" },
   { id: "all", label: "rangeAll" },
 ];
+
+const INFO: Record<
+  Lang,
+  { dueSoon: string; nextVisit: string }
+> = {
+  hinglish: {
+    dueSoon:
+      "Due Soon = LMP/DOB se banayi gayi ANC/HBNC window. Ye saved appointment nahi hai; visit mein likhi date neeche 'Agli visit ki tareekh' mein dikhti hai.",
+    nextVisit:
+      "Agli visit ki tareekh = visit ke andar save ki gayi next_visit date. Due Soon ek care-track window hai; dono alag source hain.",
+  },
+  en: {
+    dueSoon:
+      "Due Soon is an ANC/HBNC window calculated from LMP/DOB. It is not a saved appointment; the next_visit date recorded during a visit appears below as 'Next visit date'.",
+    nextVisit:
+      "Next visit date is the next_visit date saved inside a visit. Due Soon is a care-track window; the two dates come from different sources.",
+  },
+  hi: {
+    dueSoon:
+      "Due Soon = LMP/DOB से बनी ANC/HBNC विंडो। यह सेव की गई अपॉइंटमेंट नहीं है; विज़िट में लिखी next_visit तारीख नीचे 'अगली विज़िट की तारीख' में दिखती है।",
+    nextVisit:
+      "अगली विज़िट की तारीख = विज़िट के अंदर सेव की गई next_visit तारीख। Due Soon एक care-track विंडो है; दोनों अलग स्रोत हैं।",
+  },
+};
 
 const BUCKET_ICON: Record<DeadlineBucket, string> = {
   overdue: "!",
@@ -182,7 +207,19 @@ export default function Tracker({
       </div>
 
       <section className="sectioncard">
-        <h2 className="metrics__group">{copy.deadlineTitle}</h2>
+        <div className="tracker__heading">
+          <h2 className="metrics__group">{copy.deadlineTitle}</h2>
+          <InfoTip
+            label={
+              lang === "en"
+                ? "About the next visit date"
+                : lang === "hi"
+                  ? "अगली विज़िट की तारीख के बारे में"
+                  : "Agli visit ki tareekh ke baare mein"
+            }
+            text={INFO[lang].nextVisit}
+          />
+        </div>
         <p className="screen__hint">
           {copy.deadlineHint} · {deadlines.length} {copy.patientsLabel}
         </p>

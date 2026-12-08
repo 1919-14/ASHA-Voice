@@ -17,6 +17,8 @@ export interface CheckTodayItem {
   id: string;
   kind: CheckKind;
   patientId: string | null;
+  /** For a follow-up, the stored visit to open; due checks start a new visit. */
+  recordId?: string | null;
   text: string;
   action: string;
 }
@@ -25,6 +27,7 @@ interface CheckCandidate {
   id: string;
   kind: CheckKind;
   patientId: string | null;
+  recordId?: string | null;
   order: number;
   textEn: string;
   textHinglish: string;
@@ -138,6 +141,7 @@ export function buildCheckToday(
       id: `danger-${danger.id}`,
       kind: "danger-followup",
       patientId: danger.patient_id ?? null,
+      recordId: danger.id,
       order: 3,
       textEn: `${name}: a danger sign was recorded in the last week. Check again today.`,
       textHinglish: `${name}: pichhli visit mein danger sign tha. Aaj dobara check karein.`,
@@ -155,6 +159,7 @@ export function buildCheckToday(
       id: `confidence-${unresolved.id}`,
       kind: "confidence-followup",
       patientId: unresolved.patient_id ?? null,
+      recordId: unresolved.id,
       order: 4,
       textEn: `${name}: an unclear field from the last visit is still unresolved. Check it today.`,
       textHinglish: `${name}: pichhli visit ka ek field clear nahi tha. Aaj check karein.`,
@@ -172,6 +177,7 @@ export function buildCheckToday(
       id: candidate.id,
       kind: candidate.kind,
       patientId: candidate.patientId,
+      recordId: candidate.recordId ?? null,
       text: pickText(candidate, lang),
       action: action(
         lang,

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import type { Lang } from "../api/types";
+import InfoTip from "./InfoTip";
 import type { VisitRecord } from "../api/types";
 import {
   buildDueSoon,
@@ -26,6 +27,8 @@ const WORDS: Record<
   {
     title: string;
     hint: string;
+    info: string;
+    infoLabel: string;
     overdue: string;
     today: string;
     next7: string;
@@ -35,6 +38,7 @@ const WORDS: Record<
     start: string;
     empty: string;
     noUpcoming: string;
+    noSchedule: string;
     unscheduled: string;
     review: string;
     visits: string;
@@ -42,7 +46,10 @@ const WORDS: Record<
 > = {
   hinglish: {
     title: "Due soon",
-    hint: "Agli visit kab due hai, sirf is phone ke records se.",
+    hint: "LMP/DOB se ANC/HBNC window. Visit mein likhi agli tareekh neeche alag dikhti hai.",
+    info:
+      "Due Soon = LMP/DOB se banayi gayi ANC/HBNC window. Ye koi saved appointment nahi hai; visit mein likhi next_visit date neeche 'Agli visit ki tareekh' mein dikhti hai.",
+    infoLabel: "Due Soon ke baare mein",
     overdue: "Der ho gayi",
     today: "Aaj",
     next7: "Agle 7 din",
@@ -52,13 +59,18 @@ const WORDS: Record<
     start: "Visit shuru karein",
     empty: "Koi local patient nahi. Pehli visit save karein.",
     noUpcoming: "Is demo schedule mein koi agli window nahi bachi.",
+    noSchedule:
+      "In patients ke paas LMP/DOB nahi hai, isliye ANC/HBNC window nahi banayi. Neeche visit ki agli tareekh dekhein.",
     unscheduled: "Bina LMP/DOB ke patient ka schedule nahi bana.",
     review: "Demo schedule · clinician review pending",
     visits: "visits",
   },
   en: {
     title: "Due soon",
-    hint: "When the next visit is due, from this phone's records only.",
+    hint: "ANC/HBNC windows from LMP/DOB. A recorded next-visit date is shown separately below.",
+    info:
+      "Due Soon is an ANC/HBNC window calculated from LMP/DOB. It is not a saved appointment; the next_visit date recorded during a visit appears below under 'Next visit date'.",
+    infoLabel: "About Due Soon",
     overdue: "Overdue",
     today: "Today",
     next7: "Next 7 days",
@@ -68,13 +80,18 @@ const WORDS: Record<
     start: "Start visit",
     empty: "No local patients yet. Save the first visit.",
     noUpcoming: "No upcoming window is left in this demo schedule.",
+    noSchedule:
+      "These patients have no LMP/DOB, so no ANC/HBNC window is guessed. Use their recorded next-visit date below.",
     unscheduled: "No LMP/DOB anchor, so no schedule is guessed.",
     review: "Demo schedule · clinician review pending",
     visits: "visits",
   },
   hi: {
     title: "जल्द देय",
-    hint: "अगली विज़िट कब है, सिर्फ इस फ़ोन के रिकॉर्ड से।",
+    hint: "LMP/DOB से ANC/HBNC विंडो। विज़िट में लिखी अगली तारीख नीचे अलग दिखती है।",
+    info:
+      "Due Soon = LMP/DOB से बनी ANC/HBNC विंडो। यह सेव की गई अपॉइंटमेंट नहीं है; विज़िट में लिखी next_visit तारीख नीचे 'अगली विज़िट की तारीख' में दिखती है।",
+    infoLabel: "Due Soon के बारे में",
     overdue: "देर हो गई",
     today: "आज",
     next7: "अगले 7 दिन",
@@ -84,6 +101,8 @@ const WORDS: Record<
     start: "विज़िट शुरू करें",
     empty: "अभी कोई स्थानीय मरीज़ नहीं। पहली विज़िट सेव करें।",
     noUpcoming: "इस डेमो शेड्यूल में अगली विंडो नहीं बची।",
+    noSchedule:
+      "इन मरीज़ों के पास LMP/DOB नहीं है, इसलिए ANC/HBNC विंडो नहीं बनाई। नीचे विज़िट की अगली तारीख देखें।",
     unscheduled: "LMP/DOB नहीं है, इसलिए शेड्यूल अनुमान नहीं लगाया।",
     review: "डेमो शेड्यूल · चिकित्सक समीक्षा बाकी",
     visits: "विज़िट",
@@ -169,7 +188,10 @@ export default function DueSoon({
   return (
     <section className="sectioncard due" aria-label={words.title}>
       <div className="due__head">
-        <h2 className="metrics__group">{words.title}</h2>
+        <div className="due__title-row">
+          <h2 className="metrics__group">{words.title}</h2>
+          <InfoTip label={words.infoLabel} text={words.info} />
+        </div>
         <span className={`due__review due__review--${result.reviewedByClinician ? "ok" : "demo"}`}>
           {words.review}
         </span>
@@ -188,7 +210,11 @@ export default function DueSoon({
         </div>
       ) : (
         <p className="screen__hint">
-          {patients.length === 0 ? words.empty : words.noUpcoming}
+          {patients.length === 0
+            ? words.empty
+            : result.unscheduled.length === patients.length
+              ? words.noSchedule
+              : words.noUpcoming}
         </p>
       )}
 

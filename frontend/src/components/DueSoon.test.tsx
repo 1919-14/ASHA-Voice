@@ -86,7 +86,7 @@ describe("DueSoon", () => {
         today="2026-12-08"
       />,
     );
-    expect(screen.getByText(/No LMP\/DOB anchor/)).toBeInTheDocument();
+    expect(screen.getByText(/no LMP\/DOB/)).toBeInTheDocument();
   });
 
   it("shows a first-visit empty state when nobody is stored", () => {

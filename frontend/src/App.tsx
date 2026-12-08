@@ -56,7 +56,7 @@ import {
   transcriptExport,
 } from "./lib/storage";
 import { sessionMetrics } from "./lib/metrics";
-import { buildCheckToday } from "./lib/checkToday";
+import { buildCheckToday, type CheckTodayItem } from "./lib/checkToday";
 import {
   createPatient,
   findForInput,
@@ -131,6 +131,7 @@ export default function App() {
   const [view, setView] = useState<View>("visit");
   const [localRecords, setLocalRecords] = useState<VisitRecord[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
+  const [openRecordId, setOpenRecordId] = useState<string | null>(null);
   const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
   const [serverMetricsError, setServerMetricsError] = useState(false);
   const [serverQuality, setServerQuality] = useState<QualityResponse | null>(null);
@@ -764,7 +765,14 @@ export default function App() {
     cloudError,
     onCloudAudio: handleCloudAudio,
     checkToday,
-    onCheckToday: () => setView("visit"),
+    onCheckToday: (item: CheckTodayItem) => {
+      if (item.recordId) {
+        setOpenRecordId(item.recordId);
+        setView("records");
+      } else {
+        setView("visit");
+      }
+    },
     debug: debugPanel,
   };
 
@@ -915,6 +923,7 @@ export default function App() {
         records={localRecords}
         copy={copy}
         syncState={syncState}
+        initialOpenId={openRecordId}
         onSyncNow={() => {
           void syncNow().then(refreshLocal);
         }}
@@ -997,7 +1006,10 @@ export default function App() {
                 type="button"
                 className="nav__tab"
                 aria-current={view === id ? "page" : undefined}
-                onClick={() => setView(id)}
+                onClick={() => {
+                  if (id === "records") setOpenRecordId(null);
+                  setView(id);
+                }}
               >
                 {label}
               </button>
