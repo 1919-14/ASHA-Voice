@@ -154,14 +154,16 @@ def test_anc_response_does_not_contain_baby_fields() -> None:
         {
             "transcript": "Sunita 7 mahine garbhvati hai BP 120 by 80 baby weight 3 kilo",
             "today": "2026-12-08",
+            "track": "ANC",
         }
     )
 
     assert payload["meta"]["track"] == "ANC"
-    assert payload["meta"]["track_reason"] == "anchor"
+    assert payload["meta"]["track_reason"] == "prior_track"
     names = {field["name"] for field in payload["fields"]}
     assert "pregnancy_months" in names
     assert "baby_age_days" not in names
+    assert "baby_weight_kg" not in names
 
 
 def test_hbnc_response_hides_mothers_bp() -> None:

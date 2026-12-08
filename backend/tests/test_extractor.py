@@ -45,6 +45,7 @@ class TestSampleUtterances:
         ) == {
             "name": "Meena",
             "baby_age_days": 10,
+            "hbnc_day": 10,
             "symptoms": ["not_feeding", "fever"],
         }
 
@@ -441,7 +442,7 @@ class TestBabyContextAndHindi:
         [
             ("10 mahine ka bachcha, doodh nahi pee raha", {"baby_age_days": 300}),
             ("बच्चे की उम्र दस महीने है, बुखार है", {"baby_age_days": 300}),
-            ("राम के बच्चे का वजन पांच किलो है", {"weight_kg": 5.0}),
+            ("राम के बच्चे का वजन पांच किलो है", {"baby_weight_kg": 5.0}),
             ("सुनीता का बीपी एक सौ चालीस बाई नब्बे है", {"bp": {"sys": 140, "dia": 90}}),
             ("सुनीता को सिरदर्द और चक्कर है", {"symptoms": ["headache", "dizziness"]}),
             ("बच्चा दूध नहीं पी रहा है", {"symptoms": ["not_feeding"]}),

@@ -68,6 +68,13 @@ NUMERIC_FIELDS = {
     "pregnancy_weeks",
     "baby_age_days",
     "weight_kg",
+    "anc_visit_no",
+    "hb_level",
+    "ifa_tablets",
+    "tt_dose",
+    "cough_days",
+    "baby_weight_kg",
+    "breathing_rate",
 }
 
 RELATIVE_DATES: tuple[tuple[str, int], ...] = (
@@ -161,6 +168,36 @@ def _parse_value(field: str, utterance: str, current: Any, today: date) -> Any |
 
     if field == "next_visit":
         return _parse_next_visit(utterance, today)
+
+    if field == "lmp_date":
+        from app.nlp.extractor import _lmp_date
+
+        found = _lmp_date(utterance, today)
+        return found.value if found is not None else None
+
+    if field in {
+        "guardian_name",
+        "tola_address",
+        "phone",
+        "cord_condition",
+        "breastfeeding",
+        "referred_to",
+    }:
+        text = utterance.strip()
+        return text if text else None
+
+    if field == "vaccines_given":
+        found = [
+            label
+            for pattern, label in (
+                (r"\bbcg\b", "BCG"),
+                (r"\bopv\b|polio", "OPV"),
+                (r"\bhepatitis\s*b\b|\bhep\s*b\b", "Hep B"),
+                (r"\bmeasles\b", "Measles"),
+            )
+            if re.search(pattern, utterance)
+        ]
+        return found or None
 
     if field == "name":
         return _parse_name(utterance, current)

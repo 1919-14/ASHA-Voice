@@ -41,7 +41,12 @@
         "एएनसी",
         "प्रसव"
       ],
-      "anchor_fields": ["lmp_date", "pregnancy_months", "pregnancy_weeks", "anc_visit_no"],
+      "anchor_fields": [
+        "lmp_date",
+        "pregnancy_months",
+        "pregnancy_weeks",
+        "anc_visit_no"
+      ],
       "field_order": [
         "name",
         "guardian_name",
@@ -87,7 +92,11 @@
         "दिन का",
         "दिन की"
       ],
-      "anchor_fields": ["baby_age_days", "hbnc_day", "baby_weight_kg"],
+      "anchor_fields": [
+        "baby_age_days",
+        "hbnc_day",
+        "baby_weight_kg"
+      ],
       "field_order": [
         "name",
         "guardian_name",
@@ -100,7 +109,6 @@
         "baby_weight_kg",
         "temp_c",
         "temp_f",
-        "respiratory_rate",
         "breathing_rate",
         "cord_condition",
         "breastfeeding",
@@ -133,7 +141,10 @@
         "प्रेशर",
         "रक्तचाप"
       ],
-      "anchor_fields": ["blood_sugar", "cough_days"],
+      "anchor_fields": [
+        "blood_sugar",
+        "cough_days"
+      ],
       "field_order": [
         "name",
         "guardian_name",

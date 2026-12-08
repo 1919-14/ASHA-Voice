@@ -14,7 +14,7 @@ from typing import Any
 
 from app.engine import calibration, config, reasons
 from app.engine.confidence import ScoredField
-from app.nlp import measurements
+from app.nlp import field_specs, measurements
 
 READBACK_CAP = 4
 
@@ -23,16 +23,34 @@ READBACK_CAP = 4
 RISK_ORDER: dict[str, int] = {
     "bp": 0,
     "blood_sugar": 1,
-    "next_visit": 2,
-    "weight_kg": 3,
-    "baby_age_days": 4,
-    "pregnancy_weeks": 5,
+    "hb_level": 2,
+    "temp_c": 2,
+    "temp_f": 2,
+    "breathing_rate": 3,
+    "respiratory_rate": 3,
+    "cord_condition": 3,
+    "baby_weight_kg": 3,
+    "next_visit": 4,
+    "weight_kg": 5,
+    "baby_age_days": 5,
+    "pregnancy_weeks": 6,
     "pregnancy_months": 6,
-    "name": 7,
-    "village": 8,
-    "visit_type": 9,
-    "conditions": 10,
-    "symptoms": 11,
+    "lmp_date": 7,
+    "anc_visit_no": 8,
+    "ifa_tablets": 9,
+    "tt_dose": 9,
+    "breastfeeding": 9,
+    "vaccines_given": 9,
+    "cough_days": 10,
+    "referred_to": 10,
+    "name": 11,
+    "guardian_name": 11,
+    "tola_address": 11,
+    "village": 12,
+    "phone": 12,
+    "visit_type": 13,
+    "conditions": 14,
+    "symptoms": 15,
 }
 
 
@@ -62,7 +80,10 @@ def risk_rank(field_name: str) -> int:
 
 def harm_weight(field_name: str) -> float:
     """What a silent mistake in this field costs. A clinician assumption."""
-    return config.HARM_WEIGHTS.get(field_name, config.DEFAULT_HARM)
+    return config.HARM_WEIGHTS.get(
+        field_name,
+        field_specs.harm_weight(field_name) or config.DEFAULT_HARM,
+    )
 
 
 def expected_harm(field: ScoredField) -> float:
@@ -92,6 +113,9 @@ def prompt_hinglish(field: ScoredField) -> str:
     measured = measurements.prompt(name, "hinglish", display)
     if measured is not None:
         return measured
+    specified = field_specs.prompt(name, "hinglish", display)
+    if specified is not None:
+        return specified
     if name == "bp":
         return f"BP {value['sys']} by {value['dia']}, sahi hai?"
     if name == "weight_kg":
@@ -122,6 +146,9 @@ def prompt_english(field: ScoredField) -> str:
     measured = measurements.prompt(name, "en", display)
     if measured is not None:
         return measured
+    specified = field_specs.prompt(name, "en", display)
+    if specified is not None:
+        return specified
     if name == "bp":
         return f"Was the blood pressure {value['sys']} over {value['dia']}?"
     if name == "weight_kg":

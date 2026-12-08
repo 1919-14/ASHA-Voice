@@ -168,6 +168,15 @@ NAME_STOPWORDS = frozenset(
         "aaj",
         "kal",
         "visit",
+        # Field labels and units must never become a person's name just because
+        # they appear near the start of a note.
+        "phone", "mobile", "hb", "haemoglobin", "hemoglobin", "lmp", "ifa",
+        "tt", "anc", "tola", "mohalla", "basti", "colony",
+        "wajan", "breathing", "respiratory", "cord", "naabhi",
+        "breastfeeding", "vaccine", "vaccines", "referred", "sugar",
+        "saans", "bukhar", "swelling", "sujan", "chakkar", "ulti", "khoon",
+        "bleeding", "fever", "cough", "khansi", "khasi", "doodh",
+        "हेमोग्लोबिन", "हीमोग्लोबिन", "बुखार", "खांसी",
         "the",
         "is",
         "patient",
@@ -872,6 +881,172 @@ def _visit_type(text: str) -> FieldCandidate | None:
     )
 
 
+MONTH_NAMES = {
+    "jan": 1, "january": 1, "जनवरी": 1,
+    "feb": 2, "february": 2, "फरवरी": 2,
+    "mar": 3, "march": 3, "मार्च": 3,
+    "apr": 4, "april": 4, "अप्रैल": 4,
+    "may": 5, "मई": 5,
+    "jun": 6, "june": 6, "जून": 6,
+    "jul": 7, "july": 7, "जुलाई": 7,
+    "aug": 8, "august": 8, "अगस्त": 8,
+    "sep": 9, "sept": 9, "september": 9, "सितंबर": 9,
+    "oct": 10, "october": 10, "अक्टूबर": 10,
+    "nov": 11, "november": 11, "नवंबर": 11,
+    "dec": 12, "december": 12, "दिसंबर": 12,
+}
+_DATE_TEXT_RE = re.compile(
+    r"\b(\d{1,2})\s*(?:st|nd|rd|th)?\s*(" + "|".join(MONTH_NAMES) + r")\b"
+)
+_DATE_NUM_RE = re.compile(r"\b(\d{1,2})\s*/\s*(\d{1,2})(?:\s*/\s*(\d{2,4}))?\b")
+
+
+def _safe_date(day: int, month: int, year: int | None, today: date) -> date | None:
+    if year is None:
+        year = today.year
+    if year < 100:
+        year += 2000
+    try:
+        found = date(year, month, day)
+    except ValueError:
+        return None
+    # LMP is historical: a date later than today belongs to the previous year,
+    # and a date more than ~11 months old is not a current pregnancy anchor.
+    if found > today:
+        try:
+            found = date(year - 1, month, day)
+        except ValueError:
+            return None
+    if found > today or (today - found).days > 340:
+        return None
+    return found
+
+
+def _lmp_date(text: str, today: date) -> FieldCandidate | None:
+    match = _DATE_TEXT_RE.search(text)
+    if match is not None:
+        found = _safe_date(int(match.group(1)), MONTH_NAMES[match.group(2)], None, today)
+        if found is not None:
+            return FieldCandidate(
+                name="lmp_date",
+                value=found.isoformat(),
+                span=match.span(),
+                match_type="strict",
+            )
+    match = _DATE_NUM_RE.search(text)
+    if match is None:
+        return None
+    first, second = int(match.group(1)), int(match.group(2))
+    year = int(match.group(3)) if match.group(3) else None
+    day, month = first, second
+    if first > 12 and second <= 12:
+        day, month = first, second
+    elif second > 12 and first <= 12:
+        day, month = second, first
+    found = _safe_date(day, month, year, today)
+    if found is None:
+        return None
+    return FieldCandidate(
+        name="lmp_date",
+        value=found.isoformat(),
+        span=match.span(),
+        match_type="strict" if "lmp" in text or "period" in text else "loose",
+    )
+
+
+def _tola(text: str) -> FieldCandidate | None:
+    match = re.search(
+        r"(?:tola|mohalla|basti|colony|para)\s+([a-z\u0900-\u097f]{2,})",
+        text,
+    )
+    if match is None:
+        match = re.search(
+            r"([a-z\u0900-\u097f]{2,})\s+(?:tola|mohalla|basti|colony|para)\b",
+            text,
+        )
+    if match is None:
+        return None
+    return FieldCandidate(
+        name="tola_address",
+        value=match.group(1).capitalize(),
+        span=match.span(1),
+        match_type="strict",
+    )
+
+
+def _phone(text: str) -> FieldCandidate | None:
+    match = re.search(r"(?<!\d)([6-9]\d{9})(?!\d)", text)
+    if match is None:
+        return None
+    return FieldCandidate(
+        name="phone",
+        value=match.group(1),
+        span=match.span(1),
+        match_type="strict",
+    )
+
+
+def _cord(text: str) -> FieldCandidate | None:
+    match = re.search(
+        r"(?:cord|naabhi|nabhi|नाभि)\s*(?:me|se|par|में|से)?\s*"
+        r"(pus|red|redness|lal|normal|सूजन|लाल|पस)",
+        text,
+    )
+    if match is None:
+        return None
+    raw = match.group(1)
+    value = {"pus": "pus", "पस": "pus", "red": "redness", "redness": "redness",
+             "lal": "redness", "लाल": "redness", "सूजन": "redness",
+             "normal": "normal"}.get(raw, raw)
+    return FieldCandidate(
+        name="cord_condition", value=value, span=match.span(1), match_type="strict"
+    )
+
+
+def _breastfeeding(text: str) -> FieldCandidate | None:
+    if re.search(r"(?:doodh\s+nahi|not\s+feeding|स्तनपान\s+नहीं)", text):
+        value = "no"
+    elif re.search(r"(?:breastfeeding|doodh\s+(?:pila|pee|pi)\w*|स्तनपान)", text):
+        value = "yes"
+    else:
+        return None
+    return FieldCandidate(
+        name="breastfeeding", value=value, span=(0, 0), match_type="loose"
+    )
+
+
+def _vaccines(text: str) -> FieldCandidate | None:
+    names = []
+    for pattern, label in (
+        (r"\bbcg\b", "BCG"),
+        (r"\bopv\b|polio", "OPV"),
+        (r"\bhepatitis\s*b\b|\bhep\s*b\b", "Hep B"),
+        (r"\bmeasles\b|खसरा", "Measles"),
+    ):
+        if re.search(pattern, text):
+            names.append(label)
+    if not names:
+        return None
+    return FieldCandidate(
+        name="vaccines_given", value=names, span=(0, 0), match_type="strict"
+    )
+
+
+def _referred(text: str) -> FieldCandidate | None:
+    match = re.search(
+        r"(?:referred|refer|bheja)\s*(?:to|ko)?\s*"
+        r"(phc|chc|hospital|doctor|घर|अस्पताल)?",
+        text,
+    )
+    if match is None:
+        return None
+    target = match.group(1) or "referral"
+    return FieldCandidate(
+        name="referred_to", value=target.upper() if target.isascii() else target,
+        span=match.span(), match_type="strict"
+    )
+
+
 def extract(raw: str, today: date) -> Extraction:
     """Extract every field candidate from one transcript."""
     normalized = normalize(raw)
@@ -882,7 +1057,55 @@ def extract(raw: str, today: date) -> Extraction:
     village_value = str(village.value) if village is not None else None
     person = _person(raw, village_value)
     _add(candidates, person.candidate)
+    guardian_value = (
+        person.kin_reference.get("head") if person.kin_reference else None
+    )
+    if guardian_value is None:
+        explicit = re.search(
+            r"(?:w/o|wife\s+of|guardian|husband|pati)\s*[:\-]?\s*([a-z\u0900-\u097f]{2,})",
+            text,
+        )
+        if explicit is not None:
+            guardian_value = explicit.group(1).capitalize()
+    if guardian_value:
+        _add(
+            candidates,
+            FieldCandidate(
+                name="guardian_name",
+                value=str(guardian_value),
+                span=(0, 0),
+                match_type="strict",
+                notes=("guardian_from_relation",),
+            ),
+        )
+    # "Ramesh ki patni Sunita" names the patient after the relationship. The
+    # generic parser intentionally refuses to invent her, so use the explicit
+    # name only when it was actually spoken.
+    if "name" not in candidates and person.kin_reference:
+        explicit_name = re.search(
+            r"(?:patni|wife|biwi|पत्नी)\s+([a-z\u0900-\u097f]{2,})", text
+        )
+        if (
+            explicit_name is not None
+            and explicit_name.group(1).lower() not in NAME_STOPWORDS
+        ):
+            _add(
+                candidates,
+                FieldCandidate(
+                    name="name",
+                    value=explicit_name.group(1).capitalize(),
+                    span=explicit_name.span(1),
+                    match_type="strict",
+                ),
+            )
     _add(candidates, village)
+    _add(candidates, _tola(text))
+    _add(candidates, _phone(text))
+    _add(candidates, _lmp_date(text, today))
+    _add(candidates, _cord(text))
+    _add(candidates, _breastfeeding(text))
+    _add(candidates, _vaccines(text))
+    _add(candidates, _referred(text))
     _add(candidates, _visit_type(text))
     baby_context = BABY_CONTEXT_RE.search(text) is not None
     pregnancy_context = PREGNANCY_CONTEXT_RE.search(text) is not None
@@ -919,7 +1142,16 @@ def extract(raw: str, today: date) -> Extraction:
     _add(candidates, _int_field("pregnancy_weeks", WEEKS_RE, text))
     _add(candidates, _int_field("baby_age_days", BABY_DAYS_RE, text))
     _add(candidates, _blood_pressure(text))
-    _add(candidates, _weight(text))
+    weight = _weight(text)
+    if weight is not None and baby_context and not pregnancy_context:
+        weight = FieldCandidate(
+            name="baby_weight_kg",
+            value=weight.value,
+            span=weight.span,
+            match_type=weight.match_type,
+            notes=(*weight.notes, "baby_weight_context"),
+        )
+    _add(candidates, weight)
     _add(candidates, _blood_sugar(text))
     _add(candidates, _conditions(text))
     _add(candidates, _symptoms(text))
@@ -935,6 +1167,35 @@ def extract(raw: str, today: date) -> Extraction:
                 span=found.span,
                 match_type="strict",
                 notes=found.notes,
+            ),
+        )
+
+    # Derived HBNC day: the newborn's age in days is the day of the HBNC
+    # contact. It is deliberately labelled as an age-derived value, not a
+    # claimed schedule day.
+    age = candidates.get("baby_age_days")
+    if age is not None:
+        _add(
+            candidates,
+            FieldCandidate(
+                name="hbnc_day",
+                value=age.value,
+                span=age.span,
+                match_type="strict",
+                notes=("derived_from_baby_age",),
+            ),
+        )
+    measured_temp = candidates.get("temp_c")
+    if measured_temp is not None and baby_context:
+        _add(
+            candidates,
+            FieldCandidate(
+                name="temp_f",
+                value=round(float(measured_temp.value) * 9 / 5 + 32, 1),
+                span=measured_temp.span,
+                match_type="loose",
+                match_score=0.8,
+                notes=("derived_from_celsius",),
             ),
         )
 

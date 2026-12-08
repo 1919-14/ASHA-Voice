@@ -16,7 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from app.nlp import measurements
+from app.nlp import field_specs, measurements
 
 RULES_DIR = Path(__file__).resolve().parent.parent / "rules"
 
@@ -87,6 +87,9 @@ def is_plausible(name: str, value: Any, today: date) -> bool:
     measured = measurements.is_plausible(name, value)
     if measured is not None:
         return measured
+    specified = field_specs.is_plausible(name, value, today)
+    if specified is not None:
+        return specified
     rules = plausibility_rules()
     rule = rules.get(name)
     if rule is None:

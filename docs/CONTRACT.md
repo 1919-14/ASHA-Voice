@@ -373,4 +373,33 @@ fields are scored. The response adds three keys inside `meta`:
 - `visit_kind` remains in `meta` with its previous values (`antenatal`, `newborn`,
   `immunisation`, `general`) for older clients. `track` is the new field-scoping signal.
 
+## Additive: workflow field vocabulary (WF-A2)
+
+The active track can return these additional fields. All are additive; older clients
+ignore unknown names and missing fields stay absent rather than becoming null rows.
+
+| Track | Fields |
+|---|---|
+| All | `guardian_name`, `tola_address`, `phone` |
+| ANC | `lmp_date` (ISO date), `anc_visit_no` (1–4), `hb_level` (3–18 g/dL), `ifa_tablets` (0–300), `tt_dose` (0–5), `pregnancy_months`/`pregnancy_weeks` |
+| HBNC | `baby_age_days`, derived `hbnc_day`, `baby_weight_kg` (0.5–6 kg), `temp_c` (32–44 °C, converted from °F when spoken), `temp_f` (derived display), `breathing_rate` (10–100/min), `cord_condition`, `breastfeeding`, `vaccines_given` |
+| GENERAL | `bp`, `weight_kg`, `blood_sugar` (30–600), `temp_c`, `cough_days` (0–365), `referred_to`, `symptoms` |
+
+- `guardian_name` is the husband/father named in a kinship phrase; it never replaces
+  the patient's `name`. `ramesh bhai ki wife ka BP` sets `guardian_name=Ramesh` and
+  asks for the patient's name.
+- `lmp_date` is an absolute date. A date in the future is not accepted; a date more
+  than ~11 months before `today` is not treated as a current pregnancy anchor. Numeric
+  dates are read day/month (Indian order), with year inferred when absent.
+- `hbnc_day` is explicitly derived from the baby's age, not a claimed schedule day.
+  `temp_f` is derived from the canonical Celsius value; danger rules use Celsius.
+- Text/categorical fields are read back with the same four-question cap. Ranges and
+  read-back templates live in `backend/app/data/measurements.json` and
+  `backend/app/data/field_specs.json`; all are illustrative and unreviewed.
+- `rch_id` is deliberately **local-only** and is not extracted, returned, logged or
+  sent by the API. The device may store it later; it must never enter federated data.
+- `phone` is optional and is never required for a visit. `cord_condition` values are
+  `normal`, `redness` or `pus`; `breastfeeding` is `yes`/`no`; `vaccines_given` is a
+  list of short names such as `BCG`, `OPV`, `Hep B`, `Measles`.
+
 
