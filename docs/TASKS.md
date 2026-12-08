@@ -110,3 +110,10 @@ Deadline: **Monday 30 November 2026, 23:59 IST.** One submission only.
 ## 8. Final acceptance sweep
 
 - [x] All AC in `context/03_TARGET_FINAL_STATE.md` ticked with evidence in `docs/FINAL_REPORT.md`
+
+## 9. Optional production hardening (not scheduled)
+
+Do these only after the open tracked tickets are closed and time remains. The list is
+kept in [`docs/OPTIONAL_BACKLOG.md`](OPTIONAL_BACKLOG.md): email verification/password
+reset/MFA, durable storage, physical APK validation, Play Store build, admin roles/export
+and login rate limiting.
