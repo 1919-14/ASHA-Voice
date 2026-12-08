@@ -35,6 +35,8 @@ export interface Copy {
 
   reviewTitle: string;
   reviewHint: string;
+  checkTodayTitle: string;
+  checkTodayHint: string;
   nothingFound: string;
   continueLabel: string;
   confidence: string;
@@ -232,6 +234,8 @@ const HINGLISH: Copy = {
 
   reviewTitle: "Aapne kya kaha",
   reviewHint: "Sirf uncertain cheezein verify hongi.",
+  checkTodayTitle: "Aaj check karein",
+  checkTodayHint: "Sirf is phone ke local records se · 2 tak",
   nothingFound: "Is awaaz se koi field samajh nahi aaya. Dobara bolein, ya sample try karein.",
   continueLabel: "Aage badhein",
   confidence: "Bharosa",
@@ -435,6 +439,8 @@ const ENGLISH: Copy = {
 
   reviewTitle: "What I heard",
   reviewHint: "Only the uncertain fields will be checked.",
+  checkTodayTitle: "Check today",
+  checkTodayHint: "From this phone's local records only · up to 2",
   nothingFound: "No fields could be read from that. Try again, or use a sample.",
   continueLabel: "Continue",
   confidence: "Confidence",
@@ -764,6 +770,8 @@ const HINDI: Copy = {
   cancel: "रुकें",
   reviewTitle: "आपने क्या कहा",
   reviewHint: "सिर्फ़ अनिश्चित बातें जाँची जाएँगी।",
+  checkTodayTitle: "आज जाँच करें",
+  checkTodayHint: "सिर्फ़ इस फ़ोन के स्थानीय रिकॉर्ड से · 2 तक",
   nothingFound: "इस आवाज़ से कोई जानकारी समझ नहीं आई। दोबारा बोलें, या सैंपल आज़माएँ।",
   continueLabel: "आगे बढ़ें",
   confidence: "भरोसा",
