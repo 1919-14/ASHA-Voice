@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 
-import type { Lang, OpenIssue } from "../api/types";
+import { isoToday, type Lang, type OpenIssue } from "../api/types";
 import StatusBadge from "../components/StatusBadge";
 import IssueChips from "../components/IssueChips";
 import { fieldLabel, type Copy } from "../i18n";
 import { parseCorrection } from "../lib/corrections";
+import { isIsoDate } from "../lib/dates";
 import type { VisitState } from "../state/visitMachine";
 
 export interface ReviewProps {
@@ -14,6 +15,8 @@ export interface ReviewProps {
   onCancel: () => void;
   /** Persist one corrected value. The keypad and the voice answer use it too. */
   onSaveField: (name: string, value: unknown, display: string) => void;
+  /** Set or clear the next survey date. `null` means no deadline. */
+  onSetNextVisit: (date: string | null) => void;
   /** Re-run extraction on an edited transcript when nothing was found. */
   onRetry: (transcript: string) => void;
   onResolveCondition: (code: string) => void;
@@ -29,6 +32,7 @@ export default function Review({
   onContinue,
   onCancel,
   onSaveField,
+  onSetNextVisit,
   onRetry,
   onResolveCondition,
   onRestoreCondition,
@@ -40,6 +44,42 @@ export default function Review({
   const [draft, setDraft] = useState("");
   const [transcript, setTranscript] = useState(state.transcript);
   const [retryError, setRetryError] = useState(false);
+
+  // The next survey date is an ordinary stored field, edited here as a date picker.
+  // Extractors may fill it from speech; the worker can always set or clear it.
+  const storedNext = state.fields.find((entry) => entry.field.name === "next_visit");
+  const storedNextValue =
+    storedNext && typeof storedNext.value === "string" && isIsoDate(storedNext.value)
+      ? storedNext.value
+      : "";
+  const [nextDraft, setNextDraft] = useState(storedNextValue);
+  const [nextDirty, setNextDirty] = useState(false);
+  const [nextInvalid, setNextInvalid] = useState(false);
+  const nextValue = nextDirty ? nextDraft : storedNextValue;
+
+  const saveNext = (event: FormEvent) => {
+    event.preventDefault();
+    if (!nextValue) {
+      onSetNextVisit(null);
+      setNextDirty(false);
+      setNextInvalid(false);
+      return;
+    }
+    if (!isIsoDate(nextValue) || nextValue < isoToday()) {
+      setNextInvalid(true);
+      return;
+    }
+    onSetNextVisit(nextValue);
+    setNextDirty(false);
+    setNextInvalid(false);
+  };
+
+  const clearNext = () => {
+    onSetNextVisit(null);
+    setNextDraft("");
+    setNextDirty(false);
+    setNextInvalid(false);
+  };
 
   const startEdit = (name: string, display: string) => {
     setEditing(name);
@@ -193,6 +233,46 @@ export default function Review({
           );
         })}
       </ul>
+
+      <section className="nextvisit" aria-labelledby="nextvisit-title">
+        <div className="nextvisit__head">
+          <h2 className="nextvisit__title" id="nextvisit-title">
+            {copy.nextSurveyLabel}
+          </h2>
+          <p className="screen__hint">{copy.nextSurveyHint}</p>
+        </div>
+        <form className="nextvisit__row" onSubmit={saveNext} noValidate>
+          <input
+            type="date"
+            className="typing__input nextvisit__input"
+            min={isoToday()}
+            value={nextValue}
+            aria-label={copy.nextSurveyLabel}
+            onChange={(event) => {
+              setNextDraft(event.target.value);
+              setNextDirty(true);
+              setNextInvalid(false);
+            }}
+          />
+          <button type="submit" className="pill pill--solid pill--tight">
+            {copy.nextSurveySave}
+          </button>
+          <button
+            type="button"
+            className="pill pill--outline pill--tight"
+            onClick={clearNext}
+            disabled={!nextValue}
+          >
+            {copy.nextSurveyClear}
+          </button>
+        </form>
+        {nextValue ? null : <p className="screen__hint">{copy.nextSurveyNone}</p>}
+        {nextInvalid ? (
+          <p className="alert alert--quiet" role="alert">
+            {copy.nextSurveyInvalid}
+          </p>
+        ) : null}
+      </section>
 
       {state.plan.length > 0 ? (
         <p className="screen__hint">

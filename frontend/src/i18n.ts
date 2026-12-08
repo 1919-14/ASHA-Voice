@@ -87,6 +87,7 @@ export interface Copy {
   copyJson: string;
   copied: string;
   tabVisit: string;
+  tabTracker: string;
   tabRecords: string;
   tabMetrics: string;
   tabHelp: string;
@@ -107,6 +108,38 @@ export interface Copy {
   issueChipsLabel: string;
   stillNotice: string;
   refresh: string;
+  trackerTitle: string;
+  trackerHint: string;
+  rangeLabel: string;
+  range7: string;
+  range30: string;
+  rangeThisMonth: string;
+  rangeAll: string;
+  fromLabel: string;
+  toLabel: string;
+  rangeInvalid: string;
+  surveysLabel: string;
+  patientsLabel: string;
+  untrackedLabel: string;
+  deadlineTitle: string;
+  deadlineHint: string;
+  deadlineEmpty: string;
+  statusOverdue: string;
+  statusToday: string;
+  statusSoon: string;
+  statusLater: string;
+  daysOverdue: string;
+  dayLeft: string;
+  daysLeft: string;
+  dueOn: string;
+  lastVisitOn: string;
+  startVisit: string;
+  nextSurveyLabel: string;
+  nextSurveyHint: string;
+  nextSurveyNone: string;
+  nextSurveySave: string;
+  nextSurveyClear: string;
+  nextSurveyInvalid: string;
   metricsTitle: string;
   metricsHint: string;
   sessionLabel: string;
@@ -251,6 +284,7 @@ const HINGLISH: Copy = {
   copyJson: "Copy transcript JSON",
   copied: "Copy ho gaya",
   tabVisit: "Visit",
+  tabTracker: "Tracker",
   tabRecords: "Records",
   tabMetrics: "Metrics",
   tabHelp: "Madad",
@@ -271,6 +305,38 @@ const HINGLISH: Copy = {
   issueChipsLabel: "Purani bimari aur abhi chal rahi bimari",
   stillNotice: "Abhi bhi hai — record me rahega.",
   refresh: "Refresh",
+  trackerTitle: "Tracker",
+  trackerHint: "Kitne survey hue, aur kiski agli visit ki tareekh aa rahi hai.",
+  rangeLabel: "Kitne din",
+  range7: "7 din",
+  range30: "30 din",
+  rangeThisMonth: "Is mahine",
+  rangeAll: "Sab",
+  fromLabel: "Se",
+  toLabel: "Tak",
+  rangeInvalid: "Tareekh galat hai — 'Se' 'Tak' se pehle honi chahiye.",
+  surveysLabel: "survey",
+  patientsLabel: "log",
+  untrackedLabel: "bina next date",
+  deadlineTitle: "Agli visit ki tareekh",
+  deadlineHint: "Jinki agli visit aane wali hai",
+  deadlineEmpty: "Is samay me koi agli tareekh nahi hai.",
+  statusOverdue: "Late",
+  statusToday: "Aaj",
+  statusSoon: "Jald",
+  statusLater: "Aage",
+  daysOverdue: "din late",
+  dayLeft: "din bacha",
+  daysLeft: "din bache",
+  dueOn: "Tareekh",
+  lastVisitOn: "Pichhli visit",
+  startVisit: "Visit shuru karein",
+  nextSurveyLabel: "Agli survey ki tareekh",
+  nextSurveyHint: "Khaali chhodein to koi date nahi.",
+  nextSurveyNone: "Koi date nahi",
+  nextSurveySave: "Date rakhein",
+  nextSurveyClear: "Date hataayein",
+  nextSurveyInvalid: "Tareekh aaj ya uske baad ki honi chahiye.",
   metricsTitle: "Metrics",
   metricsHint: "Har number stored records se bana hai, kisi counter se nahi.",
   sessionLabel: "Is device par",
@@ -421,6 +487,7 @@ const ENGLISH: Copy = {
   copyJson: "Copy transcript JSON",
   copied: "Copied",
   tabVisit: "Visit",
+  tabTracker: "Tracker",
   tabRecords: "Records",
   tabMetrics: "Metrics",
   tabHelp: "Help",
@@ -441,6 +508,38 @@ const ENGLISH: Copy = {
   issueChipsLabel: "Known and ongoing conditions",
   stillNotice: "Still there — it stays on the record.",
   refresh: "Refresh",
+  trackerTitle: "Tracker",
+  trackerHint: "How many surveys are done, and whose next visit date is coming up.",
+  rangeLabel: "Days",
+  range7: "7 days",
+  range30: "30 days",
+  rangeThisMonth: "This month",
+  rangeAll: "All",
+  fromLabel: "From",
+  toLabel: "To",
+  rangeInvalid: "That date is not right — From must be before To.",
+  surveysLabel: "surveys",
+  patientsLabel: "people",
+  untrackedLabel: "no next date",
+  deadlineTitle: "Next visit dates",
+  deadlineHint: "People whose next visit is coming up",
+  deadlineEmpty: "No next dates in this time.",
+  statusOverdue: "Late",
+  statusToday: "Today",
+  statusSoon: "Soon",
+  statusLater: "Later",
+  daysOverdue: "days late",
+  dayLeft: "day left",
+  daysLeft: "days left",
+  dueOn: "Due",
+  lastVisitOn: "Last visit",
+  startVisit: "Start visit",
+  nextSurveyLabel: "Next survey date",
+  nextSurveyHint: "Leave empty for no date.",
+  nextSurveyNone: "No date",
+  nextSurveySave: "Save date",
+  nextSurveyClear: "Clear date",
+  nextSurveyInvalid: "Pick today or a later date.",
   metricsTitle: "Metrics",
   metricsHint: "Every number is computed from stored records, never from a counter.",
   sessionLabel: "On this device",
@@ -581,6 +680,7 @@ const HINDI: Copy = {
   copyJson: "ट्रांसक्रिप्ट JSON कॉपी करें",
   copied: "कॉपी हो गया",
   tabVisit: "विज़िट",
+  tabTracker: "ट्रैकर",
   tabRecords: "रिकॉर्ड",
   tabMetrics: "आँकड़े",
   tabHelp: "मदद",
@@ -601,6 +701,38 @@ const HINDI: Copy = {
   issueChipsLabel: "पुरानी और अभी चल रही बीमारी",
   stillNotice: "अभी भी है — रिकॉर्ड में रहेगा।",
   refresh: "ताज़ा करें",
+  trackerTitle: "ट्रैकर",
+  trackerHint: "कितने सर्वे हुए, और किसकी अगली विज़िट की तारीख आ रही है।",
+  rangeLabel: "कितने दिन",
+  range7: "7 दिन",
+  range30: "30 दिन",
+  rangeThisMonth: "इस महीने",
+  rangeAll: "सब",
+  fromLabel: "से",
+  toLabel: "तक",
+  rangeInvalid: "तारीख ठीक नहीं — 'से' 'तक' से पहले होनी चाहिए।",
+  surveysLabel: "सर्वे",
+  patientsLabel: "लोग",
+  untrackedLabel: "अगली तारीख नहीं",
+  deadlineTitle: "अगली विज़िट की तारीख",
+  deadlineHint: "जिनकी अगली विज़िट आने वाली है",
+  deadlineEmpty: "इस समय में कोई अगली तारीख नहीं है।",
+  statusOverdue: "देर",
+  statusToday: "आज",
+  statusSoon: "जल्द",
+  statusLater: "आगे",
+  daysOverdue: "दिन देर",
+  dayLeft: "दिन बाकी",
+  daysLeft: "दिन बाकी",
+  dueOn: "तारीख",
+  lastVisitOn: "पिछली विज़िट",
+  startVisit: "विज़िट शुरू करें",
+  nextSurveyLabel: "अगली सर्वे की तारीख",
+  nextSurveyHint: "खाली छोड़ें तो कोई तारीख नहीं।",
+  nextSurveyNone: "कोई तारीख नहीं",
+  nextSurveySave: "तारीख रखें",
+  nextSurveyClear: "तारीख हटाएँ",
+  nextSurveyInvalid: "आज या उसके बाद की तारीख चुनें।",
   metricsTitle: "आँकड़े",
   metricsHint: "हर संख्या सहेजे गए रिकॉर्ड से बनी है, किसी काउंटर से नहीं।",
   sessionLabel: "इस डिवाइस पर",

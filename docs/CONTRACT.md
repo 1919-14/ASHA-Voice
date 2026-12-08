@@ -318,3 +318,29 @@ assumptions (`backend/app/engine/trends.py`): BP 30 systolic or 20 diastolic,
 pregnancy decreasing or jumping more than 3 months, baby age off by more than 30
 days from the previous visit date.
 
+## Additive: survey tracker and next-visit deadlines (TRACK-1)
+
+The tracker needs **no new endpoint and no new record property**. A visit's deadline is
+the existing `next_visit` field (`YYYY-MM-DD`), and the tracker is computed on the device
+from the records already stored there, so it works offline. The client counts a survey by
+the worker's local calendar day of `saved_at`, not the UTC slice of the instant.
+
+Rules the client applies:
+
+- **One patient** is the normalised full name plus the normalised village. Both are
+  required; a record missing either is counted as *no next date* and never merged. Case,
+  extra spacing, honorifics (`ji`, `shri`, `smt`, …) and village prefixes (`gaon`, `gram`,
+  `village`) are ignored; last names and `devi`/`kumari` are not stripped.
+- **Replay order:** visits are read oldest first. A visit that carries `next_visit`
+  replaces the active date. A visit without it clears the active date only when its local
+  visit date is on or after that deadline; an earlier visit leaves the plan in place.
+- **Buckets:** `overdue` (before today), `today`, `soon` (1–7 days) and `later`. Buckets
+  always pair an icon and a word with colour.
+- **Review capture:** the review screen can set or clear `next_visit`; clearing removes
+  the field so the saved record has no deadline. A date earlier than today is refused by
+  the client.
+
+This is additive client behaviour. The server already accepts and stores `next_visit`
+like any other field; `docs/RECORDS_API.md` remains authoritative for the record shape.
+
+
