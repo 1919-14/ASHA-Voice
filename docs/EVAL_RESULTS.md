@@ -5,14 +5,23 @@ nothing here was typed by hand.
 
 ## What this measures, and what it does not
 
+| | |
+|---|---|
+| **Status** | **Simulated evaluation — not real-world accuracy** |
+| Data | 180 seeded scripted utterances; no real patient data |
+| ASR | Synthetic corruption from a fixed seed, not a recogniser benchmark |
+| Worker | Simulated 90% supply of truth when a wrong value is read back |
+
 ASR errors are **simulated**: a seeded generator corrupts numerals, swaps a name or
 a village, drops a symptom phrase, or mixes scripts. Worker behaviour is
 **simulated** too. This is not a field study and not real recogniser accuracy.
 
 ## Assumptions
 
-- Dataset: 60 scripted Hinglish utterances, seed 42, 30 development and 30 test,
-  split by id parity.
+- Dataset: 180 scripted, track-aware Hinglish utterances, seed 42, 90 development
+  and 90 test, split by id parity. 60 ANC, 60 HBNC and 60 GENERAL/immunisation.
+  Schema: `id, kind, track, text, truth, split, danger_expected`; each truth is a
+  field-name to value mapping. `eval.perturb` adds the synthetic ASR errors.
 - Estimated cost of one read-back: 4 s.
 - When a read-back is wrong, the worker supplies the truth with probability 0.9; otherwise she confirms what she heard.
 - Noise levels use 1, 2 and 3 simulated corruptions per utterance.
@@ -22,11 +31,11 @@ a village, drops a symptom phrase, or mixes scripts. Worker behaviour is
 
 | green threshold | silent error rate | read-backs per visit |
 |---|---|---|
-| 0.78 | 24.7% | 1.84 |
-| 0.82 | 23.2% | 2.06 |
-| 0.85 | 17.8% | 2.46 |
-| 0.88 | 13.3% | 3.11 |
-| 0.92 (chosen) | 12.3% | 3.29 |
+| 0.78 | 17.8% | 2.76 |
+| 0.82 | 15.6% | 2.95 |
+| 0.85 | 13.3% | 3.10 |
+| 0.88 | 10.5% | 3.53 |
+| 0.92 (chosen) | 9.7% | 3.62 |
 
 Chosen: **green 0.92**, then frozen for the test run below.
 
@@ -34,34 +43,57 @@ Chosen: **green 0.92**, then frozen for the test run below.
 
 | noise | silent error | accuracy before | accuracy after | flag recall | flag precision | read-backs/visit | over cap | extra s/visit |
 |---|---|---|---|---|---|---|---|---|
-| low | 25.9% | 74.1% | 74.1% | — | — | 0.00 | 0.0% | 0.0 |
-| medium | 47.4% | 52.6% | 52.6% | — | — | 0.00 | 0.0% | 0.0 |
-| high | 59.3% | 40.7% | 40.7% | — | — | 0.00 | 0.0% | 0.0 |
-| all | 44.2% | 55.8% | 55.8% | — | — | 0.00 | 0.0% | 0.0 |
+| low | 21.3% | 78.7% | 78.7% | — | — | 0.00 | 0.0% | 0.0 |
+| medium | 41.8% | 58.2% | 58.2% | — | — | 0.00 | 0.0% | 0.0 |
+| high | 58.5% | 41.5% | 41.5% | — | — | 0.00 | 0.0% | 0.0 |
+| all | 40.5% | 59.5% | 59.5% | — | — | 0.00 | 0.0% | 0.0 |
 
 ## System B: confidence gate (this product)
 
 | noise | silent error | accuracy before | accuracy after | flag recall | flag precision | read-backs/visit | over cap | extra s/visit |
 |---|---|---|---|---|---|---|---|---|
-| low | 11.1% | 74.1% | 86.7% | 57.1% | 32.8% | 2.03 | 0.0% | 8.1 |
-| medium | 13.3% | 52.6% | 83.0% | 71.9% | 40.7% | 3.77 | 0.0% | 15.1 |
-| high | 11.1% | 40.7% | 84.4% | 81.2% | 55.6% | 3.90 | 0.0% | 15.6 |
-| all | 11.8% | 55.8% | 84.7% | 73.2% | 45.0% | 3.23 | 0.0% | 12.9 |
+| low | 10.8% | 78.7% | 87.9% | 49.4% | 22.2% | 2.87 | 0.0% | 11.5 |
+| medium | 12.3% | 58.2% | 84.6% | 70.5% | 39.1% | 4.00 | 0.0% | 16.0 |
+| high | 13.1% | 41.5% | 82.3% | 77.6% | 59.0% | 4.00 | 0.0% | 16.0 |
+| all | 12.0% | 59.5% | 85.0% | 70.2% | 42.8% | 3.62 | 0.0% | 14.5 |
 
 ## System C: read back everything
 
 | noise | silent error | accuracy before | accuracy after | flag recall | flag precision | read-backs/visit | over cap | extra s/visit |
 |---|---|---|---|---|---|---|---|---|
-| low | 7.4% | 74.1% | 90.4% | 71.4% | 20.0% | 4.17 | 20.0% | 16.7 |
-| medium | 13.3% | 52.6% | 83.0% | 71.9% | 39.3% | 3.90 | 13.3% | 15.6 |
-| high | 9.6% | 40.7% | 84.4% | 83.8% | 54.9% | 4.07 | 16.7% | 16.3 |
-| all | 10.1% | 55.8% | 85.9% | 77.1% | 37.9% | 4.04 | 16.7% | 16.2 |
+| low | 5.1% | 78.7% | 93.1% | 75.9% | 17.0% | 4.67 | 48.9% | 18.7 |
+| medium | 7.4% | 58.2% | 88.5% | 82.2% | 37.1% | 4.57 | 45.6% | 18.3 |
+| high | 7.2% | 41.5% | 89.0% | 87.7% | 55.2% | 4.58 | 46.7% | 18.3 |
+| all | 6.6% | 59.5% | 90.2% | 83.8% | 36.3% | 4.60 | 47.0% | 18.4 |
+
+## Per-track results (system B, all noise levels)
+
+These are the same arithmetic as the overall table, not a second average.
+
+| expected track | visits | fields | silent error | accuracy before | accuracy after | read-backs/visit |
+|---|---|---|---|---|---|---|
+| ANC | 90 | 450 | 14.4% | 58.4% | 82.9% | 3.32 |
+| HBNC | 90 | 360 | 11.9% | 59.2% | 84.7% | 3.81 |
+| GENERAL | 90 | 360 | 9.2% | 61.1% | 87.8% | 3.73 |
+
+A weak track is left visible here rather than hidden in the overall percentage.
+
+## Router accuracy
+
+Fixed set of 60 hand-written routing cases. Overall accuracy: 
+**100.0%** (60/60).
+
+| expected track | cases | correct | accuracy |
+|---|---|---|---|
+| ANC | 20 | 20 | 100.0% |
+| HBNC | 20 | 20 | 100.0% |
+| GENERAL | 20 | 20 | 100.0% |
 
 ## Did it meet the Round 1 targets?
 
-- Silent error at most half of plain: **met** (11.8% against 44.2%).
-- Four or fewer read-backs per visit: mean **3.23**, 0.0% of visits over the cap.
-- Danger recall at least 90%: **91.7%** on 24 scripted danger cases.
+- Silent error at most half of plain: **met** (12.0% against 40.5%).
+- Four or fewer read-backs per visit: mean **3.62**, 0.0% of visits over the cap.
+- Danger recall at least 90%: **100.0%** on 39 scripted danger cases.
 
 Caveats on those numbers:
 
@@ -76,9 +108,9 @@ Caveats on those numbers:
 
 | system | numeric accuracy before | numeric accuracy after |
 |---|---|---|
-| A_plain | 58.0% | 58.0% |
-| B_gate | 58.0% | 96.0% |
-| C_readall | 58.0% | 94.7% |
+| A_plain | 62.9% | 62.9% |
+| B_gate | 62.9% | 95.6% |
+| C_readall | 62.9% | 97.3% |
 
 ## Real transcripts
 
@@ -94,24 +126,24 @@ docker compose run --rm api python -m eval.run
 <!-- risk-coverage:begin -->
 ## Risk-coverage (test split)
 
-90 visits, 374 extracted fields.
+270 visits, 1230 extracted fields.
 Residual silent error counts a wrong field that is not read back as 1.0 and a
 read-back wrong field as 0.1, so a read-back is assumed to fix 90% of mistakes.
 
 | Read-backs per visit | Random (baseline) | Lowest confidence | Harm-weighted |
 |---|---|---|---|
-| 0 | 34.2% | 34.2% | 32.6% |
-| 1 | 26.8% | 21.0% | 20.9% |
-| 2 | 19.3% | 12.6% | 13.1% |
-| 3 | 11.7% | 8.5% | 7.5% |
-| 4 | 4.4% | 3.4% | 4.4% |
-| 5 | 3.4% | 3.4% | 3.3% |
-| 6 | 3.4% | 3.4% | 3.3% |
-| 7 | 3.4% | 3.4% | 3.3% |
-| 8 | 3.4% | 3.4% | 3.3% |
+| 0 | 44.1% | 44.1% | 40.5% |
+| 1 | 35.5% | 32.1% | 25.7% |
+| 2 | 26.9% | 23.3% | 20.9% |
+| 3 | 18.4% | 15.1% | 14.9% |
+| 4 | 10.2% | 8.6% | 9.1% |
+| 5 | 5.9% | 4.4% | 5.7% |
+| 6 | 4.4% | 4.4% | 4.1% |
+| 7 | 4.4% | 4.4% | 4.1% |
+| 8 | 4.4% | 4.4% | 4.1% |
 
-The shipped gate reads back **2.24** fields per visit and leaves
-**11.4%** of fields silently wrong (95% CI 9.2%–13.5%), harm-weighted 10.9%.
+The shipped gate reads back **2.52** fields per visit and leaves
+**17.5%** of fields silently wrong (95% CI 15.7%–19.2%), harm-weighted 13.8%.
 This is residual risk, not the same number as the gate table above: that
 table counts a read-back as a fix and reports exposure (`silent_error_rate`),
 while this counts what a read-back still misses one time in ten.
@@ -119,47 +151,3 @@ Figure: `docs/figs/risk_coverage.svg` (written by this script).
 The interval is a seeded 1000-resample bootstrap over visits; the 0.9
 correction rate itself is an assumption, not something this interval covers.
 <!-- risk-coverage:end -->
-
-
-
-<!-- calibration:begin -->
-## Calibration (isotonic, fitted on dev)
-
-Development points: 376. Test points: 374.
-Pool adjacent violators per field type; groups with fewer than
-25 points use the global mapping. Status thresholds are
-unchanged: the calibrated probability is reported next to the raw score.
-
-| ECE on test | value |
-|---|---|
-| raw confidence | 12.72% |
-| calibrated | 8.71% |
-
-Reliability on the test split, raw bins:
-
-| bin | n | mean raw | mean calibrated | observed correct |
-|---|---|---|---|---|
-| 0.0-0.1 | 17 | 0.000 | 0.047 | 0.000 |
-| 0.5-0.6 | 28 | 0.584 | 0.347 | 0.250 |
-| 0.6-0.7 | 79 | 0.657 | 0.572 | 0.557 |
-| 0.7-0.8 | 36 | 0.754 | 0.736 | 0.694 |
-| 0.8-0.9 | 75 | 0.878 | 0.869 | 0.733 |
-| 0.9-1.0 | 139 | 0.952 | 0.910 | 0.827 |
-
-Reproduce: `cd backend && python -m eval.calibration`.
-<!-- calibration:end -->
-
-<!-- planner:begin -->
-## Expected-harm planner (POL-2, test split)
-
-90 visits, cap 4, simulated corpus.
-
-| Planner | Harm-weighted silent error | Read-backs per visit |
-|---|---|---|
-| Threshold | 8.84% | 2.39 |
-| Expected harm | 9.14% | 2.39 |
-
-Measured winner: **threshold**. Expected harm becomes the default only if it is at least as good as the threshold planner on this split; `PLANNER=expected_harm` enables it for a trial. Harm weights are clinician assumptions, not measurements.
-<!-- planner:end -->
-
-

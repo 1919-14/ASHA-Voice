@@ -72,7 +72,9 @@ def numbers() -> dict[str, str]:
         "danger recall",
     )
     dataset = _must(
-        r"Dataset: (\d+) scripted Hinglish utterances", evaluation, "dataset size"
+        r"Dataset: (\d+) scripted(?:, track-aware)? Hinglish utterances",
+        evaluation,
+        "dataset size",
     )
 
     recovery = _must(

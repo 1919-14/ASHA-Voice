@@ -1,8 +1,12 @@
-"""The 60 scripted visit utterances, generated deterministically.
+"""The 180 scripted, track-aware visit utterances, generated deterministically.
 
-30 antenatal, 20 newborn, 10 immunisation, split into development and test halves by id
-parity. The split is fixed in code so the same example can never drift between halves
-when the seed changes.
+60 antenatal (ANC), 60 newborn (HBNC) and 60 general/immunisation, split into
+development and test halves by id parity. Each example carries its expected care track
+so the report can show metrics per track instead of hiding poor fields in one average.
+The split is fixed in code so the same example can never drift between halves when the
+seed changes. Schema: `Example(id, kind, track, text, truth, split, danger_expected)`;
+`truth` is a field-name to value mapping, and synthetic ASR errors are applied later by
+`eval.perturb` from the same seed.
 """
 
 from __future__ import annotations
@@ -42,13 +46,16 @@ VILLAGES = (
 VACCINES = ("polio", "BCG", "DTP")
 
 # (kind, how many)
-PLAN: tuple[tuple[str, int], ...] = (("antenatal", 30), ("newborn", 20), ("immunisation", 10))
+PLAN: tuple[tuple[str, int], ...] = (("antenatal", 60), ("newborn", 60), ("immunisation", 60))
+
+KIND_TO_TRACK = {"antenatal": "ANC", "newborn": "HBNC", "immunisation": "GENERAL"}
 
 
 @dataclass(frozen=True)
 class Example:
     id: str
     kind: str
+    track: str
     text: str
     truth: dict[str, Any]
     split: str
@@ -147,6 +154,7 @@ def build(seed: int = SEED) -> list[Example]:
                 Example(
                     id=f"ex_{index:03d}",
                     kind=kind,
+                    track=KIND_TO_TRACK[kind],
                     text=text,
                     truth=truth,
                     split=split_for(index),
