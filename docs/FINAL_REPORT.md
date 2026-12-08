@@ -58,7 +58,7 @@ at 14.4% silent error; `docs/EVAL_RESULTS.md` keeps that visible.
 ## Verification actually run
 
 - Backend: **1048 passed, 1 skipped**; `ruff` clean.
-- Frontend: **360 passed**; `eslint` and `tsc` clean.
+- Frontend: **363 passed**; `eslint` and `tsc` clean.
 - Clean clone: `CLEAN_START_OK`, health and home page through nginx on 8080.
 - Offline visit: pending shown, server count unchanged, then synced (A4.1).
 - Metrics: session and server totals identical to a hand count (A4.2).
@@ -99,6 +99,6 @@ All in `docs/DECISIONS.md`; the ones that shape the product:
 docker compose up --build                                  # app on :8080
 bash scripts/clean_start_test.sh                           # CLEAN_START_OK
 cd backend  && ../.venv/Scripts/python.exe -m pytest -q    # 1048 passed, 1 skipped
-cd frontend && npm test                                    # 360 passed
+cd frontend && npm test                                    # 363 passed
 docker compose run --rm api python -m eval.run             # eval tables
 ```

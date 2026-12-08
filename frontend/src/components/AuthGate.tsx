@@ -9,6 +9,7 @@ import {
 } from "../api/client";
 import type { Lang } from "../api/types";
 import InstallApp from "./InstallApp";
+import LanguageSwitch from "./LanguageSwitch";
 import {
   clearSession,
   getAccount,
@@ -16,11 +17,7 @@ import {
   saveSession,
   type Account,
 } from "../lib/auth";
-import {
-  LANGUAGE_LABELS,
-  loadLanguage,
-  saveLanguage,
-} from "../lib/language";
+import { loadLanguage, saveLanguage } from "../lib/language";
 
 type Mode = "login" | "register";
 
@@ -60,7 +57,7 @@ const WORDS: Record<Lang, AuthWords> = {
     register: "New account",
     titleLogin: "Email se log in",
     titleRegister: "Naya account banayein",
-    hint: "Account se records HF server par scoped rehte hain. Isi account se kisi bhi phone par wahi records milenge. 4-digit PIN sirf is phone ka lock hai.",
+    hint: "Aapke records aapke account se jude rehte hain. Isi account se kisi bhi phone par wahi records milenge. 4-digit PIN sirf is phone ka lock hai.",
     email: "Email",
     password: "Password",
     confirm: "Password dobara",
@@ -78,7 +75,7 @@ const WORDS: Record<Lang, AuthWords> = {
     exists: "Is email se account pehle se hai. Sign in karein.",
     badCredentials: "Email ya password galat hai.",
     badEmail: "Email sahi format mein likhein.",
-    server: "Server se baat nahi ho payi. Internet check karein.",
+    server: "Internet se connection nahi bana. Internet check karein.",
   },
   en: {
     eyebrow: "ASHA-Voice · account",
@@ -87,7 +84,7 @@ const WORDS: Record<Lang, AuthWords> = {
     register: "New account",
     titleLogin: "Log in with email",
     titleRegister: "Create a new account",
-    hint: "Records are scoped to your account on the HF server. The same account shows them on any phone. The 4-digit PIN only locks this phone.",
+    hint: "Your records stay with your account. The same account shows them on any phone. The 4-digit PIN only locks this phone.",
     email: "Email",
     password: "Password",
     confirm: "Confirm password",
@@ -105,7 +102,7 @@ const WORDS: Record<Lang, AuthWords> = {
     exists: "An account already uses this email. Sign in instead.",
     badCredentials: "Email or password is incorrect.",
     badEmail: "Enter a valid email address.",
-    server: "Could not reach the server. Check your internet connection.",
+    server: "Could not connect to the internet. Check your connection.",
   },
   hi: {
     eyebrow: "ASHA-Voice · खाता",
@@ -114,7 +111,7 @@ const WORDS: Record<Lang, AuthWords> = {
     register: "नया खाता",
     titleLogin: "ईमेल से लॉग इन करें",
     titleRegister: "नया खाता बनाएँ",
-    hint: "रिकॉर्ड HF सर्वर पर आपके खाते तक सीमित रहते हैं। उसी खाते से किसी भी फ़ोन पर वही रिकॉर्ड मिलेंगे। 4-अंकों का PIN सिर्फ इस फ़ोन का लॉक है।",
+    hint: "आपके रिकॉर्ड आपके खाते से जुड़े रहते हैं। उसी खाते से किसी भी फ़ोन पर वही रिकॉर्ड मिलेंगे। 4-अंकों का PIN सिर्फ इस फ़ोन का लॉक है।",
     email: "ईमेल",
     password: "पासवर्ड",
     confirm: "पासवर्ड दोबारा",
@@ -132,7 +129,7 @@ const WORDS: Record<Lang, AuthWords> = {
     exists: "इस ईमेल से खाता पहले से है। साइन इन करें।",
     badCredentials: "ईमेल या पासवर्ड गलत है।",
     badEmail: "ईमेल सही फ़ॉर्मेट में लिखें।",
-    server: "सर्वर से संपर्क नहीं हो सका। इंटरनेट जाँचें।",
+    server: "इंटरनेट से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें।",
   },
 };
 
@@ -173,6 +170,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     setLang(next);
     saveLanguage(next);
     setError(null);
+    window.dispatchEvent(new CustomEvent<Lang>("asha-language", { detail: next }));
   };
 
   const submit = async (event: FormEvent) => {
@@ -222,6 +220,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         {account ? (
           <div className="accountbar">
             <span>{account.email}</span>
+            <LanguageSwitch lang={lang} label={words.language} onChange={chooseLanguage} />
             <button
               type="button"
               className="linkbtn"
@@ -252,20 +251,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       <form className="gate__card" onSubmit={submit}>
         <div className="gate__top">
           <p className="gate__eyebrow">{words.eyebrow}</p>
-          <div className="gatelang" role="group" aria-label={words.language}>
-            {(["hinglish", "hi", "en"] as Lang[]).map((value) => (
-              <button
-                key={value}
-                type="button"
-                className="pill pill--outline pill--tight"
-                aria-pressed={lang === value}
-                lang={value === "hi" ? "hi" : undefined}
-                onClick={() => chooseLanguage(value)}
-              >
-                {LANGUAGE_LABELS[value]}
-              </button>
-            ))}
-          </div>
+          <LanguageSwitch lang={lang} label={words.language} onChange={chooseLanguage} />
         </div>
         <div className="authmodes" role="tablist" aria-label={words.accountOption}>
           <button

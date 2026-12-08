@@ -29,7 +29,7 @@ const WORDS: Record<
 > = {
   hinglish: {
     use: "Mere phone ki current location use karein",
-    help: "Ye is visit ka exact map point hai. Gaon/naam matching ke liye waisa hi rahega. Location sirf is phone par save hoti hai; server par nahi jati.",
+    help: "Ye is visit ka exact map point hai. Gaon/naam matching ke liye waisa hi rahega. Location sirf is phone par save hoti hai; kisi aur jagah nahi jati.",
     map: "Google Maps mein kholein",
     local: "Local only",
     captured: "Capture",
@@ -39,7 +39,7 @@ const WORDS: Record<
   },
   en: {
     use: "Use my phone's current location",
-    help: "This is the exact map point for this visit. Village and name stay for patient matching. The location is saved on this phone only and never sent to the server.",
+    help: "This is the exact map point for this visit. Village and name stay for patient matching. The location is saved on this phone only and never sent anywhere else.",
     map: "Open in Google Maps",
     local: "Local only",
     captured: "Captured",
@@ -49,7 +49,7 @@ const WORDS: Record<
   },
   hi: {
     use: "मेरे फ़ोन की मौजूदा जगह इस्तेमाल करें",
-    help: "यह इस विज़िट का सटीक मैप पॉइंट है। गाँव और नाम मरीज़ की पहचान के लिए वैसे ही रहेंगे। लोकेशन सिर्फ़ इस फ़ोन पर सेव होगी; सर्वर पर नहीं जाएगी।",
+    help: "यह इस विज़िट का सटीक मैप पॉइंट है। गाँव और नाम मरीज़ की पहचान के लिए वैसे ही रहेंगे। लोकेशन सिर्फ़ इस फ़ोन पर सेव होगी; कहीं और नहीं जाएगी।",
     map: "Google Maps में खोलें",
     local: "सिर्फ़ फ़ोन पर",
     captured: "कैप्चर",

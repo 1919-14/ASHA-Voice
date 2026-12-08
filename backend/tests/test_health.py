@@ -13,7 +13,7 @@ def test_health_returns_exact_contract_body() -> None:
     response = client.get("/api/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": "0.2.1"}
+    assert response.json() == {"status": "ok", "version": "0.2.2"}
 
 
 def test_health_is_served_under_api_prefix() -> None:

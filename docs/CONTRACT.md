@@ -576,10 +576,10 @@ a non-clinical count/detail and a timestamp.
 
 ---
 
-## Version note: 0.2.1
+## Version note: 0.2.2
 
 The health example above is the supplied contract text and still shows `0.1.0`. The
-running app reports **`0.2.1`** for the workflow release (patients/tracker, register
-summary, milestones, failed-note tray, limited offline fallback, local audio queue, login language choice, blurred install modal).
+running app reports **`0.2.2`** for the workflow release (patients/tracker, register
+summary, milestones, failed-note tray, limited offline fallback, local audio queue, login language choice, blurred install modal, Android microphone/location permissions).
 This note is additive;
 the supplied section above remains byte-identical.

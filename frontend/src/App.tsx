@@ -123,6 +123,19 @@ export default function App() {
   const [state, dispatch] = useReducer(visitReducer, undefined, () =>
     initialState({ lang: loadLanguage() }),
   );
+
+  // A language choice made in the account bar also applies to the mounted app.
+  useEffect(() => {
+    const onLanguage = (event: Event) => {
+      const next = (event as CustomEvent<Lang>).detail;
+      if (next === "hi" || next === "en" || next === "hinglish") {
+        dispatch({ type: "SET_LANG", lang: next });
+      }
+    };
+    window.addEventListener("asha-language", onLanguage);
+    return () => window.removeEventListener("asha-language", onLanguage);
+  }, []);
+
   const [health, setHealth] = useState<HealthState>("checking");
   const [online, setOnline] = useState<boolean>(() =>
     typeof navigator === "undefined" ? true : navigator.onLine,
@@ -1264,7 +1277,7 @@ export default function App() {
     <main className="app">
       <header className="app__head">
         <div className="brand">
-          <span className="brand__mark" aria-hidden="true" />
+          <img className="brand__mark" src="/icon.svg" alt="" aria-hidden="true" />
           <span className="brand__text">ASHA-Voice</span>
         </div>
 

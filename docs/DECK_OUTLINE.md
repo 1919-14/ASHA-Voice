@@ -66,5 +66,5 @@ offline extraction.
   dev/test, simulated recognition errors at three noise levels, simulated worker. Danger
   recall is 100.0% on 39 scripted cases because the rules are re-run on the confirmed
   values before saving. ANC is the weakest track at 14.4% silent error.
-- **Test evidence:** 1048 backend tests (1 skipped), 360 frontend tests, clean-clone start,
+- **Test evidence:** 1048 backend tests (1 skipped), 363 frontend tests, clean-clone start,
   `CLEAN_START_OK`.

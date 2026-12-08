@@ -38,21 +38,12 @@
 }
 
 .brand__mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-pill);
+  border-radius: 10px;
   box-shadow: var(--press);
-}
-
-.brand__mark::after {
-  content: "";
-  width: 14px;
-  height: 14px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-strong);
-  box-shadow: 2px 2px 4px var(--shade);
+  object-fit: cover;
 }
 
 .brand__text {

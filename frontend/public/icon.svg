@@ -1,8 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ASHA-Voice">
-  <rect width="512" height="512" rx="112" fill="#5750d8"/>
-  <path d="M256 96c-53 0-96 43-96 96v56c0 53 43 96 96 96s96-43 96-96v-56c0-53-43-96-96-96z" fill="#ffffff" opacity="0.18"/>
-  <rect x="220" y="150" width="72" height="150" rx="36" fill="#ffffff"/>
-  <path d="M176 268v14c0 44 36 80 80 80s80-36 80-80v-14" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
-  <path d="M256 362v54" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
-  <path d="M216 416h80" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="bg" x1="72" y1="40" x2="448" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6f62f5"/>
+      <stop offset="0.48" stop-color="#5147d8"/>
+      <stop offset="1" stop-color="#2c247e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(132 88) rotate(44) scale(360)">
+      <stop stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#171052" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <circle cx="430" cy="82" r="112" fill="#ffffff" opacity="0.045"/>
+  <circle cx="58" cy="466" r="142" fill="#0d083f" opacity="0.14"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#f8f7f3" stroke-opacity="0.14" stroke-width="2"/>
+  <g filter="url(#soft)">
+    <path d="M166 372 250 148" fill="none" stroke="#f8f7f3" stroke-width="46" stroke-linecap="round"/>
+    <path d="M250 148 346 372" fill="none" stroke="#f8f7f3" stroke-width="46" stroke-linecap="round"/>
+    <path d="M198 286h28l17-38 22 76 17-38h34" fill="none" stroke="#f2b84b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <circle cx="250" cy="148" r="9" fill="#f2b84b"/>
 </svg>
