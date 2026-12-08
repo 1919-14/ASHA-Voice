@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { isoToday, type Lang, type VisitRecord } from "../api/types";
 import DueSoon from "../components/DueSoon";
 import InfoTip from "../components/InfoTip";
+import Milestones from "../components/Milestones";
 import type { Copy } from "../i18n";
 import type { Patient } from "../lib/patients";
 import { lastDays, monthToDate } from "../lib/dates";
@@ -214,6 +215,8 @@ export default function Tracker({
           <span className="tile__label">{copy.untrackedLabel}</span>
         </div>
       </div>
+
+      <Milestones records={records} lang={lang} today={today} />
 
       <section className="sectioncard">
         <div className="tracker__heading">
