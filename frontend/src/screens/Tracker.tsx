@@ -24,6 +24,7 @@ export interface TrackerProps {
   copy: Copy;
   onStartVisit: () => void;
   onStartPatient?: (patientId: string) => void;
+  onOpenSummary?: () => void;
 }
 
 type Preset = "7" | "30" | "month" | "all" | "custom";
@@ -101,6 +102,7 @@ export default function Tracker({
   copy,
   onStartVisit,
   onStartPatient,
+  onOpenSummary,
 }: TrackerProps) {
   const today = useMemo(() => isoToday(), []);
   const [preset, setPreset] = useState<Preset>("30");
@@ -138,6 +140,13 @@ export default function Tracker({
       <header className="screen__head">
         <h1 className="screen__title">{copy.trackerTitle}</h1>
         <p className="screen__hint">{copy.trackerHint}</p>
+        {onOpenSummary ? (
+          <div className="screen__actions">
+            <button type="button" className="pill pill--outline pill--tight" onClick={onOpenSummary}>
+              ANM register summary
+            </button>
+          </div>
+        ) : null}
       </header>
 
       <section className="sectioncard" aria-label={copy.rangeLabel}>

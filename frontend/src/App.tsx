@@ -83,6 +83,7 @@ import Metrics from "./screens/Metrics";
 import Records from "./screens/Records";
 import Review from "./screens/Review";
 import Saved from "./screens/Saved";
+import Summary from "./screens/Summary";
 import Tracker from "./screens/Tracker";
 import Verify from "./screens/Verify";
 import {
@@ -96,7 +97,7 @@ import {
 type CaptureTarget = "visit" | "answer";
 
 /** The top-level views. A visit in progress always wins over the library. */
-type View = "visit" | "tracker" | "records" | "metrics" | "help";
+type View = "visit" | "tracker" | "records" | "metrics" | "help" | "summary";
 
 function Working({ label }: { label: string }) {
   return (
@@ -947,6 +948,17 @@ export default function App() {
         copy={copy}
         onStartVisit={() => setView("visit")}
         onStartPatient={() => setView("visit")}
+        onOpenSummary={() => setView("summary")}
+      />
+    );
+  }
+  if (!midFlow && view === "summary") {
+    content = (
+      <Summary
+        records={localRecords}
+        patients={patients}
+        lang={state.lang}
+        onBack={() => setView("tracker")}
       />
     );
   }
