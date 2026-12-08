@@ -375,7 +375,7 @@ with exactly what the recogniser returned.
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
 cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 1048 passed, 1 skipped
 cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine
-cd frontend && npm test                                    # 360 passed
+cd frontend && npm test                                    # 363 passed
 python scripts/stress_test.py --requests 2000 --concurrency 48  # see docs/STRESS_TEST_REPORT.md
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```

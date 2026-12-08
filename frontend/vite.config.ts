@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
-      includeAssets: ["icon.svg", "icons/*.png"],
+      includeAssets: ["icon.svg", "icons/*.png", "icons/favicon.ico"],
       manifest: {
         name: "ASHA-Voice",
         short_name: "ASHA-Voice",

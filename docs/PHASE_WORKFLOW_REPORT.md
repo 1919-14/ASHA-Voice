@@ -38,7 +38,7 @@ $ cd frontend && npm run lint
 
 $ cd frontend && npm test -- --run
 Test Files  51 passed (51)
-Tests       360 passed (360)
+Tests       363 passed (363)
 
 $ cd frontend && npm run build
 tsc --noEmit && vite build -> built successfully

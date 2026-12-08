@@ -196,8 +196,7 @@ export default function AdminApp() {
           <p className="gate__eyebrow">ASHA-Voice · admin</p>
           <h1 className="gate__title">Admin sign in</h1>
           <p className="gate__hint">
-            Sirf demo owner ke liye. Credentials HF Space ke{" "}
-            <code>ASHA_ADMIN_EMAIL</code> aur <code>ASHA_ADMIN_PASSWORD</code> se aate hain.
+            Sirf demo owner ke liye. Login details deployment settings mein set hoti hain.
           </p>
           <label className="gate__field">
             <span>Admin email</span>
@@ -240,7 +239,7 @@ export default function AdminApp() {
     <main className="admin">
       <header className="admin__head">
         <div className="brand">
-          <span className="brand__mark" aria-hidden="true" />
+          <img className="brand__mark" src="/icon.svg" alt="" aria-hidden="true" />
           <span className="brand__text">ASHA-Voice</span>
         </div>
         <span className="admin__badge">Admin</span>

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "ASHA-Voice"
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 DEFAULT_DB_PATH = "asha.db"
 DB_PATH_ENV = "ASHA_DB_PATH"
 
