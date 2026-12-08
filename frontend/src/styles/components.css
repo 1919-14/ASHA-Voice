@@ -658,6 +658,30 @@
   font-size: 14px;
 }
 
+.prior-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.prior-line__text {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.prior-line__speak {
+  flex: 0 0 auto;
+  min-height: var(--tap-min);
+}
+
 .verify__why {
   max-width: 46ch;
   text-align: center;
