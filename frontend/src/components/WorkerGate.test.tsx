@@ -1,11 +1,16 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import WorkerGate from "./WorkerGate";
 import { createProfile, loadProfile } from "../lib/profile";
 
 beforeEach(() => {
   localStorage.clear();
+  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: true })));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 const input = {
@@ -49,6 +54,12 @@ describe("WorkerGate", () => {
     );
 
     expect(await screen.findByText(/Namaste, Sunita Devi/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(vi.mocked(fetch)).toHaveBeenCalledWith(
+        "/api/health",
+        expect.objectContaining({ cache: "no-store" }),
+      ),
+    );
     fireEvent.change(screen.getByLabelText("4-digit PIN"), { target: { value: "0000" } });
     fireEvent.click(screen.getByRole("button", { name: "Khulein" }));
     expect(await screen.findByText(/Galat PIN/)).toBeInTheDocument();
