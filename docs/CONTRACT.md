@@ -459,6 +459,13 @@ UI says “clinician review pending”. A patient without an LMP/DOB anchor is l
 unscheduled rather than guessed. The due calculation takes an injectable `today`, so
 it is testable and does not depend on the device clock at module load.
 
+**Two different dates.** Due Soon is derived from an LMP/DOB anchor and a care-track
+window. “Agli visit ki tareekh” is the explicit `next_visit` deadline saved during a
+visit. They can legitimately disagree, and a patient with no LMP/DOB can have a
+recorded next visit but no due window. The empty state says this instead of implying
+that no next visit exists. Home follow-up cards carry the saved record id, so “Visit
+kholein” opens that stored visit rather than starting an empty one.
+
 ### What to check today (WF-C2)
 
 Home may show **one** local card with at most two checks, chosen deterministically:

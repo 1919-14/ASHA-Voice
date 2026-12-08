@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { OpenIssue, RecordField, VisitRecord } from "../api/types";
 import IssueChips from "../components/IssueChips";
@@ -12,6 +12,8 @@ export interface RecordsProps {
   syncState: "idle" | "syncing" | "ok" | "failed";
   onSyncNow: () => void;
   onRefresh: () => void;
+  /** WF-C2: open one record directly when Home follows up a saved visit. */
+  initialOpenId?: string | null;
   onEdit: (
     record: VisitRecord,
     patch: {
@@ -46,13 +48,18 @@ export default function Records({
   syncState,
   onSyncNow,
   onRefresh,
+  initialOpenId = null,
   onEdit,
 }: RecordsProps) {
   const pending = records.filter((record) => record.pending).length;
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(initialOpenId);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [summary, setSummary] = useState("");
+
+  useEffect(() => {
+    setOpen(initialOpenId);
+  }, [initialOpenId]);
 
   const startEdit = (record: VisitRecord) => {
     const values: Record<string, string> = {};

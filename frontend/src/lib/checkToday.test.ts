@@ -62,6 +62,7 @@ describe("what to check today", () => {
       "en",
     );
     expect(items[0]?.kind).toBe("danger-followup");
+    expect(items[0]?.recordId).toBe("visit-1");
     expect(items[0]?.text).toContain("Check again today");
   });
 
@@ -101,6 +102,7 @@ describe("what to check today", () => {
       "hinglish",
     );
     expect(items[0]?.kind).toBe("confidence-followup");
+    expect(items[0]?.recordId).toBe("visit-1");
     expect(items[0]?.text).toContain("field clear nahi tha");
   });
 
