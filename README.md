@@ -432,9 +432,14 @@ numeral penalty and plausibility. This project never claims per-word confidence.
 
 ### What "offline" means here
 
-Extraction runs on the local api container (decision D-001), so **offline covers saving
-records and the sync queue**, not extraction. That limitation is stated here, in the
-demo, and on the deck rather than left for a judge to discover.
+Extraction runs on the local api container (decision D-001), so **offline normally
+covers saving records and the sync queue**, not extraction. When the API is unreachable,
+a deliberately limited digit-only fallback reads BP, weight, temperature, baby age, Hb
+and pregnancy months. Every fallback field is amber with `offline_lite`, must be read
+back, and is replaced by the server result when it returns. It is **not** full offline
+extraction and does not parse free text; the app says "Offline, limited" while it is in
+use. That limitation is stated here, in the demo, and on the deck rather than left for a
+judge to discover.
 
 ## Where this goes next
 

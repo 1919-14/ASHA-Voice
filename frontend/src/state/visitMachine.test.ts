@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DangerAlert, ExtractResponse, FieldOut, ReadbackOut } from "../api/types";
+import { mergeServerExtraction } from "../lib/offlineLite";
 import {
   allRedResolved,
   currentField,
@@ -769,5 +770,45 @@ describe("retrying a failed note", () => {
         noise: "low",
       }),
     ).toBe(state);
+  });
+});
+
+describe("server replacement after offline-lite", () => {
+  it("replaces values and reasons on review with no duplicate field", () => {
+    const offline = response({
+      fields: [
+        field("bp", {
+          value: { sys: 150, dia: 100 },
+          display: "150/100",
+          status: "amber",
+          reasons: ["offline_lite"],
+          needs_readback: true,
+        }),
+      ],
+      readback_plan: [readback("bp")],
+    });
+    const server = response({
+      fields: [
+        field("bp", {
+          value: { sys: 120, dia: 80 },
+          display: "120/80",
+          status: "green",
+          reasons: [],
+          needs_readback: false,
+        }),
+      ],
+      readback_plan: [],
+    });
+
+    const next = visitReducer(toReview(offline), {
+      type: "EXTRACT_MERGED",
+      response: mergeServerExtraction(offline, server),
+    });
+
+    const bpFields = next.fields.filter((entry) => entry.field.name === "bp");
+    expect(bpFields).toHaveLength(1);
+    expect(bpFields[0]?.field.value).toEqual({ sys: 120, dia: 80 });
+    expect(bpFields[0]?.field.status).toBe("green");
+    expect(bpFields[0]?.field.reasons).toEqual([]);
   });
 });

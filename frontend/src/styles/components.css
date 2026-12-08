@@ -3476,3 +3476,17 @@
     flex: 1;
   }
 }
+
+/* ---------- Offline-lite notice (WF-F2) ---------- */
+
+.offlinelite {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--status-amber);
+  background: var(--status-amber-tint);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}

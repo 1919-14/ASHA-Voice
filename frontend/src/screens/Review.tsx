@@ -11,6 +11,7 @@ import type { PriorVisitLine as PriorLine } from "../lib/priorVisit";
 import { fieldLabel, type Copy } from "../i18n";
 import { parseCorrection } from "../lib/corrections";
 import { isIsoDate } from "../lib/dates";
+import { offlineLiteNotice } from "../lib/offlineLite";
 import type { VisitState } from "../state/visitMachine";
 
 export interface ReviewProps {
@@ -64,6 +65,9 @@ export default function Review({
   const manualInitial = useMemo(
     () => initialManualDraft(state.fields, state.conditionsActive),
     [state.fields, state.conditionsActive],
+  );
+  const offlineLite = state.fields.some((entry) =>
+    entry.field.reasons.includes("offline_lite"),
   );
 
   // The next survey date is an ordinary stored field, edited here as a date picker.
@@ -177,6 +181,12 @@ export default function Review({
           <span className="review__form-short">{copy.manualFormShort}</span>
         </div>
       </header>
+
+      {offlineLite ? (
+        <p className="offlinelite" role="status">
+          {offlineLiteNotice(state.lang)}
+        </p>
+      ) : null}
 
       <LocationCheck
         location={state.localLocation}

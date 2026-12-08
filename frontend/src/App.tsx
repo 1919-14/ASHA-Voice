@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import {
+  ApiError,
   checkDanger,
   classifyAnswer,
   extractVisit,
@@ -41,6 +42,7 @@ import {
 } from "./lib/speech";
 import { getStore, type FailedNote } from "./lib/db";
 import { buildFailedNote } from "./lib/failedNotes";
+import { extractOfflineLite, mergeServerExtraction } from "./lib/offlineLite";
 import { getAccount } from "./lib/auth";
 import { isSharing, reportFor, setSharing } from "./lib/federated";
 import {
@@ -493,10 +495,23 @@ export default function App() {
       .then((response) => {
         if (!cancelled) dispatch({ type: "EXTRACT_SUCCEEDED", response });
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        const current = stateRef.current;
+
+        // WF-F2: only an unreachable server earns the tiny digit fallback. A
+        // validation/auth rejection (4xx) must not be treated as offline.
+        const unreachable = !(error instanceof ApiError) || error.status >= 500;
+        if (unreachable) {
+          const fallback = extractOfflineLite(current.transcript);
+          if (fallback) {
+            dispatch({ type: "EXTRACT_SUCCEEDED", response: fallback });
+            return;
+          }
+        }
+
         // WF-F1: the raw note is kept locally for review. Nothing is sent to the
         // server on this path; the worker decides whether to retry or delete it.
-        const current = stateRef.current;
         if (current.transcript.trim()) {
           const note = buildFailedNote({
             transcript: current.transcript,
@@ -511,7 +526,7 @@ export default function App() {
             .then(refreshFailed)
             .catch(() => undefined);
         }
-        if (!cancelled) dispatch({ type: "EXTRACT_FAILED", message: "request failed" });
+        dispatch({ type: "EXTRACT_FAILED", message: "request failed" });
       });
 
     return () => {
@@ -529,6 +544,55 @@ export default function App() {
     store,
     refreshFailed,
     workerId,
+  ]);
+
+  // WF-F2: once online, re-run the real extractor while the visit is still on
+  // review. Its values replace the offline-lite ones and the field list stays
+  // deduplicated; a failure leaves the limited local result in place.
+  const offlineLiteActive = state.fields.some((entry) =>
+    entry.field.reasons.includes("offline_lite"),
+  );
+  useEffect(() => {
+    if (!offlineLiteActive || state.phase !== "review" || !online) return;
+    let cancelled = false;
+    void extractVisit({
+      transcript: state.transcript,
+      alternatives: state.alternatives,
+      asr_confidence: asrConfidenceForRequest(state.asrConfidence),
+      lang: state.lang,
+      noise_level: state.noise,
+      today: isoToday(),
+      prior: priorFromRecord(localRecords[0]) ?? undefined,
+      lexicon_hints: hintsFor(learning),
+    })
+      .then((response) => {
+        if (cancelled) return;
+        dispatch({
+          type: "EXTRACT_MERGED",
+          response: mergeServerExtraction(
+            {
+              fields: stateRef.current.fields.map((entry) => entry.field),
+              readback_plan: stateRef.current.plan,
+            },
+            response,
+          ),
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    offlineLiteActive,
+    online,
+    state.phase,
+    state.transcript,
+    state.alternatives,
+    state.asrConfidence,
+    state.lang,
+    state.noise,
+    localRecords,
+    learning,
   ]);
 
   /* ---------- spoken read-back ---------- */
