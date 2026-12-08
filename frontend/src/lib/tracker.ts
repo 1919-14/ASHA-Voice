@@ -2,10 +2,10 @@
  * The survey tracker's rules, as pure functions.
  *
  * A survey is one stored visit. A patient's deadline is the `next_visit` date
- * captured during a visit. The key rule: a completed visit that reaches its
- * deadline *clears* the old one unless that visit set a new date, so a past
- * deadline never repeats forever. An early visit without a new date leaves the
- * existing plan alone.
+ * captured during a visit. The key rule: the newest visit for a patient owns the
+ * deadline. If that visit set a new date it becomes the plan; if it did not, any
+ * older plan is cleared. A completed visit therefore never leaves a phantom
+ * "visit due" for a patient the worker has already seen again.
  *
  * Identity is deliberately conservative: the full normalised name plus the
  * normalised village. A missing name or village is never merged with anyone.
@@ -136,10 +136,11 @@ function bucketFor(daysUntil: number): DeadlineBucket {
 /**
  * One deadline per identifiable patient.
  *
- * Visits are replayed oldest first. A visit that sets `next_visit` replaces the
- * active date. A visit without one clears the active date only when the visit is
- * on or after that date (the deadline visit happened, or is overdue); an earlier
- * visit leaves the plan in place.
+ * Visits are replayed oldest first and each one replaces the active date with its
+ * own `next_visit`, or with nothing when it has none. The result is that only the
+ * newest visit can hold a deadline. An earlier visit cannot resurrect a plan the
+ * worker has since moved past, and an early repeat visit clears the old date
+ * instead of showing a reminder for someone she has just seen.
  */
 export function activeDeadlines(
   records: readonly VisitRecord[],
@@ -160,17 +161,7 @@ export function activeDeadlines(
 
     let active: string | null = null;
     for (const record of group) {
-      const next = nextVisitDate(record);
-      if (next) {
-        active = next;
-        continue;
-      }
-      if (!active) continue;
-      const visit = parseIsoDate(surveyDate(record));
-      const due = parseIsoDate(active);
-      if (visit && due && visit.getTime() >= due.getTime()) {
-        active = null;
-      }
+      active = nextVisitDate(record);
     }
 
     if (!active) continue;

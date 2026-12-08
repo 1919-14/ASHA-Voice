@@ -331,9 +331,11 @@ Rules the client applies:
   required; a record missing either is counted as *no next date* and never merged. Case,
   extra spacing, honorifics (`ji`, `shri`, `smt`, …) and village prefixes (`gaon`, `gram`,
   `village`) are ignored; last names and `devi`/`kumari` are not stripped.
-- **Replay order:** visits are read oldest first. A visit that carries `next_visit`
-  replaces the active date. A visit without it clears the active date only when its local
-  visit date is on or after that deadline; an earlier visit leaves the plan in place.
+- **Replay order:** visits are read oldest first and each one replaces the active date
+  with its own `next_visit`, or with nothing when it has none. Only the newest visit for a
+  patient can hold a deadline, so a newer visit clears an older plan and an older visit
+  cannot resurrect one. This prevents a phantom “visit due” after the worker has already
+  seen the patient again, including a same-day repeat.
 - **Buckets:** `overdue` (before today), `today`, `soon` (1–7 days) and `later`. Buckets
   always pair an icon and a word with colour.
 - **Review capture:** the review screen can set or clear `next_visit`; clearing removes
