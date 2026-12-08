@@ -179,7 +179,7 @@
 
     <rect x="1040" y="662" width="490" height="100" rx="12" fill="#f2f5f8" stroke="#8492a0" stroke-width="1.3"/>
     <text class="chip-title" x="1060" y="691">Evaluation · simulated, not field data</text>
-    <text class="chip-body" x="1060" y="714">60 scripted utterances with simulated recognition noise.</text>
+    <text class="chip-body" x="1060" y="714">180 scripted, track-aware utterances with simulated recognition noise.</text>
     <text class="chip-body" x="1060" y="734">See EVAL_RESULTS.md and NLP_RESULTS.md for every number.</text>
   </g>
 

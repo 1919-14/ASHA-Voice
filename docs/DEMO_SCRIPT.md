@@ -22,16 +22,17 @@ the app cannot show live.
 | 0:20-1:20 | New visit → tap sample (a) → record card | "This is a real Hinglish sentence, spoken into Chrome." Show the fields arriving: name, months, blood pressure, symptoms, village. "Every field has a status. Green is accepted without asking. Amber and red get read back." Tap through: the app speaks **only** the blood pressure. Answer by voice: "haan". Show the saved card. |
 | 1:20-1:55 | Sample with the noisy toggle, or say a number indistinctly | "Suppose the recogniser hears fifty instead of fifteen." The app asks. Correct by voice: "nahi, pandrah". Show the corrected card. "The gate caught an uncertain number instead of saving it silently." |
 | 1:55-2:20 | Danger banner → airplane mode → save → Sync now | "High blood pressure with a headache raises a seeded rule. It assists; it never diagnoses." Turn off the network, save a visit: "saving works offline; it queues." Turn the network back on, press **Sync now**: "and the queue drains." |
-| 2:20-2:45 | Metrics tab, then `docs/EVAL_RESULTS.md` | "Every number here is computed from the stored records on this device and from the server. And the evaluation: silent errors went from 44 percent to 12 percent, at three read-backs per visit." Say the caveat out loud: "these are simulated recognition errors, not field results." |
+| 2:20-2:45 | Metrics tab, then `docs/EVAL_RESULTS.md` | "Every number here is computed from the stored records on this device and from the server. And the evaluation: silent errors went from 40 percent to 12 percent, at about 3.6 read-backs per visit." Say the caveat out loud: "these are simulated recognition errors, not field results." |
 | 2:45-3:00 | Terminal: `docker compose up --build` → app | "One command, no keys, no accounts." Cut. |
 
 ## Do not say
 
 - "per-word confidence" or "the model tells us how sure it is of each word". We score
   extracted candidates against the transcript, alternatives and plausibility.
-- "fully offline". Saving and the queue work offline; extraction needs the backend.
-- "clinically validated" or "diagnoses". The 91.7% danger recall is from a simulation on
-  scripted cases: say "simulated" when you say that number.
+- "fully offline". Saving and the queue work offline; extraction needs the backend. If
+  the API is unreachable, say "a limited digit-only fallback, not full extraction".
+- "clinically validated" or "diagnoses". The 100% danger recall is from a simulation on
+  39 scripted cases: say "simulated" when you say that number.
 - Any accuracy number that is not in `docs/EVAL_RESULTS.md`.
 
 ## If the microphone fails on the day

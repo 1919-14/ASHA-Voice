@@ -118,3 +118,21 @@ same caveats the evaluation docs carry.
 | BENCH-1 benchmark kit | delivered; measurement open | Recorder, 10-minute seeded script and scorer exist. **No human recordings exist, so no WER is reported.** |
 
 The rule remains: if a number has not been measured, it is not in the README as a result.
+
+---
+
+## Q-007: Local audio queue delivered with explicit limits
+
+**Status:** delivered; sensitivity limits recorded here.
+
+F3 now records a short MediaRecorder clip when browser recognition is unavailable or has
+failed, stores the blob in a **separate IndexedDB database** scoped to the worker, and
+shows it with explicit **Delete clip** and, when a cloud key exists, **Transcribe with
+cloud** actions. Transcription is never automatic: the worker must tick a per-clip consent
+box first. With no key the clip is manual-review only. A successful transcription deletes
+the blob before extraction starts; a failed one leaves it for retry or delete.
+
+No audio enters the visit record, the sync queue, logs, federated payloads or the
+service-worker precache. The UI states this boundary, and `AUDIO_QUEUE_ENABLED` can turn
+the feature off without changing the normal browser-recognition path. The remaining human
+check is H-26 on a physical phone (permission, stop, delete, optional consent).

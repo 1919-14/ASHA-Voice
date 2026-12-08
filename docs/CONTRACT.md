@@ -300,8 +300,8 @@ value is right, fitted on the development split and shipped as
 `backend/app/data/calibration.json`. It is `null` when the mapping file is absent,
 and the raw score is used unchanged in that case. Status thresholds do not move:
 `status` still comes from the raw score, so a client that ignores this field
-behaves exactly as before. On the test split the mapping lowers ECE from 12.72% to
-8.71% (`docs/EVAL_RESULTS.md`, reproduce with `python -m eval.calibration`).
+behaves exactly as before. On the test split the mapping lowers ECE from 20.51% to
+6.87% (`docs/EVAL_RESULTS.md`, reproduce with `python -m eval.calibration`).
 
 ## Additive: cross-visit consistency (PROD-2)
 
@@ -573,3 +573,13 @@ stored only as SHA-256 digests and expire after 12 hours.
 The overview never selects transcripts, patient names, RCH IDs, precise locations,
 password hashes or record payloads. Activity events carry an account id, event kind,
 a non-clinical count/detail and a timestamp.
+
+---
+
+## Version note: 0.2.0
+
+The health example above is the supplied contract text and still shows `0.1.0`. The
+running app reports **`0.2.0`** for the workflow release (patients/tracker, register
+summary, milestones, failed-note tray, limited offline fallback, local audio queue).
+This note is additive;
+the supplied section above remains byte-identical.
