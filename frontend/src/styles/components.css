@@ -690,6 +690,64 @@
   gap: 8px 12px;
 }
 
+.infotip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.infotip__button {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.infotip__button:hover,
+.infotip__button:focus-visible,
+.infotip__button[aria-expanded="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.infotip__bubble {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: min(290px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  box-shadow: var(--lift);
+}
+
+.due__title-row,
+.tracker__heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .due__review {
   padding: 4px 8px;
   border-radius: 999px;

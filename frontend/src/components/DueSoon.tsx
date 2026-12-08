@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import type { Lang } from "../api/types";
+import InfoTip from "./InfoTip";
 import type { VisitRecord } from "../api/types";
 import {
   buildDueSoon,
@@ -26,6 +27,8 @@ const WORDS: Record<
   {
     title: string;
     hint: string;
+    info: string;
+    infoLabel: string;
     overdue: string;
     today: string;
     next7: string;
@@ -44,6 +47,9 @@ const WORDS: Record<
   hinglish: {
     title: "Due soon",
     hint: "LMP/DOB se ANC/HBNC window. Visit mein likhi agli tareekh neeche alag dikhti hai.",
+    info:
+      "Due Soon = LMP/DOB se banayi gayi ANC/HBNC window. Ye koi saved appointment nahi hai; visit mein likhi next_visit date neeche 'Agli visit ki tareekh' mein dikhti hai.",
+    infoLabel: "Due Soon ke baare mein",
     overdue: "Der ho gayi",
     today: "Aaj",
     next7: "Agle 7 din",
@@ -62,6 +68,9 @@ const WORDS: Record<
   en: {
     title: "Due soon",
     hint: "ANC/HBNC windows from LMP/DOB. A recorded next-visit date is shown separately below.",
+    info:
+      "Due Soon is an ANC/HBNC window calculated from LMP/DOB. It is not a saved appointment; the next_visit date recorded during a visit appears below under 'Next visit date'.",
+    infoLabel: "About Due Soon",
     overdue: "Overdue",
     today: "Today",
     next7: "Next 7 days",
@@ -80,6 +89,9 @@ const WORDS: Record<
   hi: {
     title: "जल्द देय",
     hint: "LMP/DOB से ANC/HBNC विंडो। विज़िट में लिखी अगली तारीख नीचे अलग दिखती है।",
+    info:
+      "Due Soon = LMP/DOB से बनी ANC/HBNC विंडो। यह सेव की गई अपॉइंटमेंट नहीं है; विज़िट में लिखी next_visit तारीख नीचे 'अगली विज़िट की तारीख' में दिखती है।",
+    infoLabel: "Due Soon के बारे में",
     overdue: "देर हो गई",
     today: "आज",
     next7: "अगले 7 दिन",
@@ -176,7 +188,10 @@ export default function DueSoon({
   return (
     <section className="sectioncard due" aria-label={words.title}>
       <div className="due__head">
-        <h2 className="metrics__group">{words.title}</h2>
+        <div className="due__title-row">
+          <h2 className="metrics__group">{words.title}</h2>
+          <InfoTip label={words.infoLabel} text={words.info} />
+        </div>
         <span className={`due__review due__review--${result.reviewedByClinician ? "ok" : "demo"}`}>
           {words.review}
         </span>
