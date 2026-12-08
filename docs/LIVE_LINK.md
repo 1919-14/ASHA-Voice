@@ -25,7 +25,9 @@ serves `/api/*` and, because `ASHA_STATIC_DIR` is set, also serves the built app
   can be synced again.
 - **Speech recognition is the browser's, not the server's.** Chrome on desktop or
   Android is what has been tested. It is not claimed to work on every device.
-- **No keys, no paid services.** Nothing to configure, nothing to leak.
+- **No API keys or paid services are required.** Workers create an email/password
+  account in the browser. The owner console at `/admin` is disabled until the Space has
+  `ASHA_ADMIN_EMAIL` and `ASHA_ADMIN_PASSWORD` set as secrets; see the README.
 - The old `vssksn/sre-memory-agent` URL stopped working when the Space was renamed.
 
 ## Redeploy
