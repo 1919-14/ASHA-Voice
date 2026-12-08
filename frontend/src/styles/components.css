@@ -2799,6 +2799,24 @@
     width: min(320px, calc(100vw - 24px));
   }
 
+  /*
+   * On the sign-in gate the install button is centred, so anchoring a 320px
+   * dropdown to its right edge pushed the panel off the left of a phone screen.
+   * Make that one panel a viewport-centred sheet. The header dropdown keeps its
+   * anchored position because it is already at the right edge.
+   */
+  .gate__install .install__panel {
+    position: fixed;
+    top: 50%;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+
   .accountbar {
     padding: 4px 12px;
     justify-content: space-between;
