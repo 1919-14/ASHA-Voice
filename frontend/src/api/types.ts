@@ -71,6 +71,8 @@ export interface DangerAlert {
   message_en: string;
   matched_fields: string[];
   reviewed_by_clinician: boolean;
+  /** Additive (WF-A3): old payloads omit this and are treated as an alert. */
+  severity?: "alert" | "note";
 }
 
 export interface DangerRequest {
