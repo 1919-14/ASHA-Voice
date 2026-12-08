@@ -1,6 +1,6 @@
 # Workflow phase report
 
-Date: 2026-12-08. Base branch: `finale`. Release version: **0.2.0**.
+Date: 2026-12-08. Base branch: `finale`. Release version: **0.2.2** (workflow baseline 0.2.0).
 
 This report covers the workflow tickets E1, E2, F1, F2, F3, G1 and G2. Every number below
 is either the output of a command in this session or is copied from the generated
@@ -136,12 +136,16 @@ a new layout.
 
 ## Release verification
 
-- HF `/api/health` returns `{"status":"ok","version":"0.2.0"}`. `/`, `/admin`, worker
-  registration, an authenticated empty record list and the admin overview all returned
-  200. The live CSS contains both the install-dialog fix and the audio-queue styles.
-- APK workflow run `48132819876` completed successfully. The release asset is 4,818,826
-  bytes, SHA-256 `68ce9f09bd57b425491814d5e1a31005b159ceb9c115da5a21ef05db4d40e74f`, and
-  bundles the same `index-1Qnde7R2.css` as the live Space.
+- HF `/api/health` returns `{"status":"ok","version":"0.2.2"}`. `/`, `/admin`, `/icon.svg`,
+  `/icons/favicon.ico` and the asset CSS all returned 200.
+- APK workflow run `48140366592` completed successfully. The release asset is 5,307,549
+  bytes, SHA-256 `dadb64f2824119c68020bcd0eb4311a9c27da00db08ffab977a02c17ca48b4d0`,
+  and bundles the same `index-C8YAi5fC.css` as the live Space.
+- The built APK manifest contains `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`,
+  `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`; the workflow also replaces the
+  Capacitor launcher, adaptive and splash resources with the ASHA-Voice mark.
+- The 0.2.2 follow-up adds the login and signed-in language switch, the blurred install
+  sheet, plain-language worker copy and the A-pulse logo. Frontend: 51 files / 363 tests.
 
 ## Known limits
 
