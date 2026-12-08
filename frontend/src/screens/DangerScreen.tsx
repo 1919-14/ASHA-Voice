@@ -1,4 +1,5 @@
 import type { Copy } from "../i18n";
+import { isEmergencyAlert, uniqueDangerAlerts } from "../lib/dangerDisplay";
 import type { VisitState } from "../state/visitMachine";
 
 export interface DangerScreenProps {
@@ -8,6 +9,8 @@ export interface DangerScreenProps {
 }
 
 export default function DangerScreen({ state, copy, onContinue }: DangerScreenProps) {
+  const alerts = uniqueDangerAlerts(state.alerts, state.lang);
+  const emergency = alerts.some(isEmergencyAlert);
   return (
     <div className="screen screen--danger">
       <section className="danger" role="alert" aria-live="assertive">
@@ -25,11 +28,21 @@ export default function DangerScreen({ state, copy, onContinue }: DangerScreenPr
 
         <h1 className="danger__title">{copy.dangerTitle}</h1>
 
-        {state.alerts.map((alert) => (
-          <p key={alert.rule_id} className="danger__message">
+        {alerts.map((alert) => (
+          <p key={`${alert.rule_id}-${alert.message_hinglish}`} className="danger__message">
             {state.lang === "en" ? alert.message_en : alert.message_hinglish}
           </p>
         ))}
+
+        {emergency ? (
+          <div className="danger__referral">
+            <p className="danger__referral-title">{copy.referralTitle}</p>
+            <p className="danger__referral-help">{copy.referralHelp}</p>
+            <a className="pill pill--solid danger__call" href="tel:108">
+              {copy.call108}
+            </a>
+          </div>
+        ) : null}
 
         <p className="danger__note">{copy.assists}</p>
       </section>

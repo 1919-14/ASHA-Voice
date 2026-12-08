@@ -1020,6 +1020,36 @@
   font-weight: 700;
 }
 
+.danger__referral {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.danger__referral-title {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.danger__referral-help {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.danger__call {
+  margin-top: 6px;
+  min-height: var(--tap-min);
+  text-decoration: none;
+}
+
 /* ---------- saved ---------- */
 
 .saved {

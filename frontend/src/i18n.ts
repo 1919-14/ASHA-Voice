@@ -62,6 +62,9 @@ export interface Copy {
 
   dangerTitle: string;
   dangerSub: string;
+  referralTitle: string;
+  referralHelp: string;
+  call108: string;
   assists: string;
 
   savedTitle: string;
@@ -261,6 +264,10 @@ const HINGLISH: Copy = {
 
   dangerTitle: "Dhyan dein",
   dangerSub: "Khatre ka sanket ho sakta hai. Kripya protocol ke anusaar refer karne par vichar karein.",
+  referralTitle: "Referral",
+  referralHelp:
+    "Protocol ke anusaar refer karein. Turant madad chahiye to 108 par call karein (jahan uplabdh ho).",
+  call108: "108 par call karein",
   assists: "This assists and does not diagnose.",
 
   savedTitle: "Record save ho gaya.",
@@ -466,6 +473,10 @@ const ENGLISH: Copy = {
 
   dangerTitle: "Please note",
   dangerSub: "Possible danger sign. Please consider referral as per protocol.",
+  referralTitle: "Referral",
+  referralHelp:
+    "Refer as per protocol. If you need urgent help, call 108 (where available).",
+  call108: "Call 108",
   assists: "This assists and does not diagnose.",
 
   savedTitle: "Record saved.",
@@ -794,6 +805,10 @@ const HINDI: Copy = {
   dangerTitle: "ध्यान दें",
   dangerSub:
     "खतरे का संकेत हो सकता है। कृपया प्रोटोकॉल के अनुसार रेफ़र करने पर विचार करें।",
+  referralTitle: "रेफ़रल",
+  referralHelp:
+    "प्रोटोकॉल के अनुसार रेफ़र करें। तुरंत मदद चाहिए तो 108 पर कॉल करें (जहाँ उपलब्ध हो)।",
+  call108: "108 पर कॉल करें",
   savedTitle: "रिकॉर्ड सुरक्षित हो गया।",
   savedHint: "अगली विज़िट के लिए तैयार।",
   synced: "सर्वर पर पहुँच गया",
