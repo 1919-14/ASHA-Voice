@@ -60,7 +60,9 @@ def display_value(name: str, value: Any) -> str:
         return measured
     if name == "bp":
         return f"{value['sys']}/{value['dia']}"
-    if name == "symptoms":
+    if name == "temp_f":
+        return f"{value}°F"
+    if name in {"symptoms", "vaccines_given"}:
         return ", ".join(str(code) for code in value)
     if name == "conditions":
         labels = {

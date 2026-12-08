@@ -24,7 +24,7 @@ from app.engine.rules import evaluate_danger, is_plausible
 from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
-from app.nlp import measurements
+from app.nlp import field_specs, measurements
 from app.nlp import router as track_router
 from app.nlp.extractor import FieldCandidate, extract
 from app.nlp.ngram import rescore
@@ -506,8 +506,14 @@ def extract_response(
                     if calibration.available()
                     else None
                 ),
-                label_en=measurements.label(field.name, "en"),
-                label_hinglish=measurements.label(field.name, "hinglish"),
+                label_en=(
+                    measurements.label(field.name, "en")
+                    or field_specs.label(field.name, "en")
+                ),
+                label_hinglish=(
+                    measurements.label(field.name, "hinglish")
+                    or field_specs.label(field.name, "hinglish")
+                ),
                 unit=measurements.unit(field.name),
             )
             for field in scored

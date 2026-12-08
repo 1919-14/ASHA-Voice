@@ -61,6 +61,113 @@
       "prompt_hinglish": "Saans ki gati {display}, sahi hai?",
       "missing_prompt_en": "What was the breathing rate?",
       "missing_prompt_hinglish": "Saans ki gati kitni thi?"
+    },
+    "anc_visit_no": {
+      "label_en": "ANC visit number",
+      "label_hinglish": "ANC visit number",
+      "unit": "",
+      "value_type": "integer",
+      "min": 1,
+      "max": 4,
+      "patterns": [
+        "(?:anc|antenatal)\\s*(?:visit|checkup)?\\s*(?:no|number|#)?\\s*(\\d)",
+        "(\\d)(?:st|nd|rd|th)\\s*(?:anc|antenatal)\\s*(?:visit)?"
+      ],
+      "prompt_en": "Is this ANC visit {display}?",
+      "prompt_hinglish": "ANC visit {display}, sahi hai?",
+      "missing_prompt_en": "Which ANC visit is this?",
+      "missing_prompt_hinglish": "ANC visit number kya hai?"
+    },
+    "hb_level": {
+      "label_en": "Haemoglobin",
+      "label_hinglish": "Hb",
+      "unit": "g/dL",
+      "value_type": "decimal",
+      "min": 3,
+      "max": 18,
+      "patterns": [
+        "(?:hb|haemoglobin|hemoglobin|हीमोग्लोबिन|हेमोग्लोबिन)\\s*(?:is|hai|:)?\\s*(\\d{1,2}(?:\\.\\d)?)\\s*(g/dl|gm/dl)?"
+      ],
+      "prompt_en": "Was the haemoglobin {display}?",
+      "prompt_hinglish": "Hb {display}, sahi hai?",
+      "missing_prompt_en": "What was the haemoglobin?",
+      "missing_prompt_hinglish": "Hb kitna tha?"
+    },
+    "ifa_tablets": {
+      "label_en": "IFA tablets",
+      "label_hinglish": "IFA goli",
+      "unit": "tablets",
+      "value_type": "integer",
+      "min": 0,
+      "max": 300,
+      "patterns": [
+        "(?:ifa|iron)\\s*(?:tablets?|goli|गोली)?\\s*(?:is|hai|:)?\\s*(\\d{1,3})"
+      ],
+      "prompt_en": "Were {display} IFA tablets given?",
+      "prompt_hinglish": "IFA {display} goli, sahi hai?",
+      "missing_prompt_en": "How many IFA tablets were given?",
+      "missing_prompt_hinglish": "IFA ki kitni goli di?"
+    },
+    "tt_dose": {
+      "label_en": "TT dose",
+      "label_hinglish": "TT dose",
+      "unit": "",
+      "value_type": "integer",
+      "min": 0,
+      "max": 5,
+      "patterns": [
+        "(?:tt|tetanus)\\s*(?:dose|teeka|टीका)?\\s*(?:is|hai|:)?\\s*(\\d)"
+      ],
+      "prompt_en": "Was this TT dose {display}?",
+      "prompt_hinglish": "TT dose {display}, sahi hai?",
+      "missing_prompt_en": "Which TT dose was given?",
+      "missing_prompt_hinglish": "TT ka kaunsa dose diya?"
+    },
+    "cough_days": {
+      "label_en": "Cough duration",
+      "label_hinglish": "Khansi ke din",
+      "unit": "days",
+      "value_type": "integer",
+      "min": 0,
+      "max": 365,
+      "patterns": [
+        "(?:cough|khansi|khasi|खांसी|खाँसी)\\s*(?:for|se|since)?\\s*(\\d{1,3})\\s*(?:days|din|दिन)"
+      ],
+      "prompt_en": "Has the cough lasted {display}?",
+      "prompt_hinglish": "Khansi {display} se hai?",
+      "missing_prompt_en": "For how many days has the cough lasted?",
+      "missing_prompt_hinglish": "Khansi kitne din se hai?"
+    },
+    "baby_weight_kg": {
+      "label_en": "Baby weight",
+      "label_hinglish": "Bachche ka vajan",
+      "unit": "kg",
+      "value_type": "decimal",
+      "min": 0.5,
+      "max": 6,
+      "patterns": [
+        "(?:baby|bachcha|bachche|bachchi|newborn|नवजात|बच्चा|बच्चे)\\s*(?:ka|ki|का|की)?\\s*(?:weight|vajan|wajan|वजन)\\s*(?:is|hai|:)?\\s*(\\d(?:\\.\\d+)?)\\s*(kg|kilo|किलो)?",
+        "(?:weight|vajan|wajan|वजन)\\s*(?:is|hai|:)?\\s*(\\d(?:\\.\\d+)?)\\s*(kg|kilo|किलो)"
+      ],
+      "prompt_en": "Was the baby weight {display}?",
+      "prompt_hinglish": "Bachche ka vajan {display}, sahi hai?",
+      "missing_prompt_en": "What was the baby weight?",
+      "missing_prompt_hinglish": "Bachche ka vajan kitna tha?"
+    },
+    "breathing_rate": {
+      "label_en": "Breathing rate",
+      "label_hinglish": "Saans ki gati",
+      "unit": "/min",
+      "value_type": "integer",
+      "min": 10,
+      "max": 100,
+      "patterns": [
+        "(?:breathing\\s*rate|respiratory\\s*rate|saans\\s*ki\\s*gati|श्वसन\\s*दर)\\s*(?:is|hai|:)?\\s*(\\d{1,3})\\s*(?:per\\s*minute|/min)?"
+      ],
+      "prompt_en": "Was the breathing rate {display}?",
+      "prompt_hinglish": "Saans ki gati {display}, sahi hai?",
+      "missing_prompt_en": "What was the breathing rate?",
+      "missing_prompt_hinglish": "Saans ki gati kitni thi?"
     }
   },
   "required_with_symptoms": {

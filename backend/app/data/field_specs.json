@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "_note": "Workflow field metadata: ranges, read-back templates and harm weights. Clinical values are illustrative and unreviewed.",
+  "reviewed_by_clinician": false,
+  "fields": {
+    "guardian_name": {
+      "label_en": "Guardian",
+      "label_hinglish": "Guardian",
+      "kind": "text",
+      "prompt_en": "Is the guardian {display}?",
+      "prompt_hinglish": "Guardian {display}, sahi hai?",
+      "harm_weight": 1.0
+    },
+    "tola_address": {
+      "label_en": "Tola / mohalla",
+      "label_hinglish": "Tola / mohalla",
+      "kind": "text",
+      "prompt_en": "Is the tola or mohalla {display}?",
+      "prompt_hinglish": "Tola {display}, sahi hai?",
+      "harm_weight": 1.0
+    },
+    "phone": {
+      "label_en": "Phone",
+      "label_hinglish": "Phone",
+      "kind": "phone",
+      "range": {"min": 6000000000, "max": 9999999999},
+      "prompt_en": "Is the phone number {display}?",
+      "prompt_hinglish": "Phone {display}, sahi hai?",
+      "harm_weight": 1.2
+    },
+    "hbnc_day": {
+      "label_en": "HBNC day (baby age)",
+      "label_hinglish": "HBNC din (bachche ki umar)",
+      "kind": "integer",
+      "range": {"min": 0, "max": 365},
+      "prompt_en": "Is the baby {display} days old for this HBNC visit?",
+      "prompt_hinglish": "Bachcha {display} din ka, sahi hai?",
+      "harm_weight": 1.5
+    },
+    "temp_f": {
+      "label_en": "Temperature (°F)",
+      "label_hinglish": "Temperature (°F)",
+      "kind": "text",
+      "prompt_en": "Was the temperature {display}?",
+      "prompt_hinglish": "Temperature {display}, sahi hai?",
+      "harm_weight": 3.0
+    },
+    "lmp_date": {
+      "label_en": "LMP date",
+      "label_hinglish": "LMP date",
+      "kind": "date",
+      "prompt_en": "Is the last menstrual period {display}?",
+      "prompt_hinglish": "LMP {display}, sahi hai?",
+      "harm_weight": 2.0
+    },
+    "cord_condition": {
+      "label_en": "Cord condition",
+      "label_hinglish": "Naabhi ki haalat",
+      "kind": "text",
+      "prompt_en": "Is the cord {display}?",
+      "prompt_hinglish": "Naabhi {display}, sahi hai?",
+      "harm_weight": 2.5
+    },
+    "breastfeeding": {
+      "label_en": "Breastfeeding",
+      "label_hinglish": "Doodh pilana",
+      "kind": "text",
+      "prompt_en": "Is breastfeeding {display}?",
+      "prompt_hinglish": "Doodh {display}, sahi hai?",
+      "harm_weight": 2.0
+    },
+    "vaccines_given": {
+      "label_en": "Vaccines given",
+      "label_hinglish": "Lagaye gaye teeke",
+      "kind": "list",
+      "prompt_en": "Were the vaccines {display}?",
+      "prompt_hinglish": "Teeke {display}, sahi hai?",
+      "harm_weight": 1.5
+    },
+    "referred_to": {
+      "label_en": "Referred to",
+      "label_hinglish": "Kahan refer kiya",
+      "kind": "text",
+      "prompt_en": "Referred to {display}?",
+      "prompt_hinglish": "{display} refer kiya, sahi hai?",
+      "harm_weight": 2.0
+    },
+    "rch_id": {
+      "label_en": "RCH ID",
+      "label_hinglish": "RCH ID",
+      "kind": "text",
+      "local_only": true,
+      "prompt_en": "Is the local RCH ID correct?",
+      "prompt_hinglish": "Local RCH ID sahi hai?",
+      "harm_weight": 1.0
+    }
+  }
+}
