@@ -250,6 +250,8 @@ export interface QualityResponse {
 
 export interface VisitRecord {
   id: string;
+  /** WF-B1: device-local patient link; never required by the server. */
+  patient_id?: string;
   saved_at: string;
   visit_kind: string;
   transcript: string;
