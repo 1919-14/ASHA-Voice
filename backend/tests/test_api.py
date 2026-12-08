@@ -93,14 +93,13 @@ class TestSamples:
 
     def test_sample_b_reads_back_the_baby_age(self) -> None:
         payload = extract(SAMPLE_B)
-        # The sample has no BP, and a missing required field is asked (PROD-3).
+        # WF-A1: a newborn visit does not ask the mother's missing BP.
         assert [item["field"] for item in payload["readback_plan"]] == [
-            "bp",
             "temp_c",
             "baby_age_days",
         ]
         # A fever with no temperature is an incomplete record, so it is asked.
-        assert payload["readback_plan"][1]["prompt_en"] == "What was the temperature?"
+        assert payload["readback_plan"][0]["prompt_en"] == "What was the temperature?"
 
     def test_sample_c_raises_no_alert(self) -> None:
         assert extract(SAMPLE_C)["danger_alerts"] == []
