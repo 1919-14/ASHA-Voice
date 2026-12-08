@@ -6,6 +6,7 @@ import type { VisitState } from "../state/visitMachine";
 import { SAMPLES } from "../samples";
 import CloudSpeech from "../components/CloudSpeech";
 import MicIcon from "../components/MicIcon";
+import type { CheckTodayItem } from "../lib/checkToday";
 
 export type HealthState = "checking" | "connected" | "unreachable";
 
@@ -24,6 +25,9 @@ export interface HomeProps {
   cloudBusy?: boolean;
   cloudError?: boolean;
   onCloudAudio?: (blob: Blob) => void;
+  /** WF-C2: at most two local checks; the card is hidden when empty. */
+  checkToday?: CheckTodayItem[];
+  onCheckToday?: (item: CheckTodayItem) => void;
   debug?: ReactNode;
 }
 
@@ -42,6 +46,8 @@ export default function Home({
   cloudBusy = false,
   cloudError = false,
   onCloudAudio,
+  checkToday = [],
+  onCheckToday,
   debug,
 }: HomeProps) {
   const [typed, setTyped] = useState("");
@@ -80,6 +86,29 @@ export default function Home({
           </button>
         </div>
       </section>
+
+      {checkToday.length > 0 ? (
+        <section className="check-today card" aria-label={copy.checkTodayTitle}>
+          <div className="check-today__head">
+            <h2 className="check-today__title">{copy.checkTodayTitle}</h2>
+            <span className="check-today__hint">{copy.checkTodayHint}</span>
+          </div>
+          <ul className="check-today__list">
+            {checkToday.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="check-today__item"
+                  onClick={() => onCheckToday?.(item)}
+                >
+                  <span className="check-today__text">{item.text}</span>
+                  <span className="check-today__action">{item.action} →</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="home__panel card">
         {!micSupported ? (

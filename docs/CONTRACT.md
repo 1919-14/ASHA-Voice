@@ -459,4 +459,12 @@ UI says “clinician review pending”. A patient without an LMP/DOB anchor is l
 unscheduled rather than guessed. The due calculation takes an injectable `today`, so
 it is testable and does not depend on the device clock at module load.
 
+### What to check today (WF-C2)
+
+Home may show **one** local card with at most two checks, chosen deterministically:
+an overdue/today/next-7-day visit, then a recent danger-sign follow-up, then an
+unresolved low-confidence field from the last two weeks. The card is hidden when
+none apply; tapping opens the visit flow. It is a memory prompt, not a diagnosis,
+and it makes no network request. There is no server-side prioritisation.
+
 

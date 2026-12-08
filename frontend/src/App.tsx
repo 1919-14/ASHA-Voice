@@ -56,6 +56,7 @@ import {
   transcriptExport,
 } from "./lib/storage";
 import { sessionMetrics } from "./lib/metrics";
+import { buildCheckToday } from "./lib/checkToday";
 import {
   createPatient,
   findForInput,
@@ -154,6 +155,12 @@ export default function App() {
       isoToday(),
     );
   }, [localRecords, state.fields, state.lang]);
+
+  // WF-C2: Home's one card, at most two checks, always local and deterministic.
+  const checkToday = useMemo(
+    () => buildCheckToday(patients, localRecords, isoToday(), state.lang),
+    [patients, localRecords, state.lang],
+  );
 
   useEffect(() => {
     void loadLearning().then(setLearning);
@@ -756,6 +763,8 @@ export default function App() {
     cloudBusy,
     cloudError,
     onCloudAudio: handleCloudAudio,
+    checkToday,
+    onCheckToday: () => setView("visit"),
     debug: debugPanel,
   };
 
