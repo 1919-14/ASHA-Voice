@@ -431,4 +431,21 @@ adds optional `severity`:
 - Every rule has an id and `reviewed_by_clinician: false`. Thresholds are illustrative
   assumptions, not a validated protocol; see `docs/DECISIONS.md` D-041.
 
+## Additive: device-local patients (WF-B1)
+
+Patients are a **device-local** extension: there is no patient API and no patient field
+required in a visit record. The browser stores `patients` in its own IndexedDB database
+(`asha-voice-patients`, separate from the visit/queue database so an app update cannot
+make old visits unreadable). A visit may carry an optional local `patient_id`; the
+server ignores it unless a future optional matching table is added.
+
+Matching requires a normalised name **and** village, and uses the guardian only to
+choose between candidates that already share those two. A name-only note is never
+merged. EDD is LMP + 280 days; DOB is estimated from the baby's age on the visit date.
+Sparse patients omit absent anchors instead of storing null placeholders. Migration
+of existing records is one-time and assigns them to the first worker profile.
+
+`rch_id`, `phone`, patient identity and visit links are never sent, logged or included
+in federated reports. Clearing app data deletes them; this is not an encrypted vault.
+
 
