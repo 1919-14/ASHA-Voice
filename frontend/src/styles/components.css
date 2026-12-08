@@ -3397,3 +3397,82 @@
   font-size: 11px;
   line-height: 1.4;
 }
+
+/* ---------- Failed-extraction tray (WF-F1) ---------- */
+
+.failedtray {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--status-amber);
+  background: var(--status-amber-tint);
+}
+
+.failedtray__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.failedtray__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.failednote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.failednote__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.failednote__state {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.failednote__meta {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.failednote__raw {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--status-amber);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.failednote__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .failednote__actions .pill {
+    flex: 1;
+  }
+}

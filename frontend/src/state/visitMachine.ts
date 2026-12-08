@@ -108,6 +108,14 @@ export type VisitAction =
   | { type: "SUBMIT_TEXT"; transcript: string }
   | { type: "CLOUD_TRANSCRIPT"; transcript: string; confidence?: number | undefined }
   | { type: "RETRY_TEXT"; transcript: string }
+  | {
+      type: "RETRY_NOTE";
+      transcript: string;
+      alternatives?: AlternativeInput[];
+      confidence?: number;
+      lang: Lang;
+      noise: NoiseLevel;
+    }
   | { type: "EDIT_FIELD"; field: string; value: unknown; display: string }
   | { type: "SET_NEXT_VISIT"; date: string | null }
   | { type: "SET_LOCAL_LOCATION"; location: LocalLocation | null }
@@ -354,6 +362,20 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         alternatives: [],
         asrConfidence: action.confidence,
         listeningFailures: 0,
+        error: null,
+      };
+    }
+
+    case "RETRY_NOTE": {
+      // WF-F1: start a fresh visit from a raw note kept after a failed extraction.
+      const transcript = action.transcript.trim();
+      if (!transcript) return state;
+      return {
+        ...initialState({ lang: action.lang, noise: action.noise }),
+        phase: "processing",
+        transcript,
+        alternatives: action.alternatives ?? [],
+        asrConfidence: action.confidence,
         error: null,
       };
     }

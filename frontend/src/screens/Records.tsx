@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 
 import type { OpenIssue, RecordField, VisitRecord } from "../api/types";
+import FailedTray from "../components/FailedTray";
 import IssueChips from "../components/IssueChips";
 import { fieldLabel, type Copy } from "../i18n";
 import type { Lang } from "../api/types";
 import { parseCorrection } from "../lib/corrections";
+import type { FailedNote } from "../lib/db";
 import { accuracyLabel, mapsUrl } from "../lib/location";
 
 export interface RecordsProps {
@@ -15,6 +17,9 @@ export interface RecordsProps {
   onRefresh: () => void;
   /** WF-C2: open one record directly when Home follows up a saved visit. */
   initialOpenId?: string | null;
+  failedNotes?: FailedNote[];
+  onRetryFailed?: (note: FailedNote) => void;
+  onDeleteFailed?: (note: FailedNote) => void;
   onEdit: (
     record: VisitRecord,
     patch: {
@@ -50,6 +55,9 @@ export default function Records({
   onSyncNow,
   onRefresh,
   initialOpenId = null,
+  failedNotes = [],
+  onRetryFailed = () => undefined,
+  onDeleteFailed = () => undefined,
   onEdit,
 }: RecordsProps) {
   const pending = records.filter((record) => record.pending).length;
@@ -112,6 +120,8 @@ export default function Records({
           {records.length} {copy.recordsCount} · {pending} {copy.pendingLabel}
         </p>
       </header>
+
+      <FailedTray notes={failedNotes} onRetry={onRetryFailed} onDelete={onDeleteFailed} />
 
       {records.length === 0 ? (
         <p className="screen__hint">{copy.recordsEmpty}</p>

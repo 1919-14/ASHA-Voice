@@ -39,7 +39,8 @@ import {
   type RecognitionResult,
   type SpeechFailure,
 } from "./lib/speech";
-import { getStore } from "./lib/db";
+import { getStore, type FailedNote } from "./lib/db";
+import { buildFailedNote } from "./lib/failedNotes";
 import { getAccount } from "./lib/auth";
 import { isSharing, reportFor, setSharing } from "./lib/federated";
 import {
@@ -137,6 +138,7 @@ export default function App() {
 
   const [view, setView] = useState<View>("visit");
   const [localRecords, setLocalRecords] = useState<VisitRecord[]>([]);
+  const [failedNotes, setFailedNotes] = useState<FailedNote[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [openRecordId, setOpenRecordId] = useState<string | null>(null);
   const [serverMetrics, setServerMetrics] = useState<MetricsResponse | null>(null);
@@ -241,6 +243,18 @@ export default function App() {
       setLocalRecords([]);
     }
   }, [store]);
+
+  const refreshFailed = useCallback(async () => {
+    try {
+      setFailedNotes(await store.failed());
+    } catch {
+      setFailedNotes([]);
+    }
+  }, [store]);
+
+  useEffect(() => {
+    void refreshFailed();
+  }, [refreshFailed]);
 
   /**
    * Pull this account's records from HF into the offline cache. Only missing ids
@@ -480,13 +494,42 @@ export default function App() {
         if (!cancelled) dispatch({ type: "EXTRACT_SUCCEEDED", response });
       })
       .catch(() => {
+        // WF-F1: the raw note is kept locally for review. Nothing is sent to the
+        // server on this path; the worker decides whether to retry or delete it.
+        const current = stateRef.current;
+        if (current.transcript.trim()) {
+          const note = buildFailedNote({
+            transcript: current.transcript,
+            alternatives: current.alternatives,
+            lang: current.lang,
+            noise: current.noise,
+            asrConfidence: current.asrConfidence ?? null,
+            workerId,
+          });
+          void store
+            .saveFailed(note)
+            .then(refreshFailed)
+            .catch(() => undefined);
+        }
         if (!cancelled) dispatch({ type: "EXTRACT_FAILED", message: "request failed" });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [phase, transcript, alternatives, asrConfidence, lang, noise, localRecords, learning]);
+  }, [
+    phase,
+    transcript,
+    alternatives,
+    asrConfidence,
+    lang,
+    noise,
+    localRecords,
+    learning,
+    store,
+    refreshFailed,
+    workerId,
+  ]);
 
   /* ---------- spoken read-back ---------- */
 
@@ -625,6 +668,37 @@ export default function App() {
       cancelled = true;
     };
   }, [state.phase, store, patientStore, workerId, syncNow, refreshPatients]);
+
+  /* ---------- failed notes ---------- */
+
+  const retryFailedNote = useCallback(
+    (note: FailedNote) => {
+      dispatch({
+        type: "RETRY_NOTE",
+        transcript: note.transcript,
+        ...(note.alternatives.length > 0 ? { alternatives: note.alternatives } : {}),
+        ...(note.asr_confidence !== null ? { confidence: note.asr_confidence } : {}),
+        lang: note.lang,
+        noise: note.noise_level,
+      });
+      setView("visit");
+      void store
+        .deleteFailed(note.id)
+        .then(refreshFailed)
+        .catch(() => undefined);
+    },
+    [store, refreshFailed],
+  );
+
+  const deleteFailedNote = useCallback(
+    (note: FailedNote) => {
+      void store
+        .deleteFailed(note.id)
+        .then(refreshFailed)
+        .catch(() => undefined);
+    },
+    [store, refreshFailed],
+  );
 
   /* ---------- records ---------- */
 
@@ -973,6 +1047,9 @@ export default function App() {
           void syncNow().then(refreshLocal);
         }}
         onRefresh={() => void refreshLocal()}
+        failedNotes={failedNotes}
+        onRetryFailed={retryFailedNote}
+        onDeleteFailed={deleteFailedNote}
         onEdit={(record, patch) => void editStoredRecord(record, patch)}
       />
     );
