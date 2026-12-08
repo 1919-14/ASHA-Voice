@@ -5,7 +5,7 @@ import type { Copy } from "../i18n";
 export interface CloudSpeechProps {
   copy: Copy;
   disabled: boolean;
-  onAudio: (blob: Blob) => void;
+  onAudio: (blob: Blob, durationMs: number) => void;
 }
 
 const MAX_MS = 30_000;
@@ -16,6 +16,7 @@ export default function CloudSpeech({ copy, disabled, onAudio }: CloudSpeechProp
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<BlobPart[]>([]);
   const timer = useRef<number | null>(null);
+  const startedAt = useRef<number | null>(null);
 
   const stop = () => {
     if (timer.current !== null) {
@@ -41,12 +42,15 @@ export default function CloudSpeech({ copy, disabled, onAudio }: CloudSpeechProp
       };
       media.onstop = () => {
         stream.getTracks().forEach((track) => track.stop());
+        const duration = startedAt.current === null ? 0 : Date.now() - startedAt.current;
+        startedAt.current = null;
         if (chunks.current.length > 0) {
-          onAudio(new Blob(chunks.current, { type: media.mimeType || "audio/webm" }));
+          onAudio(new Blob(chunks.current, { type: media.mimeType || "audio/webm" }), duration);
         }
       };
 
       recorder.current = media;
+      startedAt.current = Date.now();
       media.start();
       setRecording(true);
       timer.current = window.setTimeout(stop, MAX_MS);
