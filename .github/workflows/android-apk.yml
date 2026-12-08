@@ -29,7 +29,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest already includes the Android SDK. The setup-android action
+      # currently fails on the Ubuntu 26.04 image when it tries to install "tools".
 
       - name: Install dependencies
         run: npm ci
