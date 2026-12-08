@@ -47,6 +47,7 @@ import {
   getAudioStore,
   type AudioClip,
 } from "./lib/audioQueue";
+import { loadLanguage, saveLanguage } from "./lib/language";
 import { extractOfflineLite, mergeServerExtraction } from "./lib/offlineLite";
 import { getAccount } from "./lib/auth";
 import { isSharing, reportFor, setSharing } from "./lib/federated";
@@ -119,7 +120,9 @@ function Working({ label }: { label: string }) {
 }
 
 export default function App() {
-  const [state, dispatch] = useReducer(visitReducer, undefined, () => initialState());
+  const [state, dispatch] = useReducer(visitReducer, undefined, () =>
+    initialState({ lang: loadLanguage() }),
+  );
   const [health, setHealth] = useState<HealthState>("checking");
   const [online, setOnline] = useState<boolean>(() =>
     typeof navigator === "undefined" ? true : navigator.onLine,
@@ -974,7 +977,10 @@ export default function App() {
     dispatch({ type: "CANCEL" });
   };
 
-  const onLang = (next: Lang) => dispatch({ type: "SET_LANG", lang: next });
+  const onLang = (next: Lang) => {
+    saveLanguage(next);
+    dispatch({ type: "SET_LANG", lang: next });
+  };
   const onNoise = (next: NoiseLevel) => dispatch({ type: "SET_NOISE", noise: next });
 
   const toggleDebug = () => {

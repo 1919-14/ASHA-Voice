@@ -79,6 +79,20 @@ export default function InstallApp({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   const install = async () => {
     if (!prompt) return;
     await prompt.prompt();
@@ -101,8 +115,20 @@ export default function InstallApp({ lang }: { lang: Lang }) {
       </button>
 
       {open ? (
-        <div className="install__panel" role="dialog" aria-label={words.title}>
-          <h2 className="install__title">{words.title}</h2>
+        <>
+          <button
+            type="button"
+            className="install__backdrop"
+            aria-label={words.close}
+            onClick={() => setOpen(false)}
+          />
+          <div
+            className="install__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="install-title"
+          >
+          <h2 className="install__title" id="install-title">{words.title}</h2>
           <p className="install__hint">{words.hint}</p>
           {prompt ? (
             <button type="button" className="pill pill--solid" onClick={() => void install()}>
@@ -124,7 +150,8 @@ export default function InstallApp({ lang }: { lang: Lang }) {
           <button type="button" className="linkbtn" onClick={() => setOpen(false)}>
             {words.close}
           </button>
-        </div>
+          </div>
+        </>
       ) : null}
     </div>
   );
