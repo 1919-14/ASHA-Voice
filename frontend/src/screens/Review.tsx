@@ -3,6 +3,8 @@ import { useState, type FormEvent } from "react";
 import { isoToday, type Lang, type OpenIssue } from "../api/types";
 import StatusBadge from "../components/StatusBadge";
 import IssueChips from "../components/IssueChips";
+import PriorVisitLine from "../components/PriorVisitLine";
+import type { PriorVisitLine as PriorLine } from "../lib/priorVisit";
 import { fieldLabel, type Copy } from "../i18n";
 import { parseCorrection } from "../lib/corrections";
 import { isIsoDate } from "../lib/dates";
@@ -11,6 +13,8 @@ import type { VisitState } from "../state/visitMachine";
 export interface ReviewProps {
   state: VisitState;
   copy: Copy;
+  /** WF-B2: one line for a matched return; null on a first visit. */
+  priorLine?: PriorLine | null;
   onContinue: () => void;
   onCancel: () => void;
   /** Persist one corrected value. The keypad and the voice answer use it too. */
@@ -29,6 +33,7 @@ export interface ReviewProps {
 export default function Review({
   state,
   copy,
+  priorLine = null,
   onContinue,
   onCancel,
   onSaveField,
@@ -116,6 +121,23 @@ export default function Review({
           {state.engine === "rules+llm" ? copy.engineAi : copy.engineRules}
         </p>
       </header>
+
+      {priorLine ? (
+        <PriorVisitLine
+          line={priorLine}
+          lang={state.lang as Lang}
+          label={
+            state.lang === "en"
+              ? "Last visit"
+              : state.lang === "hi"
+                ? "पिछली विज़िट"
+                : "Pichli visit"
+          }
+          speakLabel={
+            state.lang === "en" ? "Speak" : state.lang === "hi" ? "सुनें" : "Suno"
+          }
+        />
+      ) : null}
 
       {state.trendNotices.length > 0 ? (
         <section className="trends" aria-label={copy.trendLabel}>

@@ -56,6 +56,7 @@ import {
   transcriptExport,
 } from "./lib/storage";
 import { sessionMetrics } from "./lib/metrics";
+import { buildPriorVisitLine } from "./lib/priorVisit";
 import { syncQueue } from "./lib/sync";
 import type { TranscriptExport } from "./lib/storage";
 import DangerScreen from "./screens/DangerScreen";
@@ -125,6 +126,21 @@ export default function App() {
   const [sharing, setSharingState] = useState(() => isSharing());
 
   const copy = copyFor(state.lang);
+
+  // WF-B2: a returning patient gets one short line built only from stored values.
+  const priorLine = useMemo(() => {
+    const value = (name: string) => {
+      const raw = state.fields.find((entry) => entry.field.name === name)?.value;
+      return typeof raw === "string" && raw.trim() ? raw : null;
+    };
+    return buildPriorVisitLine(
+      localRecords,
+      value("name"),
+      value("village"),
+      state.lang,
+      isoToday(),
+    );
+  }, [localRecords, state.fields, state.lang]);
 
   useEffect(() => {
     void loadLearning().then(setLearning);
@@ -702,6 +718,7 @@ export default function App() {
         <Review
           state={state}
           copy={copy}
+          priorLine={priorLine.hasContent ? priorLine : null}
           onContinue={() => dispatch({ type: "CONTINUE_REVIEW" })}
           onCancel={cancel}
           onSaveField={(name, value, display) =>
