@@ -36,6 +36,7 @@ export interface Copy {
   reviewTitle: string;
   reviewHint: string;
   manualFormOpen: string;
+  manualFormShort: string;
   manualFormTitle: string;
   manualFormHint: string;
   manualFormApply: string;
@@ -246,6 +247,7 @@ const HINGLISH: Copy = {
   reviewTitle: "Aapne kya kaha",
   reviewHint: "Sirf uncertain cheezein verify hongi.",
   manualFormOpen: "Poora form",
+  manualFormShort: "Mic fail ya shor? Sab fields khud likhein",
   manualFormTitle: "Poora visit form",
   manualFormHint: "Speech se mila data bhara hai. Baaki fields khud likhein; phir review par wapas aayein.",
   manualFormApply: "Ye details use karein",
@@ -463,6 +465,7 @@ const ENGLISH: Copy = {
   reviewTitle: "What I heard",
   reviewHint: "Only the uncertain fields will be checked.",
   manualFormOpen: "Full form",
+  manualFormShort: "Mic failed or noisy? Enter every field yourself",
   manualFormTitle: "Full visit form",
   manualFormHint: "Extracted values are filled in. Add or correct the rest, then return to review.",
   manualFormApply: "Use these details",
@@ -806,6 +809,7 @@ const HINDI: Copy = {
   reviewTitle: "आपने क्या कहा",
   reviewHint: "सिर्फ़ अनिश्चित बातें जाँची जाएँगी।",
   manualFormOpen: "पूरा फ़ॉर्म",
+  manualFormShort: "माइक काम न करे या शोर हो? सारी जानकारी खुद भरें",
   manualFormTitle: "पूरा विज़िट फ़ॉर्म",
   manualFormHint: "स्पीच से मिला डेटा भरा है। बाकी जानकारी खुद लिखें, फिर समीक्षा पर वापस आएँ।",
   manualFormApply: "ये जानकारी इस्तेमाल करें",

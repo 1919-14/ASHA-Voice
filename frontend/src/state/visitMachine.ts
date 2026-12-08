@@ -15,6 +15,7 @@ import type {
   FieldOut,
   Intent,
   Lang,
+  LocalLocation,
   NoiseLevel,
   OpenIssue,
   ReadbackOut,
@@ -80,6 +81,8 @@ export interface VisitState {
   /** Cross-visit notices; shown, never treated as danger (PROD-2). */
   trendNotices: TrendNotice[];
   visitKind: string;
+  /** WF-C4: local-only; never sent to the API. */
+  localLocation: LocalLocation | null;
   /** Index into `plan` of the question being asked. */
   index: number;
   mode: VerifyMode;
@@ -107,6 +110,7 @@ export type VisitAction =
   | { type: "RETRY_TEXT"; transcript: string }
   | { type: "EDIT_FIELD"; field: string; value: unknown; display: string }
   | { type: "SET_NEXT_VISIT"; date: string | null }
+  | { type: "SET_LOCAL_LOCATION"; location: LocalLocation | null }
   | { type: "SPEECH_FAILED"; reason: FailureReason }
   | { type: "CANCEL" }
   | { type: "EXTRACT_SUCCEEDED"; response: ExtractResponse }
@@ -157,6 +161,7 @@ export function initialState(
     skipped: [],
     trendNotices: [],
     visitKind: "general",
+    localLocation: null,
     index: 0,
     mode: "speaking",
     unclearCount: 0,
@@ -397,6 +402,11 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         fields: replaceField(state.fields, "next_visit", action.date, action.date),
         corrections: state.corrections + 1,
       };
+    }
+
+    case "SET_LOCAL_LOCATION": {
+      if (state.phase !== "review" && state.phase !== "verifying") return state;
+      return { ...state, localLocation: action.location };
     }
 
     case "SPEECH_FAILED": {

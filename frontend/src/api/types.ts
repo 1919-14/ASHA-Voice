@@ -250,10 +250,20 @@ export interface QualityResponse {
   drift: boolean;
 }
 
+/** WF-C4: precise device location, stored only on this phone. */
+export interface LocalLocation {
+  lat: number;
+  lng: number;
+  accuracy_m: number | null;
+  captured_at: string;
+}
+
 export interface VisitRecord {
   id: string;
   /** WF-B1: device-local patient link; never required by the server. */
   patient_id?: string;
+  /** WF-C4: local-only; stripped before every sync payload. */
+  local_location?: LocalLocation;
   saved_at: string;
   visit_kind: string;
   transcript: string;

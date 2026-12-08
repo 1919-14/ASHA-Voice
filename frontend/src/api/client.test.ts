@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError, USE_MOCKS, classifyAnswer, extractVisit, fetchHealth } from "./client";
-import type { ExtractResponse } from "./types";
+import {
+  ApiError,
+  USE_MOCKS,
+  classifyAnswer,
+  extractVisit,
+  fetchHealth,
+  postSync,
+} from "./client";
+import type { ExtractResponse, VisitRecord } from "./types";
 
 const EMPTY_RESPONSE: ExtractResponse = {
   normalized_transcript: "x",
@@ -97,6 +104,33 @@ describe("classifyAnswer", () => {
 
     expect(result.intent).toBe("confirm");
     expect(fetchMock).toHaveBeenCalledWith("/api/answer", expect.objectContaining({ method: "POST" }));
+  });
+});
+
+describe("postSync local privacy", () => {
+  it("never sends the device location", async () => {
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ accepted: [], rejected: [] }),
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const record = {
+      id: "visit-1",
+      local_location: {
+        lat: 28.6139,
+        lng: 77.209,
+        accuracy_m: 15,
+        captured_at: "2026-12-08T10:00:00.000Z",
+      },
+    } as VisitRecord;
+    await postSync([record]);
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.records[0]).not.toHaveProperty("local_location");
   });
 });
 

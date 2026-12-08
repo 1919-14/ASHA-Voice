@@ -9,6 +9,7 @@
  */
 
 import { mockAnswer, mockExtract } from "../mocks/fixtures";
+import { withoutLocalLocation } from "../lib/location";
 import type {
   AnswerRequest,
   AnswerResponse,
@@ -90,7 +91,10 @@ export function checkDanger(request: DangerRequest): Promise<DangerResponse> {
 /* ------------------------------ records ------------------------------ */
 
 export function postSync(records: VisitRecord[]): Promise<SyncResponse> {
-  return postJson<SyncResponse>("/api/records/sync", { records });
+  // WF-C4: precise device location never leaves this phone. The sync shape is
+  // unchanged for every other field.
+  const remote = records.map(withoutLocalLocation);
+  return postJson<SyncResponse>("/api/records/sync", { records: remote });
 }
 
 export function fetchRecords(): Promise<RecordsResponse> {

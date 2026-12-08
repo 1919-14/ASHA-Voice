@@ -1,8 +1,9 @@
 import { useMemo, useState, type FormEvent } from "react";
 
-import { isoToday, type Lang, type OpenIssue } from "../api/types";
+import { isoToday, type Lang, type LocalLocation, type OpenIssue } from "../api/types";
 import StatusBadge from "../components/StatusBadge";
 import IssueChips from "../components/IssueChips";
+import LocationCheck from "../components/LocationCheck";
 import ManualForm from "../components/ManualForm";
 import PriorVisitLine from "../components/PriorVisitLine";
 import { initialManualDraft, manualFieldsFor } from "../lib/manualForm";
@@ -23,6 +24,8 @@ export interface ReviewProps {
   onSaveField: (name: string, value: unknown, display: string) => void;
   /** Set or clear the next survey date. `null` means no deadline. */
   onSetNextVisit: (date: string | null) => void;
+  /** WF-C4: local-only location captured on the full form. */
+  onSetLocation: (location: LocalLocation | null) => void;
   /** Re-run extraction on an edited transcript when nothing was found. */
   onRetry: (transcript: string) => void;
   onResolveCondition: (code: string) => void;
@@ -40,6 +43,7 @@ export default function Review({
   onCancel,
   onSaveField,
   onSetNextVisit,
+  onSetLocation,
   onRetry,
   onResolveCondition,
   onRestoreCondition,
@@ -128,9 +132,11 @@ export default function Review({
       <ManualForm
         fields={manualFields}
         initial={manualInitial}
+        initialLocation={state.localLocation}
         lang={state.lang as Lang}
         copy={copy}
-        onApply={(entries) => {
+        onApply={(entries, location) => {
+          onSetLocation(location);
           for (const entry of entries) {
             onSaveField(entry.name, entry.value, entry.display);
           }
@@ -160,14 +166,23 @@ export default function Review({
           <span aria-hidden="true">{state.engine === "rules+llm" ? "✦" : "✓"}</span>{" "}
           {state.engine === "rules+llm" ? copy.engineAi : copy.engineRules}
         </p>
-        <button
-          type="button"
-          className="pill pill--outline pill--tight review__form-open"
-          onClick={() => setManualOpen(true)}
-        >
-          {copy.manualFormOpen}
-        </button>
+        <div className="review__form-callout">
+          <button
+            type="button"
+            className="pill pill--solid review__form-open"
+            onClick={() => setManualOpen(true)}
+          >
+            <span aria-hidden="true">▦</span> {copy.manualFormOpen}
+          </button>
+          <span className="review__form-short">{copy.manualFormShort}</span>
+        </div>
       </header>
+
+      <LocationCheck
+        location={state.localLocation}
+        lang={state.lang as Lang}
+        onChange={onSetLocation}
+      />
 
       {priorLine ? (
         <PriorVisitLine

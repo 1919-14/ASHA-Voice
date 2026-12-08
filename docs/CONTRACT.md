@@ -485,4 +485,18 @@ the normal read-back and danger re-check still run before saving. It is for nois
 rooms and microphone failure, not a second extraction engine. The form uses the
 same illustrative field set as the track; it does not add clinical thresholds.
 
+### Optional device location (WF-C4)
+
+Review and the full form offer an explicit **Use my phone's current location**
+checkbox. It never captures automatically; ticking it requests browser geolocation,
+shows the coordinate, accuracy and capture time, and allows clearing it. The village
+and patient name remain the matching identity: the coordinate is an additional map
+point, not a replacement for the recorded address and not proof of the patient's
+house. Coordinates are saved in the device record only. They are stripped from
+`/api/records/sync` before the request, never logged, never sent in extraction or
+summaries, and never included in federated reports. The Google Maps link is a plain
+URL with no embedded map and no API key; opening it discloses the coordinate to
+Google. Permission denial or an unsupported browser leaves the form and address
+usable.
+
 

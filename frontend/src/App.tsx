@@ -806,6 +806,9 @@ export default function App() {
             dispatch({ type: "EDIT_FIELD", field: name, value, display })
           }
           onSetNextVisit={(date) => dispatch({ type: "SET_NEXT_VISIT", date })}
+          onSetLocation={(location) =>
+            dispatch({ type: "SET_LOCAL_LOCATION", location })
+          }
           onRetry={(text) => dispatch({ type: "RETRY_TEXT", transcript: text })}
           onResolveCondition={(code) => dispatch({ type: "RESOLVE_CONDITION", code })}
           onRestoreCondition={(code) => dispatch({ type: "RESTORE_CONDITION", code })}

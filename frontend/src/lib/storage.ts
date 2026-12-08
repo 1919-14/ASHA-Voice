@@ -51,6 +51,7 @@ export function buildVisitRecord(
   return {
     id: newRecordId(now),
     saved_at: new Date(now).toISOString(),
+    ...(state.localLocation ? { local_location: state.localLocation } : {}),
     visit_kind: state.visitKind,
     transcript: state.transcript,
     lang: state.lang,

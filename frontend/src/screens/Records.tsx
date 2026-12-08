@@ -5,6 +5,7 @@ import IssueChips from "../components/IssueChips";
 import { fieldLabel, type Copy } from "../i18n";
 import type { Lang } from "../api/types";
 import { parseCorrection } from "../lib/corrections";
+import { accuracyLabel, mapsUrl } from "../lib/location";
 
 export interface RecordsProps {
   records: VisitRecord[];
@@ -204,6 +205,31 @@ export default function Records({
                     <p className="screen__hint">
                       <strong>{copy.transcriptLabel}:</strong> {record.transcript || "—"}
                     </p>
+
+                    {record.local_location ? (
+                      <p className="record__map">
+                        <a
+                          href={mapsUrl(record.local_location)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {record.lang === "en"
+                            ? "Open phone location in Google Maps"
+                            : record.lang === "hi"
+                              ? "फ़ोन का लोकेशन Google Maps में खोलें"
+                              : "Phone location Google Maps mein kholein"}{" "}
+                          ↗
+                        </a>{" "}
+                        <span className="record__map-note">
+                          {accuracyLabel(record.local_location)} ·{" "}
+                          {record.lang === "hi"
+                            ? "कैप्चर के समय फ़ोन की जगह"
+                            : record.lang === "en"
+                              ? "phone position at capture"
+                              : "capture ke waqt phone ki jagah"}
+                        </span>
+                      </p>
+                    ) : null}
 
                     {isEditing ? (
                       <>
