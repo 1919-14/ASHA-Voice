@@ -474,4 +474,15 @@ unresolved low-confidence field from the last two weeks. The card is hidden when
 none apply; tapping opens the visit flow. It is a memory prompt, not a diagnosis,
 and it makes no network request. There is no server-side prioritisation.
 
+### Full manual form (WF-C3)
+
+Review offers **Full form** even when extraction found nothing. It shows every
+identity and track field for the visit, with extracted values prefilled, untouched
+fields blank, dropdowns for enumerated values (visit type, cord condition,
+breastfeeding), and checkbox groups for symptoms, conditions and vaccines. Applying
+the form writes the values back through the same `EDIT_FIELD` path as a correction;
+the normal read-back and danger re-check still run before saving. It is for noisy
+rooms and microphone failure, not a second extraction engine. The form uses the
+same illustrative field set as the track; it does not add clinical thresholds.
+
 

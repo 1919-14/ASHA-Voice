@@ -836,6 +836,79 @@
   color: var(--ink-muted);
 }
 
+.review__form-open {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.manualform {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+
+.manualform__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.manualform__field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.manualform__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.manualform__field .typing__input {
+  width: 100%;
+}
+
+.manualform__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: var(--tap-min);
+  align-content: center;
+}
+
+.manualform__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.manualform__check input {
+  width: 18px;
+  height: 18px;
+}
+
+.manualform__hint,
+.manualform__error {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.manualform__field--invalid .typing__input,
+.manualform__field--invalid .manualform__checks {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+
+.manualform__error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
 .check-today {
   display: grid;
   gap: 10px;
