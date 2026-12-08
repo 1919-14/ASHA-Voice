@@ -739,3 +739,35 @@ describe("the next survey date on the review screen", () => {
     expect(visitReducer(state, { type: "SET_NEXT_VISIT", date: null })).toBe(state);
   });
 });
+
+describe("retrying a failed note", () => {
+  it("starts a fresh processing visit from the exact note", () => {
+    const next = visitReducer(initialState(), {
+      type: "RETRY_NOTE",
+      transcript: "  Sunita ka BP 150/100\nkal PHC  ",
+      alternatives: [{ text: "raw", confidence: 0.4 }],
+      confidence: 0.4,
+      lang: "en",
+      noise: "high",
+    });
+
+    expect(next.phase).toBe("processing");
+    expect(next.transcript).toBe("Sunita ka BP 150/100\nkal PHC");
+    expect(next.lang).toBe("en");
+    expect(next.noise).toBe("high");
+    expect(next.fields).toEqual([]);
+    expect(next.alternatives).toHaveLength(1);
+  });
+
+  it("ignores an empty note", () => {
+    const state = initialState();
+    expect(
+      visitReducer(state, {
+        type: "RETRY_NOTE",
+        transcript: "   ",
+        lang: "en",
+        noise: "low",
+      }),
+    ).toBe(state);
+  });
+});
