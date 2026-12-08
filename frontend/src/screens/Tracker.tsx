@@ -1,0 +1,201 @@
+import { useMemo, useState } from "react";
+
+import { isoToday, type VisitRecord } from "../api/types";
+import type { Copy } from "../i18n";
+import { lastDays, monthToDate } from "../lib/dates";
+import {
+  activeDeadlines,
+  surveyBounds,
+  surveysInRange,
+  untrackedInRange,
+  validRange,
+  type DateRange,
+  type Deadline,
+  type DeadlineBucket,
+} from "../lib/tracker";
+
+export interface TrackerProps {
+  records: VisitRecord[];
+  copy: Copy;
+  onStartVisit: () => void;
+}
+
+type Preset = "7" | "30" | "month" | "all" | "custom";
+
+const PRESETS: { id: Preset; label: keyof Copy }[] = [
+  { id: "7", label: "range7" },
+  { id: "30", label: "range30" },
+  { id: "month", label: "rangeThisMonth" },
+  { id: "all", label: "rangeAll" },
+];
+
+const BUCKET_ICON: Record<DeadlineBucket, string> = {
+  overdue: "!",
+  today: "●",
+  soon: "↑",
+  later: "·",
+};
+
+const BUCKET_WORD: Record<DeadlineBucket, keyof Copy> = {
+  overdue: "statusOverdue",
+  today: "statusToday",
+  soon: "statusSoon",
+  later: "statusLater",
+};
+
+/** A date-only value in the worker's local calendar, never shifted by UTC. */
+function formatDay(iso: string): string {
+  const parts = iso.split("-").map(Number);
+  const [year, month, day] = parts;
+  if (year === undefined || month === undefined || day === undefined) return iso;
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) return iso;
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function daysText(deadline: Deadline, copy: Copy): string {
+  if (deadline.bucket === "overdue") {
+    return `${Math.abs(deadline.daysUntil)} ${copy.daysOverdue}`;
+  }
+  if (deadline.daysUntil === 0) return copy.statusToday;
+  return `${deadline.daysUntil} ${deadline.daysUntil === 1 ? copy.dayLeft : copy.daysLeft}`;
+}
+
+export default function Tracker({ records, copy, onStartVisit }: TrackerProps) {
+  const today = useMemo(() => isoToday(), []);
+  const [preset, setPreset] = useState<Preset>("30");
+  const [range, setRange] = useState<DateRange>(() => lastDays(today, 30));
+
+  const applyPreset = (next: Preset) => {
+    setPreset(next);
+    if (next === "7") {
+      setRange(lastDays(today, 7));
+    } else if (next === "30") {
+      setRange(lastDays(today, 30));
+    } else if (next === "month") {
+      setRange(monthToDate(today));
+    } else {
+      setRange(surveyBounds(records) ?? lastDays(today, 30));
+    }
+  };
+
+  const setFrom = (from: string) => {
+    setPreset("custom");
+    setRange((current) => ({ ...current, from }));
+  };
+  const setTo = (to: string) => {
+    setPreset("custom");
+    setRange((current) => ({ ...current, to }));
+  };
+
+  const valid = validRange(range);
+  const surveys = valid ? surveysInRange(records, range) : 0;
+  const untracked = valid ? untrackedInRange(records, range) : 0;
+  const deadlines = useMemo(() => activeDeadlines(records, today), [records, today]);
+
+  return (
+    <div className="screen screen--tracker">
+      <header className="screen__head">
+        <h1 className="screen__title">{copy.trackerTitle}</h1>
+        <p className="screen__hint">{copy.trackerHint}</p>
+      </header>
+
+      <section className="sectioncard" aria-label={copy.rangeLabel}>
+        <div className="segmented">
+          {PRESETS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className="pill pill--outline pill--tight"
+              aria-pressed={preset === option.id}
+              onClick={() => applyPreset(option.id)}
+            >
+              {copy[option.label]}
+            </button>
+          ))}
+        </div>
+
+        <div className="tracker__dates">
+          <label className="tracker__date">
+            <span>{copy.fromLabel}</span>
+            <input
+              type="date"
+              className="typing__input"
+              value={range.from}
+              max={range.to || undefined}
+              onChange={(event) => setFrom(event.target.value)}
+            />
+          </label>
+          <label className="tracker__date">
+            <span>{copy.toLabel}</span>
+            <input
+              type="date"
+              className="typing__input"
+              value={range.to}
+              min={range.from || undefined}
+              onChange={(event) => setTo(event.target.value)}
+            />
+          </label>
+        </div>
+
+        {valid ? null : (
+          <p className="alert alert--quiet" role="alert">
+            {copy.rangeInvalid}
+          </p>
+        )}
+      </section>
+
+      <div className="tiles">
+        <div className="tile">
+          <span className="tile__value">{valid ? surveys : "—"}</span>
+          <span className="tile__label">{copy.surveysLabel}</span>
+        </div>
+        <div className="tile">
+          <span className="tile__value">{valid ? untracked : "—"}</span>
+          <span className="tile__label">{copy.untrackedLabel}</span>
+        </div>
+      </div>
+
+      <section className="sectioncard">
+        <h2 className="metrics__group">{copy.deadlineTitle}</h2>
+        <p className="screen__hint">
+          {copy.deadlineHint} · {deadlines.length} {copy.patientsLabel}
+        </p>
+
+        {deadlines.length === 0 ? (
+          <p className="screen__hint">{copy.deadlineEmpty}</p>
+        ) : (
+          <ul className="deadlines">
+            {deadlines.map((deadline) => (
+              <li key={deadline.key} className={`deadline deadline--${deadline.bucket}`}>
+                <div className="deadline__top">
+                  <span className="deadline__who">
+                    <span className="deadline__name">{deadline.name}</span>
+                    <span className="deadline__village">{deadline.village}</span>
+                  </span>
+                  <span className={`deadline__badge deadline__badge--${deadline.bucket}`}>
+                    <span aria-hidden="true">{BUCKET_ICON[deadline.bucket]}</span>{" "}
+                    {copy[BUCKET_WORD[deadline.bucket]]}
+                  </span>
+                </div>
+                <p className="deadline__meta">
+                  <strong>{copy.dueOn}:</strong> {formatDay(deadline.due)} ·{" "}
+                  {daysText(deadline, copy)}
+                </p>
+                <p className="deadline__meta">
+                  {copy.lastVisitOn}: {formatDay(deadline.lastVisit)}
+                </p>
+                <button type="button" className="linkbtn" onClick={onStartVisit}>
+                  {copy.startVisit}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

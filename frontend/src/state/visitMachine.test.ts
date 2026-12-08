@@ -688,3 +688,54 @@ describe("curing a condition or an open illness from the review screen", () => {
     ).toEqual([]);
   });
 });
+
+describe("the next survey date on the review screen", () => {
+  it("adds a date as a stored field and counts the correction", () => {
+    const next = visitReducer(toReview(), { type: "SET_NEXT_VISIT", date: "2026-12-20" });
+
+    expect(next.fields.find((entry) => entry.field.name === "next_visit")).toMatchObject({
+      value: "2026-12-20",
+      display: "2026-12-20",
+      status: "green",
+      resolved: true,
+    });
+    expect(next.fields).toHaveLength(toReview().fields.length + 1);
+    expect(next.corrections).toBe(1);
+  });
+
+  it("replaces a date that extraction already captured", () => {
+    const payload = response({
+      fields: [
+        field("name", { value: "Sunita", display: "Sunita", status: "green" }),
+        field("next_visit", { value: "2026-12-15", display: "2026-12-15", status: "green" }),
+      ],
+      readback_plan: [],
+    });
+    const next = visitReducer(toReview(payload), {
+      type: "SET_NEXT_VISIT",
+      date: "2026-12-22",
+    });
+
+    const entries = next.fields.filter((entry) => entry.field.name === "next_visit");
+    expect(entries).toHaveLength(1);
+    expect(entries[0]?.value).toBe("2026-12-22");
+  });
+
+  it("clears the field so a past deadline does not repeat", () => {
+    const withDate = visitReducer(toReview(), { type: "SET_NEXT_VISIT", date: "2026-12-20" });
+    const cleared = visitReducer(withDate, { type: "SET_NEXT_VISIT", date: null });
+
+    expect(cleared.fields.some((entry) => entry.field.name === "next_visit")).toBe(false);
+    expect(cleared.corrections).toBe(2);
+  });
+
+  it("does nothing outside the review screen", () => {
+    const idle = initialState();
+    expect(visitReducer(idle, { type: "SET_NEXT_VISIT", date: "2026-12-20" })).toBe(idle);
+  });
+
+  it("does not count a clear when there was no date to clear", () => {
+    const state = toReview();
+    expect(visitReducer(state, { type: "SET_NEXT_VISIT", date: null })).toBe(state);
+  });
+});

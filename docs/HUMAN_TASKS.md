@@ -63,7 +63,9 @@ Laptop and Android phone, quiet and noisy, including the deny-microphone path an
 unsupported-browser path. The agent tests these with fakes only and will say so.
 
 ### H-5: Airplane-mode save, then reconnect and sync
-Confirms the offline claim that is actually being made: saving and the queue.
+Confirms the offline claim that is actually being made: saving and the queue. With the
+network still off, open **Tracker** and confirm the survey count and deadlines fill from
+the same device records.
 
 ### H-6: A second person clones and starts the app
 `git clone`, then `docker compose up --build`, then open `http://localhost:8080`. This
@@ -126,6 +128,14 @@ after that date gets `llm_status: model_unavailable` with the old ID. Override w
 
 ### H-20: Test cloud speech on an Android phone
 The Groq recording path is mocked in tests. With a key, tick "Cloud speech (Groq)", record 10 s, check the transcript and privacy line.
+
+### H-21: Check the tracker with real visits for one person
+Save a visit with a name, village and next date a few days ahead. Save a second visit for
+the same person before that date with no new date and confirm the deadline stays. Save a
+third on or after the date with no new date and confirm the deadline disappears. Also
+check that a visit missing a village appears under "no next date" rather than being merged
+with the named patient. The unit tests encode this rule; a real set of visits is the
+honest confirmation.
 
 
 ---

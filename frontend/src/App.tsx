@@ -67,6 +67,7 @@ import Metrics from "./screens/Metrics";
 import Records from "./screens/Records";
 import Review from "./screens/Review";
 import Saved from "./screens/Saved";
+import Tracker from "./screens/Tracker";
 import Verify from "./screens/Verify";
 import {
   currentReadback,
@@ -79,7 +80,7 @@ import {
 type CaptureTarget = "visit" | "answer";
 
 /** The top-level views. A visit in progress always wins over the library. */
-type View = "visit" | "records" | "metrics" | "help";
+type View = "visit" | "tracker" | "records" | "metrics" | "help";
 
 function Working({ label }: { label: string }) {
   return (
@@ -706,6 +707,7 @@ export default function App() {
           onSaveField={(name, value, display) =>
             dispatch({ type: "EDIT_FIELD", field: name, value, display })
           }
+          onSetNextVisit={(date) => dispatch({ type: "SET_NEXT_VISIT", date })}
           onRetry={(text) => dispatch({ type: "RETRY_TEXT", transcript: text })}
           onResolveCondition={(code) => dispatch({ type: "RESOLVE_CONDITION", code })}
           onRestoreCondition={(code) => dispatch({ type: "RESTORE_CONDITION", code })}
@@ -805,6 +807,15 @@ export default function App() {
   const browsingLibrary = !midFlow && view !== "visit";
 
   let content = screen;
+  if (!midFlow && view === "tracker") {
+    content = (
+      <Tracker
+        records={localRecords}
+        copy={copy}
+        onStartVisit={() => setView("visit")}
+      />
+    );
+  }
   if (!midFlow && view === "records") {
     content = (
       <Records
@@ -882,6 +893,7 @@ export default function App() {
             {(
               [
                 ["visit", copy.tabVisit],
+                ["tracker", copy.tabTracker],
                 ["records", copy.tabRecords],
                 ["metrics", copy.tabMetrics],
                 ["help", copy.tabHelp],

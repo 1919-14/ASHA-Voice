@@ -46,6 +46,9 @@ What works right now:
 - danger alerts on the four seeded rules, always with "assists, never diagnoses";
 - records saved in the browser (IndexedDB) with an offline queue, a **Sync now** that
   really syncs, and a Records tab showing synced/pending per visit;
+- a **Tracker** tab that counts the surveys saved in a chosen 7-day, 30-day, month or
+  custom range, and lists whose next survey date is overdue, today, within a week or
+  later, from device records alone;
 - a Metrics tab whose every number is computed from the stored records, shown next to
   the server's own totals from `GET /api/metrics`;
 - a device-local learning store: corrected spellings and confirmed names become hints on
@@ -98,6 +101,7 @@ All of it is simulated: not a field study, not real recogniser accuracy.
 | Measurements are data, not hardcoded branches | "sugar 250, BP 140/100, fever 120 degree" records sugar 250 and BP 140/100 and marks the temperature **red at 120** (not 48.9°C) so the worker is asked again; temperature, heart rate, SpO₂ and breathing rate come from one JSON registry (`docs/ARCHITECTURE.md`, D-036) |
 | A passing illness is asked about on the next visit, then expires | fever with no temperature becomes an open issue; visit 2 asks "Pichhli visit ka bukhar kaisa hai? Temperature kitna tha?", visit 3 closes it on "theek ho gaya"; at most two follow-ups, below red fields and above generic asks (`backend/tests/test_open_issues.py`, D-038) |
 | A cure is one large tap with an undo, and works offline | one chip per chronic condition and open illness, 56 px **Theek ho gaya** / **Abhi bhi hai** buttons with icon, word and colour, 10-second undo; the device copy is written first and the change syncs later (`frontend/src/components/IssueChips.test.tsx`, D-039) |
+| The next survey date is a deadline the worker can see, not a field she has to remember | Tracker totals for 7/30/month/custom ranges, one deadline per name+village, overdue/today/soon/later, and a past deadline retired by the visit that reaches it; device records only (`frontend/src/lib/tracker.test.ts`, D-040) |
 | Anonymous correction counts can be shared, off by default, only for 3+ reporting devices | 0% published with no sharing, 30.8–35.5% true-key coverage at epsilon 1/2/5, 100% centralised upper bound; simulation, no secure aggregation (D-034) |
 | A consented real-speech benchmark can be run without building tooling | `tools/benchmark/` recorder + 10-minute script + scorer; **no human recordings or WER yet** (`docs/BENCHMARK_RESULTS.md`, D-035) |
 
@@ -113,6 +117,24 @@ The visit now asks only what this patient actually has. The note "Sunita ji ko s
 A passing illness is followed up separately, and expires. If a visit records "bukhar" with no temperature, the next visit for the same patient asks a patient-specific fever follow-up ("Pichhli visit ka bukhar kaisa hai? Temperature kitna tha?") instead of a generic question, and the illness is dropped once the note says "theek ho gaya" or the worker marks it cured on screen. This is an *open issue*, not a chronic condition: it never enters the condition profile, at most two are asked per visit, and re-mentioning the illness after it resolves opens a fresh one. See D-038 and `docs/CONTRACT.md`.
 
 The review screen and the records screen show each chronic condition and each open illness as a chip, marked *Purani bimari* or *Abhi chal rahi*. A large **Theek ho gaya** button cures it and a large **Abhi bhi hai** button keeps it; every button pairs an icon, a word and a colour, has an accessible name and is at least 56 px tall. A cure can be undone for ten seconds, and the change is written to the device first, so it works with no network and is sent to the server on the next sync. See D-039.
+
+### Survey tracker and next-visit deadlines (TRACK-1)
+
+The **Tracker** tab answers two questions the worker otherwise has to keep in her head:
+how many surveys she completed in a chosen period, and whose next survey date is close.
+The period is a 7-day, 30-day, month-to-date or custom range, and both totals are computed
+from the visits stored on the device, so the tab also works with no network. A visit with
+no usable name or village is counted in a separate *no next date* total rather than being
+guessed into someone's history.
+
+The next date is captured on the **Review** screen as an ordinary date field. Leaving it
+empty means no deadline. When the worker next saves a visit for the same person, a visit
+that reaches or passes the old deadline retires it; a visit before the deadline leaves the
+plan in place, and a new date always wins. That prevents a past deadline from repeating
+forever while still allowing an early visit. Identity is deliberately conservative: the
+normalised full name **and** village must both match, so "Sunita, Rampur" and "Sunita,
+Sitapur" are two people, and a missing name or village is never merged with anyone. See
+D-040 and `docs/CONTRACT.md`.
 
 ## Feature update: the visit explains itself, and remembers the last one
 
@@ -259,7 +281,7 @@ with exactly what the recogniser returned.
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
 cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 817 passed, 1 skipped
 cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine
-cd frontend && npm test                                    # 195 passed
+cd frontend && npm test                                    # 235 passed
 python scripts/stress_test.py --requests 2000 --concurrency 48  # see docs/STRESS_TEST_REPORT.md
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```

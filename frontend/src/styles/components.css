@@ -1744,3 +1744,160 @@
   color: var(--ink-muted);
   font-size: var(--fs-label);
 }
+
+/* ---------- survey tracker (TRACK-1) ---------- */
+
+.tracker__dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.tracker__date {
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.deadlines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deadline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift-sm);
+  border-left: 6px solid var(--ink-muted);
+}
+
+.deadline--overdue {
+  border-left-color: var(--status-red);
+}
+
+.deadline--today {
+  border-left-color: var(--status-amber);
+}
+
+.deadline--soon {
+  border-left-color: var(--accent-strong);
+}
+
+.deadline__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deadline__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.deadline__name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.deadline__village {
+  color: var(--ink-muted);
+  font-size: var(--fs-label);
+}
+
+.deadline__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--press-sm);
+}
+
+.deadline__badge--overdue {
+  background: var(--status-red-tint);
+  color: var(--status-red);
+}
+
+.deadline__badge--today {
+  background: var(--status-amber-tint);
+  color: var(--status-amber);
+}
+
+.deadline__badge--soon {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.deadline__badge--later {
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+}
+
+.deadline__meta {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.deadline .linkbtn {
+  align-self: flex-start;
+  margin: 0;
+  padding-left: 0;
+}
+
+/* ---------- next survey date on review (TRACK-1) ---------- */
+
+.nextvisit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--lift-sm);
+}
+
+.nextvisit__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nextvisit__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.nextvisit__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.nextvisit__input {
+  flex: 1 1 200px;
+}
+

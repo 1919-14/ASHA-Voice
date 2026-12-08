@@ -17,6 +17,7 @@ a generated number; do not add a claim that is not in this table.
 | The owner's real sentences work without a key | 11/11 fully correct | `docs/MESSY_TRANSCRIPTS.md` |
 | A passing illness is asked about on the next visit | fever with no temperature -> fever follow-up on visit 2 | `backend/tests/test_open_issues.py`, `docs/CONTRACT.md` (OPEN-1) |
 | A cure is one large tap, not a sentence | 56 px buttons, icon + word + colour, 10-second undo | `frontend/src/components/IssueChips.test.tsx`, D-039 |
+| Whose next survey is due is visible, not remembered | 7/30/month/custom totals, overdue/today/soon/later deadlines from device records, one per name+village | `frontend/src/lib/tracker.test.ts`, `frontend/src/screens/Tracker.test.tsx`, D-040 |
 
 Say "simulated" wherever the evaluation is mentioned: recognition errors and worker
 behaviour are generated, not observed. The honest framing is stronger than a claim the

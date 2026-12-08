@@ -106,6 +106,7 @@ export type VisitAction =
   | { type: "CLOUD_TRANSCRIPT"; transcript: string; confidence?: number | undefined }
   | { type: "RETRY_TEXT"; transcript: string }
   | { type: "EDIT_FIELD"; field: string; value: unknown; display: string }
+  | { type: "SET_NEXT_VISIT"; date: string | null }
   | { type: "SPEECH_FAILED"; reason: FailureReason }
   | { type: "CANCEL" }
   | { type: "EXTRACT_SUCCEEDED"; response: ExtractResponse }
@@ -377,6 +378,25 @@ export function visitReducer(state: VisitState, action: VisitAction): VisitState
         });
       }
       return { ...state, fields, corrections: state.corrections + 1 };
+    }
+
+    case "SET_NEXT_VISIT": {
+      // The next survey date is captured on the review screen, beside the fields.
+      // Clearing removes the field entirely, so the saved record has no deadline.
+      if (state.phase !== "review") return state;
+      if (action.date === null) {
+        if (!state.fields.some((entry) => entry.field.name === "next_visit")) return state;
+        return {
+          ...state,
+          fields: state.fields.filter((entry) => entry.field.name !== "next_visit"),
+          corrections: state.corrections + 1,
+        };
+      }
+      return {
+        ...state,
+        fields: replaceField(state.fields, "next_visit", action.date, action.date),
+        corrections: state.corrections + 1,
+      };
     }
 
     case "SPEECH_FAILED": {
