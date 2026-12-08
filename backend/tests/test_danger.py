@@ -19,29 +19,43 @@ class TestCorrectedValues:
     def test_a_corrected_blood_pressure_now_raises_the_rule(self) -> None:
         """The value as heard (115/70) does not match; the confirmed one (150/100) does."""
         heard = ask({"bp": {"sys": 115, "dia": 70}, "symptoms": ["headache"]})
-        assert heard == []
+        heard_ids = {alert["rule_id"] for alert in heard}
+        assert "anc_high_bp" not in heard_ids
+        assert "preg_high_bp_headache" not in heard_ids
 
         confirmed = ask({"bp": {"sys": 150, "dia": 100}, "symptoms": ["headache"]})
-        assert [alert["rule_id"] for alert in confirmed] == ["preg_high_bp_headache"]
+        ids = {alert["rule_id"] for alert in confirmed}
+        assert "preg_high_bp_headache" in ids
+        assert "anc_high_bp" in ids
         assert "bp" in confirmed[0]["matched_fields"]
 
     def test_a_corrected_symptom_now_raises_the_rule(self) -> None:
         without = ask({"bp": {"sys": 150, "dia": 100}, "symptoms": ["fever"]})
-        assert without == []
+        without_ids = {alert["rule_id"] for alert in without}
+        assert "preg_high_bp_headache" not in without_ids
+        assert without_ids == {"anc_high_bp"}
 
         with_headache = ask({"bp": {"sys": 150, "dia": 100}, "symptoms": ["fever", "headache"]})
-        assert [alert["rule_id"] for alert in with_headache] == ["preg_high_bp_headache"]
+        ids = {alert["rule_id"] for alert in with_headache}
+        assert "preg_high_bp_headache" in ids
+        assert "anc_high_bp" in ids
 
-    def test_a_correction_that_removes_the_danger_leaves_no_alert(self) -> None:
-        """Correcting the pressure down must not keep an alert from the first hearing."""
-        assert ask({"bp": {"sys": 120, "dia": 80}, "symptoms": ["headache"]}) == []
+    def test_a_correction_that_removes_the_bp_danger_leaves_only_the_symptom_rule(self) -> None:
+        """Correcting the pressure down must drop the high-BP rule."""
+        alerts = ask({"bp": {"sys": 120, "dia": 80}, "symptoms": ["headache"]})
+        ids = {alert["rule_id"] for alert in alerts}
+        assert "anc_high_bp" not in ids
+        assert "preg_high_bp_headache" not in ids
+        assert ids == {"anc_severe_headache"}
 
     def test_newborn_rule_uses_the_confirmed_symptoms(self) -> None:
         alerts = ask(
             {"baby_age_days": 5, "symptoms": ["not_feeding", "fever"]},
             visit_kind="newborn",
         )
-        assert [alert["rule_id"] for alert in alerts] == ["newborn_not_feeding_fever"]
+        ids = {alert["rule_id"] for alert in alerts}
+        assert "newborn_not_feeding_fever" in ids
+        assert "hbnc_not_feeding" in ids
 
 
 class TestShapes:
@@ -50,7 +64,8 @@ class TestShapes:
 
     def test_rule_context_is_respected(self) -> None:
         fields = {"bp": {"sys": 150, "dia": 100}, "symptoms": ["headache"]}
-        assert ask(fields, visit_kind="general") == []
+        alerts = ask(fields, visit_kind="general")
+        assert [alert["rule_id"] for alert in alerts] == ["general_high_bp"]
 
     def test_unknown_fields_do_not_crash(self) -> None:
         assert ask({"systolic": 999, "mood": "tired"}) == []

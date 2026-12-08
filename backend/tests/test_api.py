@@ -82,13 +82,17 @@ class TestSamples:
 
     def test_sample_a_raises_its_danger_alert(self) -> None:
         alerts = extract(SAMPLE_A)["danger_alerts"]
-        assert [alert["rule_id"] for alert in alerts] == ["preg_high_bp_headache"]
+        ids = {alert["rule_id"] for alert in alerts}
+        assert "preg_high_bp_headache" in ids
+        assert "anc_high_bp" in ids
         assert alerts[0]["reviewed_by_clinician"] is False
-        assert alerts[0]["matched_fields"] == ["bp", "symptoms"]
+        assert "bp" in alerts[0]["matched_fields"]
 
     def test_sample_b_raises_its_danger_alert(self) -> None:
         alerts = extract(SAMPLE_B)["danger_alerts"]
-        assert [alert["rule_id"] for alert in alerts] == ["newborn_not_feeding_fever"]
+        ids = {alert["rule_id"] for alert in alerts}
+        assert "newborn_not_feeding_fever" in ids
+        assert "hbnc_not_feeding" in ids
         assert extract(SAMPLE_B)["meta"]["visit_kind"] == "newborn"
 
     def test_sample_b_reads_back_the_baby_age(self) -> None:

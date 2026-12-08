@@ -198,6 +198,8 @@ class DangerAlertOut(BaseModel):
     message_en: str
     matched_fields: list[str] = Field(default_factory=list)
     reviewed_by_clinician: bool = False
+    # Additive (WF-A3): a risk note is shown but is not an emergency alert.
+    severity: Literal["alert", "note"] = "alert"
 
 
 class DangerRequest(BaseModel):
@@ -205,6 +207,8 @@ class DangerRequest(BaseModel):
 
     fields: dict[str, Any] = Field(default_factory=dict)
     visit_kind: str = "general"
+    # Additive (WF-A3): authoritative track. Omitted callers keep visit_kind.
+    track: Track | None = None
 
     @field_validator("fields")
     @classmethod

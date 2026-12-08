@@ -83,15 +83,22 @@ class TestDangerRules:
         alerts = rules.evaluate_danger(
             {"bp": {"sys": 150, "dia": 100}, "symptoms": ["headache"]}, "antenatal"
         )
-        assert [alert.rule_id for alert in alerts] == ["preg_high_bp_headache"]
-        assert alerts[0].matched_fields == ("bp", "symptoms")
-        assert alerts[0].reviewed_by_clinician is False
+        ids = {alert.rule_id for alert in alerts}
+        assert "preg_high_bp_headache" in ids
+        assert "anc_high_bp" in ids
+        combined = next(
+            alert for alert in alerts if alert.rule_id == "preg_high_bp_headache"
+        )
+        assert combined.matched_fields == ("bp", "symptoms")
+        assert combined.reviewed_by_clinician is False
 
     def test_sample_b_fires_not_feeding_with_fever(self) -> None:
         alerts = rules.evaluate_danger(
             {"baby_age_days": 10, "symptoms": ["not_feeding", "fever"]}, "newborn"
         )
-        assert [alert.rule_id for alert in alerts] == ["newborn_not_feeding_fever"]
+        ids = {alert.rule_id for alert in alerts}
+        assert "newborn_not_feeding_fever" in ids
+        assert "hbnc_not_feeding" in ids
 
     def test_sample_c_fires_nothing(self) -> None:
         alerts = rules.evaluate_danger(
@@ -99,21 +106,25 @@ class TestDangerRules:
         )
         assert alerts == []
 
-    def test_high_bp_alone_is_not_enough_for_the_combined_rule(self) -> None:
+    def test_high_bp_alone_is_not_the_combined_rule_but_is_still_an_alert(self) -> None:
         alerts = rules.evaluate_danger({"bp": {"sys": 150, "dia": 100}}, "antenatal")
-        assert alerts == []
+        ids = {alert.rule_id for alert in alerts}
+        assert "preg_high_bp_headache" not in ids
+        assert "anc_high_bp" in ids
 
     def test_normal_bp_with_headache_is_not_the_combined_rule(self) -> None:
         alerts = rules.evaluate_danger(
             {"bp": {"sys": 120, "dia": 80}, "symptoms": ["headache"]}, "antenatal"
         )
-        assert alerts == []
+        ids = {alert.rule_id for alert in alerts}
+        assert "preg_high_bp_headache" not in ids
+        assert ids == {"anc_severe_headache"}
 
     def test_diastolic_threshold_alone_is_enough(self) -> None:
         alerts = rules.evaluate_danger(
             {"bp": {"sys": 130, "dia": 90}, "symptoms": ["headache"]}, "antenatal"
         )
-        assert [alert.rule_id for alert in alerts] == ["preg_high_bp_headache"]
+        assert "preg_high_bp_headache" in {alert.rule_id for alert in alerts}
 
     def test_bleeding_fires_only_in_antenatal_context(self) -> None:
         fields = {"symptoms": ["bleeding"]}

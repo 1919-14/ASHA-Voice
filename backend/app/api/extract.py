@@ -487,6 +487,7 @@ def extract_response(
     alerts = evaluate_danger(
         {name: candidate.value for name, candidate in candidates.items()},
         extraction.visit_kind,
+        decision.track,
     )
 
     return ExtractResponse(

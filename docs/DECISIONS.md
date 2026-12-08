@@ -328,3 +328,11 @@ during the build.
 - **Limits:** it is a demo-scale matcher, not a patient registry; spelling variants that normalisation does not cover remain separate people. The deadline is an operational reminder, not a clinical follow-up order.
 - **Tests:** `frontend/src/lib/tracker.test.ts`, `frontend/src/lib/dates.test.ts`, `frontend/src/screens/Tracker.test.tsx`, `frontend/src/screens/Review.test.tsx`, `frontend/src/state/visitMachine.test.ts`; the semantics are in `docs/CONTRACT.md`.
 
+## D-041: Danger rules are track-scoped assumptions, never diagnoses (WF-A3)
+- **Decision:** every rule in `backend/app/rules/danger_rules.json` carries `track` (`ANC`, `HBNC`, `GENERAL`), `reviewed_by_clinician: false`, and an explicit rule id. `/api/extract` evaluates with the router's chosen track; `/api/danger` accepts an authoritative `track` for corrected values. A rule only sees fields from its own track, so the mother's BP cannot fire a newborn rule and a newborn temperature cannot fire an ANC rule.
+- **Thresholds:** ANC BP ≥140/90, Hb <7.0 g/dL, bleeding, severe headache, blurred vision, and high BP with swelling. HBNC temperature >37.5°C or <35.8°C (99.5°F / 96.5°F), breathing ≥60/min, not feeding, cord pus or redness, and birth weight <2.5 kg as a **risk note** (`severity: "note"`). GENERAL cough ≥14 days, BP ≥140/90, sugar >200.
+- **Sources:** none used for these numeric cut-offs. They are illustrative, unreviewed assumptions drawn from the existing demo rule set, not a validated clinical protocol. A clinician must review them before any real use; wording is always “possible danger sign, consider referral as per protocol”.
+- **Why duplicates are allowed:** a combined rule (high BP with headache) and the individual rules can both match. That is honest: two signs are present. The UI can group them, but the API must not hide a rule just because another one also fired.
+- **Limits:** no diagnosis, no severity triage beyond `alert`/`note`, no guarantee that 108 is available, and no official-programme claim.
+- **Tests:** `backend/tests/test_danger_tracks.py` covers below/at/above for every numeric boundary, wrong-track non-firing, the low-birth-weight note, and unreviewed alerts; existing danger/API tests were updated for the now-scoped duplicate alerts.
+
