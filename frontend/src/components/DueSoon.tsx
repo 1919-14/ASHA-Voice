@@ -95,7 +95,9 @@ const GROUP_ORDER: DueBucket[] = ["overdue", "today", "soon", "later", "not_due"
 function dayLabel(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
   if (!year || !month || !day) return iso;
-  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+  // The ASHA workflow is India-first; pin the locale so the two-day window is
+  // rendered the same way on every test machine and in every browser.
+  return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
   });
