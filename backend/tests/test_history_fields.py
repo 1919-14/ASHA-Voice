@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+
 from app.api.extract import extract_response
 from app.schemas import ExtractRequest
 
@@ -76,6 +78,39 @@ def test_a_transplant_is_a_procedure() -> None:
 def test_a_vague_dawa_is_not_a_medication() -> None:
     response = _run("unhe dawa chal rahi hai")
     assert _by_name(response, "medications") is None
+
+
+@pytest.mark.parametrize(
+    ("transcript", "expected_name", "expected_word"),
+    [
+        # No punctuation at all, as an ASR engine often returns it.
+        ("mujhe thyroid hai aur mera naam sunita hai", "sunita", "thyroid"),
+        # A misspelling the speech engine actually produced.
+        ("mujhe heart desease hai aur mera naam sunita hai", "sunita", "heart_disease"),
+        # Devanagari script.
+        ("मुझे थायरॉइड है और मेरा नाम सुनीता है", "sunita", "thyroid"),
+        # A condition plus the medicine for it.
+        ("mujhe thyroid hai aur levothyroxine chal rahi hai", None, "thyroid"),
+    ],
+)
+def test_history_variants(
+    transcript: str, expected_name: str | None, expected_word: str
+) -> None:
+    response = _run(transcript)
+
+    if expected_name is not None:
+        name = _by_name(response, "name")
+        assert name is not None
+        assert str(name.value).lower() == expected_name.lower()
+
+    conditions = _by_name(response, "conditions")
+    assert conditions is not None
+    assert expected_word in conditions.value
+
+
+def test_a_negated_condition_is_not_reported() -> None:
+    response = _run("mujhe malaria nahi hai")
+    assert _by_name(response, "conditions") is None
 
 
 def test_no_procedure_is_reported_when_none_was_said() -> None:

@@ -432,6 +432,26 @@ def _cured_conditions(text: str) -> tuple[str, ...]:
 CONDITION_READINGS = frozenset({"diabetes", "hypertension"})
 
 
+# "mujhe malaria nahi hai" states the absence of a condition. The cure phrases are
+# about a condition that was there and is gone; this is one that was never claimed.
+NEGATED_AFTER_RE = re.compile(
+    r"\s*(?:nahi|nahin|नहीं)\s*(?:hai|hain|है|हैं)?(?:\s|$|[,.;।])",
+    re.IGNORECASE,
+)
+
+
+def _stated_condition(code: str, pattern: str, text: str) -> bool:
+    """One mention that is not negated and is not that condition's own reading."""
+    for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+        tail = text[match.end() :]
+        if NEGATED_AFTER_RE.match(tail):
+            continue
+        if code in CONDITION_READINGS and re.match(r"\s*(?:hai\s*)?\d", tail):
+            continue
+        return True
+    return False
+
+
 def _conditions(text: str) -> FieldCandidate | None:
     """Conditions the patient is said to have, not the values measured for them.
 
@@ -445,16 +465,9 @@ def _conditions(text: str) -> FieldCandidate | None:
     for code, pattern in CONDITION_PATTERNS.items():
         if code in cured:
             continue
-        if code not in CONDITION_READINGS:
-            if re.search(pattern, text, flags=re.IGNORECASE):
-                found.append(code)
-            continue
         # One mention without a value is enough: "unhe sugar aur bp hai" counts
         # even when the next sentence says "unki sugar 250 hai".
-        if any(
-            not re.match(r"\s*(?:hai\s*)?\d", text[match.end() :])
-            for match in re.finditer(pattern, text, flags=re.IGNORECASE)
-        ):
+        if _stated_condition(code, pattern, text):
             found.append(code)
     if not found:
         return None
