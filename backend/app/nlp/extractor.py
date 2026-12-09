@@ -405,19 +405,35 @@ def _cured_conditions(text: str) -> tuple[str, ...]:
     return tuple(sorted(cured))
 
 
+# Conditions whose spoken number is a reading of that same condition. Only these
+# are suppressed by a following value: "sugar 250" is the diabetes reading, but
+# "mujhe thyroid hai 12.5" is a thyroid patient with a value, not a reading shape.
+CONDITION_READINGS = frozenset({"diabetes", "hypertension"})
+
+
 def _conditions(text: str) -> FieldCandidate | None:
     """Conditions the patient is said to have, not the values measured for them.
 
-    A keyword followed by a number is a reading ("sugar 250", "bp 180/100"), not a
-    condition; that is the only distinction this needs. A patient with diabetes
-    and hypertension simply says "unhe sugar aur bp hai".
+    A sugar or BP word followed by a number is a reading ("sugar 250", "bp
+    180/100") and those conditions keep their own measurement field, so the word is
+    not also reported as a condition. Every other condition survives a following
+    number: a thyroid patient saying "thyroid hai 12.5" still has thyroid disease.
     """
     cured = set(_cured_conditions(text))
     found: list[str] = []
     for code, pattern in CONDITION_PATTERNS.items():
         if code in cured:
             continue
-        if re.search(pattern + r"(?!\s*(?:hai\s*)?\d)", text):
+        if code not in CONDITION_READINGS:
+            if re.search(pattern, text):
+                found.append(code)
+            continue
+        # One mention without a value is enough: "unhe sugar aur bp hai" counts
+        # even when the next sentence says "unki sugar 250 hai".
+        if any(
+            not re.match(r"\s*(?:hai\s*)?\d", text[match.end() :])
+            for match in re.finditer(pattern, text)
+        ):
             found.append(code)
     if not found:
         return None
