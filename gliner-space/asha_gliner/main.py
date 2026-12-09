@@ -90,6 +90,8 @@ class HealthOut(BaseModel):
     revision: str | None
     model_loaded: bool
     load_seconds: float | None
+    max_rss_mb: float | None = None
+    threads: int | None = None
     error: str | None
 
 
@@ -102,10 +104,28 @@ def require_key(x_api_key: str | None = Header(default=None)) -> None:
         raise HTTPException(status_code=401, detail="invalid key")
 
 
+# CPU Basic has two vCPUs. Letting torch grab every core just makes the web
+# server compete with inference, so the thread count is explicit and reported.
+THREADS = int(os.getenv("GLINER_THREADS", "2"))
+
+
+def _max_rss_mb() -> float | None:
+    """Peak RSS in MB, so the bench reports memory instead of guessing it."""
+    try:
+        import resource
+
+        return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+    except Exception:  # noqa: BLE001 - not available off Linux
+        return None
+
+
 def load_model() -> None:
     """Load the pinned checkpoint once. Failures stay visible in /health."""
     started = time.perf_counter()
     try:
+        import torch
+
+        torch.set_num_threads(THREADS)
         from gliner2 import AutoExtractor
 
         kwargs: dict[str, Any] = {"map_location": "cpu"}
@@ -156,6 +176,8 @@ def health() -> HealthOut:
         revision=MODEL_REVISION,
         model_loaded=_state["model"] is not None,
         load_seconds=_state["load_seconds"],
+        max_rss_mb=_max_rss_mb(),
+        threads=THREADS,
         error=_state["error"],
     )
 
