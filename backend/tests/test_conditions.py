@@ -45,6 +45,20 @@ def test_sugar_and_conditions_are_extracted_from_the_reported_sentence() -> None
     assert _by_name(response, "name").value == "Sunita"
 
 
+def test_a_condition_before_a_number_is_still_a_condition() -> None:
+    """"mujhe thyroid hai 12.5": the value belongs to thyroid, not to a non-condition."""
+    response = _run("mujhe thyroid hai 12.5 aur mujhe sugar hai 205")
+    conditions = _by_name(response, "conditions").value
+    assert conditions == ["thyroid"]
+    assert _by_name(response, "blood_sugar").value == 205
+
+
+def test_a_reading_without_a_condition_word_is_not_a_condition() -> None:
+    response = _run("sugar 250 hai")
+    assert _by_name(response, "blood_sugar").value == 250
+    assert "conditions" not in [field.name for field in response.fields]
+
+
 def test_sugar_is_never_taken_as_the_patient_name() -> None:
     response = _run("sugar 250 hai")
     names = [field.name for field in response.fields]
