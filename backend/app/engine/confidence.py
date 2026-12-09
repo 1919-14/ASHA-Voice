@@ -64,6 +64,30 @@ def display_value(name: str, value: Any) -> str:
         return f"{value}°F"
     if name in {"symptoms", "vaccines_given"}:
         return ", ".join(str(code) for code in value)
+    if name == "procedures":
+        labels = {
+            "angioplasty": "Angioplasty",
+            "bypass": "Bypass",
+            "stent": "Stent",
+            "dialysis": "Dialysis",
+            "cesarean": "C-section",
+            "hysterectomy": "Hysterectomy",
+            "transplant": "Transplant",
+            "surgery": "Operation",
+        }
+        return ", ".join(labels.get(str(code), str(code)) for code in value)
+    if name == "medications":
+        labels = {
+            "metformin": "Metformin",
+            "insulin": "Insulin",
+            "amlodipine": "Amlodipine",
+            "atenolol": "Atenolol",
+            "levothyroxine": "Thyroxine",
+            "iron_folic": "Iron tablet",
+            "aspirin": "Aspirin",
+            "statin": "Statin",
+        }
+        return ", ".join(labels.get(str(code), str(code)) for code in value)
     if name == "conditions":
         labels = {
             "diabetes": "Sugar",

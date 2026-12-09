@@ -3,6 +3,22 @@
   "_note": "Workflow field metadata: ranges, read-back templates and harm weights. Clinical values are illustrative and unreviewed.",
   "reviewed_by_clinician": false,
   "fields": {
+    "procedures": {
+      "label_en": "Procedures",
+      "label_hinglish": "Operation / procedure",
+      "kind": "list",
+      "prompt_en": "Were the procedures {display}?",
+      "prompt_hinglish": "{display} hua tha, sahi hai?",
+      "harm_weight": 1.5
+    },
+    "medications": {
+      "label_en": "Medicines",
+      "label_hinglish": "Dawa",
+      "kind": "list",
+      "prompt_en": "Are the medicines {display}?",
+      "prompt_hinglish": "{display} dawa chal rahi hai, sahi hai?",
+      "harm_weight": 1.5
+    },
     "guardian_name": {
       "label_en": "Guardian",
       "label_hinglish": "Guardian",
