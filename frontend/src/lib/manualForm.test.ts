@@ -64,6 +64,31 @@ describe("manual form fields", () => {
     expect(draft.selected.conditions).toEqual(["diabetes"]);
   });
 
+  it("keeps procedures and medicines in the form and prefills them", () => {
+    const names = manualFieldsFor("general").map((entry) => entry.name);
+    expect(names).toContain("procedures");
+    expect(names).toContain("medications");
+
+    const draft = initialManualDraft(
+      [
+        {
+          field: field("procedures", ["angioplasty"]),
+          value: ["angioplasty"],
+          display: "Angioplasty",
+        },
+        {
+          field: field("medications", ["metformin", "insulin"]),
+          value: ["metformin", "insulin"],
+          display: "Metformin, Insulin",
+        },
+      ],
+      [],
+    );
+
+    expect(draft.selected.procedures).toEqual(["angioplasty"]);
+    expect(draft.selected.medications).toEqual(["metformin", "insulin"]);
+  });
+
   it("parses typed values and rejects invalid numbers and dates", () => {
     const fields = manualFieldsFor("antenatal");
     const valid = parseManualDraft(
