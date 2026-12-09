@@ -53,7 +53,7 @@ HfApi().upload_folder(repo_id='vssksn/asha-voice', folder_path='build/space',
 Measured against the live URL, not locally:
 
 ```
-GET  /api/health  200  {"status":"ok","version":"0.2.2"}
+GET  /api/health  200  {"status":"ok","version":"0.3.0"}
 GET  /            200  contains "ASHA-Voice"
 GET  /assets/index-*.css  200
 POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
@@ -71,7 +71,7 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The current live deployment is `finale` at commit `7387942`, version **0.2.2**.
+fever. The current live deployment is `finale` at commit `674077e`, version **0.3.0**.
 The served CSS contains the mobile install-dialog fix, local audio queue styles, the
 login language switch and the new A-pulse brand. `/icon.svg`, `/icons/favicon.ico` and
 `/admin` all returned 200 in the deploy check.
@@ -87,10 +87,12 @@ be a 500/hang); the full local report is `docs/STRESS_TEST_REPORT.md`.
 ## Android APK
 
 - Latest download: <https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>
-- Release: `v1.0.0-demo`, title **ASHA-Voice demo APK 0.2.2**, built by Android APK run
-  `48140366592` from `finale`.
-- Size: 5,307,549 bytes. SHA-256:
-  `dadb64f2824119c68020bcd0eb4311a9c27da00db08ffab977a02c17ca48b4d0`.
+- Release: `apk-0.3.0`, title **ASHA-Voice demo APK 0.3.0**, built by Android APK run
+  `48392443330` from `finale` at `674077e`.
+- Size: 5,308,602 bytes. SHA-256:
+  `0b191bcb7422487b78ec8ec42dfdd49e8dfbd6d0a5fd90004dfa449282272680`.
+- The previous release `v1.0.0-demo` (0.2.2) is kept untouched; the new one is marked
+  latest, so the download URL above now serves 0.3.0.
 - The APK contains `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION`
   and `ACCESS_FINE_LOCATION`, and bundles the same `index-C8YAi5fC.css` as the Space.
 - It is a debug APK; Android asks for "install unknown apps" permission. It is not a
