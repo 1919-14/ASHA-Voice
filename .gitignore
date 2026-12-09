@@ -50,3 +50,6 @@ build/
 tools/benchmark/recordings/
 tools/benchmark/*.wav
 tools/benchmark/*.webm
+
+# local GLiNER service key, never commit
+.gliner_key

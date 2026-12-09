@@ -368,3 +368,11 @@ during the build.
 - **Why metadata only:** the owner needs adoption/activity signals, not clinical review. Selecting record payloads would turn a demo console into a second copy of patient data and break the local-only claim for RCH IDs and precise locations.
 - **Limits:** no password reset, MFA, role management or audit export yet; brute-force protection is left to the platform. The HF database is still ephemeral, so the account/event history resets with it.
 - **Tests:** `backend/tests/test_admin.py` (disabled without env, wrong credentials, worker token rejected, metadata-only response, logout isolation); `frontend/src/components/AdminApp.test.tsx`.
+
+## D-046: The second Space is the semantic tier, on the multilingual checkpoint
+- **Context:** widening history past BP and sugar needs a semantic extractor that reads Hinglish and Devanagari, and the app must keep working when that extractor is unavailable. A separate Space already existed but was a paused Gradio demo for an unrelated project.
+- **Decision:** repurpose that Space instead of creating a third one (creating a compute Space returns 402 without PRO). It is renamed `vssksn/intellicredit-openenv` -> `vssksn/asha-voice-gliner`, rebuilt as Docker + FastAPI on CPU Basic, and loaded with `fastino/gliner2.5-multi-v1` pinned at revision `7b005274e82da37dcf1f5fd9d6a2ef413c6a004c`. `X-API-Key` is required on `/warm` and `/extract`, torch threads are pinned to 2, there is one worker and an 8s inference budget.
+- **Why the multilingual checkpoint:** `gliner2.5-small-v1` and `gliner2.5-base-v1` are English-only, so they cannot read the transcripts this product receives. Going smaller would have been cheaper and useless.
+- **Why a separate Space:** model load is 16s and inference competes for the same two vCPUs as the web server. Keeping it out of the main Space means a slow extractor cannot delay a visit.
+- **Measurement:** warm p95 478ms wall (202ms server), 3 concurrent p95 1,189ms, load 16.3s, peak RSS 2,889MB. Both gate thresholds passed, so no quantization and no smaller model. Details in `docs/GLINER_BENCH.md`.
+- **Limits:** CPU Basic sleeps after 48h idle, so a keepalive is required. The endpoint is public but key-protected, and the backend strips phone and RCH-style digit runs before sending text. The key is held server-side and is never in the repo.
