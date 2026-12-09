@@ -23,13 +23,33 @@ Built by Team TALQ for the Scaler x Wispr Flow *India Runs on Voice* hackathon, 
 Both a and b raise a danger alert, c does not; only the amber fields are read back, and
 four is the hard cap on questions.
 
+### Semantic tier (optional, off by default)
+
+A second Hugging Face Space runs `fastino/gliner2.5-multi-v1` and proposes spans for
+conditions, procedures, medicines and the patient name. It runs in parallel with the
+rules, fills only fields the rules left empty, and a disagreement on one field is a
+conflict that goes to the optional model. Measured on CPU Basic: warm p95 478 ms, peak
+RSS 2.9 GB (`docs/GLINER_BENCH.md`).
+
+**It is disabled unless `GLINER_URL` and `GLINER_API_KEY` are set, because on the 50-case
+evaluation it did not improve accuracy and added about 437 ms per visit**
+(`docs/EVAL_HISTORY.md`). The tier is kept because the next eval set contains conditions
+outside the rule vocabulary, where it can show value. Until that measurement exists, no
+claim is made that it improves extraction.
+
 What works right now:
 
 - one command starts the stack: **no API keys and no external accounts**; create the app account and local PIN in the browser;
 - speech in, with the browser's own recogniser, plus typed input and three samples for
   every situation where the microphone is unavailable;
-- extraction into name, village, pregnancy months, blood pressure, weight, baby age and
-  symptoms, in Devanagari and romanised Hinglish;
+- extraction into name, village, pregnancy months, blood pressure, weight, baby age,
+  symptoms, known conditions, procedures and medicines, in Devanagari and romanised
+  Hinglish. The condition vocabulary is not limited to sugar and BP: malaria, typhoid, TB,
+  asthma, epilepsy, anaemia, kidney disease, arthritis, cancer, thyroid and heart disease
+  are all read, and a procedure such as an angioplasty or a transplant is kept as part of
+  the visit rather than discarded;
+- a patient who introduces herself (`mera naam Sunita hai`, `मेरा नाम … है`) is named, and
+  a condition she explicitly denies (`mujhe malaria nahi hai`) is not recorded;
 - a confidence status per field (green / check / wrong), shown as icon, word and colour;
 - the microphone stays open across pauses: every phrase is kept and the worker taps
   **Ho gaya / Done** when the thought is complete, so a mid-sentence pause never submits
