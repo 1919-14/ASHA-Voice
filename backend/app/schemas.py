@@ -48,6 +48,8 @@ FieldName = Literal[
     "weight_kg",
     "blood_sugar",
     "conditions",
+    "procedures",
+    "medications",
     "symptoms",
     "next_visit",
 ]

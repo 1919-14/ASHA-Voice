@@ -76,6 +76,8 @@
         "tt_dose",
         "symptoms",
         "conditions",
+        "procedures",
+        "medications",
         "next_visit",
         "visit_type"
       ]
@@ -140,6 +142,8 @@
         "vaccines_given",
         "symptoms",
         "conditions",
+        "procedures",
+        "medications",
         "next_visit",
         "visit_type"
       ]
@@ -189,6 +193,8 @@
         "referred_to",
         "symptoms",
         "conditions",
+        "procedures",
+        "medications",
         "next_visit",
         "visit_type"
       ]

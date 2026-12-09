@@ -466,6 +466,52 @@ def _conditions(text: str) -> FieldCandidate | None:
     )
 
 
+# Procedures the note can state. A code is what the patient said happened, with no
+# judgement about whether it helped.
+PROCEDURE_PATTERNS: dict[str, str] = {
+    "angioplasty": r"(?:angioplasty|enjio\s*plasty|एंजियोप्लास्टी)",
+    "bypass": r"(?:bypass|बाईपास)",
+    "stent": r"(?:stent|स्टेंट)",
+    "dialysis": r"(?:dialysis|डायलिसिस)",
+    "cesarean": r"(?:c[\s-]?section|cesarean|सिजेरियन)",
+    "hysterectomy": r"(?:hysterectomy|हिस्टेरेक्टॉमी)",
+    "transplant": r"(?:transplant|ट्रांसप्लांट)",
+    "surgery": r"(?:operation|surgery|ऑपरेशन|सर्जरी)",
+}
+
+# Medicines a patient says she takes. Named drugs only: "dawa chal rahi hai" with no
+# name is too vague to store as a medication, so it stays in the transcript alone.
+MEDICATION_PATTERNS: dict[str, str] = {
+    "metformin": r"(?:metformin|मेटफॉर्मिन)",
+    "insulin": r"(?:insulin|इंसुलिन)",
+    "amlodipine": r"(?:amlodipine|एम्लोडिपिन)",
+    "atenolol": r"(?:atenolol|एटेनोलोल)",
+    "levothyroxine": r"(?:levothyroxine|thyroxine|थायरॉक्सिन)",
+    "iron_folic": r"(?:\bifa\b|iron\s+(?:tablet|goli)|आयरन)",
+    "aspirin": r"(?:aspirin|एस्पिरिन)",
+    "statin": r"(?:statin|atorvastatin|स्टैटिन)",
+}
+
+
+def _history_list(
+    name: str, text: str, patterns: dict[str, str]
+) -> FieldCandidate | None:
+    """Sorted codes for a list-valued history field, or nothing said."""
+    found = [
+        code
+        for code, pattern in patterns.items()
+        if re.search(pattern, text, flags=re.IGNORECASE)
+    ]
+    if not found:
+        return None
+    return FieldCandidate(
+        name=name,
+        value=sorted(found),
+        span=(0, len(text)),
+        match_type="strict",
+    )
+
+
 def _weight(text: str) -> FieldCandidate | None:
     match = WEIGHT_RE.search(text)
     if match is None:
@@ -1235,6 +1281,8 @@ def extract(raw: str, today: date) -> Extraction:
     _add(candidates, weight)
     _add(candidates, _blood_sugar(text))
     _add(candidates, _conditions(text))
+    _add(candidates, _history_list("procedures", text, PROCEDURE_PATTERNS))
+    _add(candidates, _history_list("medications", text, MEDICATION_PATTERNS))
     _add(candidates, _symptoms(text))
     _add(candidates, _next_visit(text, today))
     # Config-driven measurements: adding a vital is a JSON edit, not a new branch
