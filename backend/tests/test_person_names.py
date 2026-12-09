@@ -70,8 +70,26 @@ CASES: list[tuple[str, str | None, dict[str, str | None] | None]] = [
     ("mere pati ka BP 140 by 90", None, {"head": None, "relation": "husband"}),
     ("mere pati ki BP", None, {"head": None, "relation": "husband"}),
     ("uski beti ko bukhar hai", None, {"head": None, "relation": "daughter"}),
+    # Self-introduction: "mera naam X hai". The lead must sit next to "naam", so a
+    # relative's name is never taken as the patient's.
+    ("mera naam sunita hai", "sunita", None),
+    ("mera naam sunita devi hai", "sunita devi", None),
+    ("hamara naam ramesh hai", "ramesh", None),
+    ("mera naam kya hai", None, None),
+    ("mera naam hai", None, None),
+    ("mere pati ka naam ramesh hai", None, {"head": None, "relation": "husband"}),
+    ("meri beti ka naam sunita hai", None, {"head": None, "relation": "daughter"}),
+    ("my name is sunita", "sunita", None),
+    ("मेरा नाम सुनीता है", "sunita", None),
+    (
+        "mujhe thyroid hai 12.5, aur mujhe sugar hai 205 aur mujhe heart desease "
+        "hai aur meri enjio plasty hui hai. aur mera naam sunita hai",
+        "sunita",
+        None,
+    ),
     # Greetings.
     ("namaste, sunita, aaj BP 120 by 80", "sunita", None),
+    ("namaste, mera naam sunita hai", "sunita", None),
     ("hello sunita", "sunita", None),
     ("namaste ji sunita", "sunita", None),
     ("namaste, sunita devi", "sunita devi", None),
