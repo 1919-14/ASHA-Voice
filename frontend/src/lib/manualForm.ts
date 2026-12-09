@@ -78,6 +78,28 @@ const CONDITIONS: ManualOption[] = [
   { value: "cancer", labelEn: "Cancer", labelHinglish: "Cancer" },
 ];
 
+const PROCEDURES: ManualOption[] = [
+  { value: "angioplasty", labelEn: "Angioplasty", labelHinglish: "Angioplasty" },
+  { value: "bypass", labelEn: "Bypass", labelHinglish: "Bypass" },
+  { value: "stent", labelEn: "Stent", labelHinglish: "Stent" },
+  { value: "dialysis", labelEn: "Dialysis", labelHinglish: "Dialysis" },
+  { value: "cesarean", labelEn: "C-section", labelHinglish: "C-section" },
+  { value: "hysterectomy", labelEn: "Hysterectomy", labelHinglish: "Hysterectomy" },
+  { value: "transplant", labelEn: "Transplant", labelHinglish: "Transplant" },
+  { value: "surgery", labelEn: "Operation", labelHinglish: "Operation" },
+];
+
+const MEDICATIONS: ManualOption[] = [
+  { value: "metformin", labelEn: "Metformin", labelHinglish: "Metformin" },
+  { value: "insulin", labelEn: "Insulin", labelHinglish: "Insulin" },
+  { value: "amlodipine", labelEn: "Amlodipine", labelHinglish: "Amlodipine" },
+  { value: "atenolol", labelEn: "Atenolol", labelHinglish: "Atenolol" },
+  { value: "levothyroxine", labelEn: "Thyroxine", labelHinglish: "Thyroxine" },
+  { value: "iron_folic", labelEn: "Iron tablet", labelHinglish: "Iron ki goli" },
+  { value: "aspirin", labelEn: "Aspirin", labelHinglish: "Aspirin" },
+  { value: "statin", labelEn: "Statin", labelHinglish: "Statin" },
+];
+
 const COMMON: ManualField[] = [
   { name: "name", labelEn: "Name", labelHinglish: "Naam", type: "text" },
   { name: "guardian_name", labelEn: "Guardian", labelHinglish: "Guardian", type: "text" },
@@ -160,6 +182,8 @@ const GENERAL: ManualField[] = [
 const SHARED_TAIL: ManualField[] = [
   { name: "symptoms", labelEn: "Symptoms", labelHinglish: "Lakshan", type: "multiselect", options: SYMPTOMS },
   { name: "conditions", labelEn: "Known conditions", labelHinglish: "Purani bimari", type: "multiselect", options: CONDITIONS },
+  { name: "procedures", labelEn: "Procedures", labelHinglish: "Operation / procedure", type: "multiselect", options: PROCEDURES },
+  { name: "medications", labelEn: "Medicines", labelHinglish: "Dawa", type: "multiselect", options: MEDICATIONS },
   { name: "next_visit", labelEn: "Next visit date", labelHinglish: "Agli visit ki tareekh", type: "date" },
 ];
 
@@ -211,7 +235,13 @@ export function initialManualDraft(
       if (bp.sys !== undefined && bp.dia !== undefined) text.bp = `${bp.sys}/${bp.dia}`;
       continue;
     }
-    if (name === "symptoms" || name === "conditions" || name === "vaccines_given") {
+    if (
+      name === "symptoms" ||
+      name === "conditions" ||
+      name === "procedures" ||
+      name === "medications" ||
+      name === "vaccines_given"
+    ) {
       const values = Array.isArray(entry.value)
         ? entry.value.map(String)
         : entry.display

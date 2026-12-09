@@ -938,6 +938,8 @@ const FIELD_LABELS: Record<string, { hinglish: string; en: string }> = {
   weight_kg: { hinglish: "Vajan (kilo)", en: "Weight (kg)" },
   blood_sugar: { hinglish: "Sugar", en: "Blood sugar" },
   conditions: { hinglish: "Purani bimari", en: "Known conditions" },
+  procedures: { hinglish: "Operation", en: "Procedures" },
+  medications: { hinglish: "Dawa", en: "Medicines" },
   baby_age_days: { hinglish: "Bachche ki umar (din)", en: "Baby age (days)" },
   symptoms: { hinglish: "Lakshan", en: "Symptoms" },
   next_visit: { hinglish: "Agli visit", en: "Next visit" },
