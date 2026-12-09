@@ -35,6 +35,17 @@ DEFAULT_STT_MODEL = "whisper-large-v3-turbo"
 DEFAULT_DAILY_LLM_CAP = 500
 DEFAULT_DAILY_STT_CAP = 200
 
+# Semantic proposal tier (GLiNER Space). Off unless a URL and key are set, so a
+# machine with no configuration behaves exactly as before.
+GLINER_ENABLED_ENV = "GLINER_ENABLED"
+GLINER_URL_ENV = "GLINER_URL"
+GLINER_API_KEY_ENV = "GLINER_API_KEY"
+GLINER_MODEL_ENV = "GLINER_MODEL"
+DEFAULT_GLINER_MODEL = "fastino/gliner2.5-multi-v1"
+GLINER_TIMEOUT_SECONDS = 8.0
+GLINER_FAILURES_TO_OPEN = 3
+GLINER_COOLDOWN_SECONDS = 60.0
+
 LLM_TIMEOUT_SECONDS = 6.0
 STT_TIMEOUT_SECONDS = 15.0
 MAX_TRANSCRIPT_CHARS = 1000
@@ -52,6 +63,25 @@ def ai_assist_on() -> bool:
 
 def llm_available() -> bool:
     return ai_assist_on() and bool(groq_api_key())
+
+
+def gliner_url() -> str:
+    return (os.environ.get(GLINER_URL_ENV) or "").strip().rstrip("/")
+
+
+def gliner_api_key() -> str:
+    return os.environ.get(GLINER_API_KEY_ENV, "").strip()
+
+
+def gliner_model() -> str:
+    return (os.environ.get(GLINER_MODEL_ENV) or DEFAULT_GLINER_MODEL).strip()
+
+
+def gliner_enabled() -> bool:
+    """`GLINER_ENABLED=off` stops outbound text even when a key is configured."""
+    if os.environ.get(GLINER_ENABLED_ENV, "on").strip().lower() == "off":
+        return False
+    return bool(gliner_url()) and bool(gliner_api_key())
 
 
 def groq_base_url() -> str:

@@ -24,7 +24,7 @@ from app.engine.rules import evaluate_danger, is_plausible
 from app.llm.limits import client_id, limits
 from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
-from app.nlp import field_specs, measurements
+from app.nlp import field_specs, gliner, measurements
 from app.nlp import router as track_router
 from app.nlp.extractor import FieldCandidate, extract
 from app.nlp.ngram import rescore
@@ -138,6 +138,11 @@ def extract_response(
     if hints is not None:
         extraction = _apply_hints(extraction, hints)
 
+    # GLNR: start the semantic proposal now and read it after scoring, so the HTTP
+    # call overlaps the rules instead of being added to them.
+    semantic = gliner.client()
+    pending = gliner.submit(semantic, best_text) if semantic.enabled() else None
+
     # WF-A1: route before scoring, so a pregnancy note can never be scored on
     # baby weight (or the reverse). Prior track is used only for a plausible same
     # patient; an explicit request hint is always honoured.
@@ -201,6 +206,25 @@ def extract_response(
         return rows
 
     scored = score_all(candidates)
+
+    # GLNR: a proposal only fills a field the rules left empty, and never a field
+    # the chosen track does not carry. A timeout, an open circuit or a dead Space
+    # leaves the rules result exactly as it was.
+    gliner_status = "disabled"
+    if pending is not None:
+        proposal = gliner.resolve(pending, semantic.timeout + 1.0)
+        gliner_status = proposal.status
+        added = False
+        if proposal.status == "ok":
+            for field_name, proposal_candidate in proposal.candidates.items():
+                if field_name in allowed and field_name not in candidates:
+                    candidates[field_name] = proposal_candidate
+                    added = True
+        if added:
+            tiers_used.append("gliner")
+            if engine == "rules":
+                engine = "rules+gliner"
+            scored = score_all(candidates)
 
     # NLP-4: the tagger is a recovery tier, not a parallel extractor. It runs only
     # for a missing required field, and only when its span resolves to a lexicon
@@ -578,6 +602,7 @@ def extract_response(
             open_issues_resolved=list(open_result.resolved),
             tiers_used=tiers_used,
             llm_called=llm_called,
+            gliner_status=gliner_status,
         ),
     )
 

@@ -305,6 +305,10 @@ class MetaOut(BaseModel):
     # Additive (NLP-4): which tiers ran, and whether a third party was called.
     tiers_used: list[str] = Field(default_factory=list)
     llm_called: bool = False
+    # Additive (GLNR): what the semantic tier did. `disabled` without a URL and
+    # key, `ok` when it proposed, and `timeout`/`circuit_open`/`error` when the
+    # visit was answered by rules alone.
+    gliner_status: str = "disabled"
     # Additive (OPEN-1): episodic illnesses still open after this note, and the
     # ones the note says are over. The client stores the active list and sends
     # it back as `prior.open_issues`.
