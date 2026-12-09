@@ -57,6 +57,8 @@ class TestResponseShape:
             "needs_readback",
             # Additive (POL-1): calibrated probability, null when no mapping.
             "prob_correct",
+            # Additive (ARB): which engine decided the value.
+            "decided_by",
         }
 
     def test_meta(self) -> None:
