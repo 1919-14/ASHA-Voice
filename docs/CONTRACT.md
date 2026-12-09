@@ -583,3 +583,24 @@ running app reports **`0.2.2`** for the workflow release (patients/tracker, regi
 summary, milestones, failed-note tray, limited offline fallback, local audio queue, login language choice, blurred install modal, Android microphone/location permissions).
 This note is additive;
 the supplied section above remains byte-identical.
+
+## Additive fields in 0.3.0
+
+Three additions, all optional for an existing client:
+
+| Field | Where | Meaning |
+|---|---|---|
+| `conditions` | `fields[]` | Now covers `thyroid`, `heart_disease`, `heart_attack`, `stroke`, `malaria`, `typhoid`, `tuberculosis`, `asthma`, `epilepsy`, `anemia`, `ckd`, `arthritis`, `cancer` as well as `diabetes` and `hypertension`. Matching is case-insensitive and a denied condition (`nahi hai`) is not reported. |
+| `procedures`, `medications` | `fields[]` | List fields in the same shape as `conditions`. Named medicines only; a vague `dawa chal rahi hai` is not stored. |
+| `decided_by` | each `fields[]` entry | `rules`, `gliner` or `llm`. Tells the client which engine decided that value; older clients ignore it. |
+
+`meta` gains `gliner_status` (`disabled` / `ok` / `timeout` / `error` /
+`circuit_open` / `invalid_output`) and `gliner_conflicts` (count of slots where the
+rules and the semantic tier disagreed). Both are always present. The semantic tier is
+off unless `GLINER_URL` and `GLINER_API_KEY` are configured, so a keyless deployment
+reports `disabled` and behaves exactly as before.
+
+A conflict is resolved per slot: the optional model's value is accepted for that
+field, and no further semantic rule check runs. One non-semantic guard remains — a
+value outside the field's own range is refused rather than clamped, because storing
+an impossible reading is worse than a read-back.

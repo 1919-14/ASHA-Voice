@@ -425,3 +425,28 @@ activity, never transcripts, names, locations or RCH IDs.
 - Temperature unit inference is bounded: a unitless value is read as Fahrenheit only
   inside 90-111 and as Celsius only inside 32-44 (the configured range). An explicit
   unit always wins but is still range-checked, so an impossible value is red.
+
+## 11. Semantic proposal tier (0.3.0, optional)
+
+```
+rules ─┐
+       ├─→ canonicalise (one code table) ─→ per-slot diff ─→ conflict? ─→ LLM arbitration
+GLiNER ┘                                                      │
+                                                              └─ no conflict: rules win,
+                                                                 proposal fills empty fields only
+```
+
+- The GLiNER call is started before extraction and read after scoring, so its HTTP time
+  overlaps the rules instead of adding to them.
+- Both sides canonicalise onto the same pattern table (`CONDITION_PATTERNS`,
+  `PROCEDURE_PATTERNS`, `MEDICATION_PATTERNS`). A conflict is therefore a real
+  disagreement about a slot, not a wording difference.
+- A proposal only fills a field the rules left empty and the chosen track carries; it can
+  never overwrite a rule value, except through arbitration.
+- Arbitration calls the existing LLM path. Its answer is accepted for that slot, with a
+  type/range guard, and `decided_by` records the decision.
+- Every failure mode is a status, not an exception: `timeout`, `error`, `circuit_open`
+  (three consecutive failures opens it for 60 s). The rules result is returned in all of
+  them, which is why the visit never waits on this tier.
+- Long digit runs (phone numbers, RCH-style IDs) are stripped before any text leaves the
+  backend.
