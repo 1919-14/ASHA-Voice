@@ -26,7 +26,7 @@ from app.llm.merge import merge_candidates
 from app.llm.runtime import get_llm
 from app.nlp import field_specs, gliner, measurements
 from app.nlp import router as track_router
-from app.nlp.extractor import FieldCandidate, extract
+from app.nlp.extractor import FieldCandidate, extract, negated_conditions
 from app.nlp.ngram import rescore
 from app.schemas import (
     ExtractRequest,
@@ -270,9 +270,23 @@ def extract_response(
         gliner_status = proposal.status
         added = False
         if proposal.status == "ok":
+            denied = negated_conditions(extraction.normalized.text)
             for field_name, proposal_candidate in proposal.candidates.items():
                 if field_name not in allowed:
                     continue
+                # The Space reads spans, not negation, so a denied condition must
+                # not come back through a proposal.
+                if field_name == "conditions" and denied:
+                    proposal_candidate = replace(
+                        proposal_candidate,
+                        value=[
+                            code
+                            for code in proposal_candidate.value
+                            if str(code) not in denied
+                        ],
+                    )
+                    if not proposal_candidate.value:
+                        continue
                 current = candidates.get(field_name)
                 if current is None:
                     candidates[field_name] = proposal_candidate

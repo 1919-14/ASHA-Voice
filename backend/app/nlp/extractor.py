@@ -393,7 +393,7 @@ CONDITION_PATTERNS: dict[str, str] = {
     "malaria": r"(?:malaria|malariya|मलेरिया)",
     "typhoid": r"(?:typhoid|टाइफाइड)",
     "tuberculosis": r"(?:\btb\b|tuberculosis|क्षय\s*रोग|टीबी)",
-    "asthma": r"(?:asthma|दमा|अस्थमा)",
+    "asthma": r"(?:asthma|dama|दमा|अस्थमा)",
     "epilepsy": r"(?:epilepsy|mirgi|मिर्गी)",
     # The normaliser rewrites "khoon" to "bleeding", so both forms are matched.
     "anemia": r"(?:anemia|anaemia|(?:khoon|bleeding)\s+ki\s+kami|खून\s+की\s+कमी)",
@@ -438,6 +438,22 @@ NEGATED_AFTER_RE = re.compile(
     r"\s*(?:nahi|nahin|नहीं)\s*(?:hai|hain|है|हैं)?(?:\s|$|[,.;।])",
     re.IGNORECASE,
 )
+
+
+def negated_conditions(text: str) -> frozenset[str]:
+    """Conditions the note denies everywhere it mentions them.
+
+    Used to keep a semantic proposal from re-adding "malaria" to a note that
+    says "mujhe malaria nahi hai": the Space reads spans, not negation.
+    """
+    denied: list[str] = []
+    for code, pattern in CONDITION_PATTERNS.items():
+        mentions = list(re.finditer(pattern, text, flags=re.IGNORECASE))
+        if mentions and all(
+            NEGATED_AFTER_RE.match(text[mention.end() :]) for mention in mentions
+        ):
+            denied.append(code)
+    return frozenset(denied)
 
 
 def _stated_condition(code: str, pattern: str, text: str) -> bool:

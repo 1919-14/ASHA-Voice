@@ -1,0 +1,549 @@
+[
+  {
+    "text": "mujhe thyroid hai 12.5 aur sugar 205 hai",
+    "gold": {
+      "conditions": [
+        "thyroid"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "meri enjio plasty hui hai aur mera naam sunita hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "angioplasty"
+      ],
+      "medications": [],
+      "name": "sunita"
+    }
+  },
+  {
+    "text": "unhe malaria aur asthma hai",
+    "gold": {
+      "conditions": [
+        "asthma",
+        "malaria"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe heart desease hai",
+    "gold": {
+      "conditions": [
+        "heart_disease"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "meri kidney kharab hai",
+    "gold": {
+      "conditions": [
+        "ckd"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe TB hai aur gathiya hai",
+    "gold": {
+      "conditions": [
+        "arthritis",
+        "tuberculosis"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "khoon ki kami hai",
+    "gold": {
+      "conditions": [
+        "anemia"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mummy ko cancer hai",
+    "gold": {
+      "conditions": [
+        "cancer"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "use mirgi hai",
+    "gold": {
+      "conditions": [
+        "epilepsy"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe typhoid hai",
+    "gold": {
+      "conditions": [
+        "typhoid"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "meri heart transplant hui hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "transplant"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe dialysis chal rahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "dialysis"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mera c-section hua tha",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "cesarean"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe metformin aur insulin chal rahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [
+        "insulin",
+        "metformin"
+      ],
+      "name": null
+    }
+  },
+  {
+    "text": "mera naam sunita devi hai aur thyroid hai",
+    "gold": {
+      "conditions": [
+        "thyroid"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": "sunita devi"
+    }
+  },
+  {
+    "text": "mujhe dama hai",
+    "gold": {
+      "conditions": [
+        "asthma"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe bypass hua hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "bypass"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "meri stent lagi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "stent"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe aspirin aur statin chal rahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [
+        "aspirin",
+        "statin"
+      ],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe heart attack aaya tha pehle",
+    "gold": {
+      "conditions": [
+        "heart_attack"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe anemia hai",
+    "gold": {
+      "conditions": [
+        "anemia"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mera operation hua tha",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "surgery"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe levothyroxine chal rahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [
+        "levothyroxine"
+      ],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe lakwa hua tha",
+    "gold": {
+      "conditions": [
+        "stroke"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe kidney ka problem hai",
+    "gold": {
+      "conditions": [
+        "ckd"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe BP ki dawa chalti hai",
+    "gold": {
+      "conditions": [
+        "hypertension"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "मुझे थायरॉइड है और मेरा नाम सुनीता है",
+    "gold": {
+      "conditions": [
+        "thyroid"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": "sunita"
+    }
+  },
+  {
+    "text": "मुझे मलेरिया है",
+    "gold": {
+      "conditions": [
+        "malaria"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "उन्हें दमा और टीबी है",
+    "gold": {
+      "conditions": [
+        "asthma",
+        "tuberculosis"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "उन्हें एंजियोप्लास्टी हुई है",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "angioplasty"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mera naam sunita hai aur mujhe malaria nahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": "sunita"
+    }
+  },
+  {
+    "text": "unhe sugar aur bp hai unki sugar 250 hai",
+    "gold": {
+      "conditions": [
+        "diabetes",
+        "hypertension"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe sugar hai aur BP bhi hai",
+    "gold": {
+      "conditions": [
+        "diabetes",
+        "hypertension"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe thyroid hai aur levothyroxine chal rahi hai",
+    "gold": {
+      "conditions": [
+        "thyroid"
+      ],
+      "procedures": [],
+      "medications": [
+        "levothyroxine"
+      ],
+      "name": null
+    }
+  },
+  {
+    "text": "sunita ko malaria aur dama hai",
+    "gold": {
+      "conditions": [
+        "asthma",
+        "malaria"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": "sunita"
+    }
+  },
+  {
+    "text": "ramesh bhai ki wife ko TB hai",
+    "gold": {
+      "conditions": [
+        "tuberculosis"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe gathiya aur kidney ki bimari hai",
+    "gold": {
+      "conditions": [
+        "arthritis",
+        "ckd"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "meri stent aur bypass hua hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [
+        "bypass",
+        "stent"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "use insulin aur metformin chal rahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [
+        "insulin",
+        "metformin"
+      ],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe dil ki bimari hai aur enjio plasty hui hai",
+    "gold": {
+      "conditions": [
+        "heart_disease"
+      ],
+      "procedures": [
+        "angioplasty"
+      ],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "sunita ka BP 120 by 80 hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": "sunita"
+    }
+  },
+  {
+    "text": "aaj BP 120 by 80 hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "sugar 250 hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe thoda dard hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe dawa chal rahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "gaon Rampur me rehta hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mera naam kya hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "hamare bachche ka teeka hua hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "unhe ab sugar nahi hai",
+    "gold": {
+      "conditions": [],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  },
+  {
+    "text": "mujhe thyroid hai aur BP bhi hai aur gathiya hai",
+    "gold": {
+      "conditions": [
+        "arthritis",
+        "hypertension",
+        "thyroid"
+      ],
+      "procedures": [],
+      "medications": [],
+      "name": null
+    }
+  }
+]
