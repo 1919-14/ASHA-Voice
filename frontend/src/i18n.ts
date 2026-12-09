@@ -977,6 +977,16 @@ const CONDITION_LABELS: Record<string, { hinglish: string; en: string }> = {
   thyroid: { hinglish: "Thyroid", en: "Thyroid" },
   stroke: { hinglish: "Lakwa", en: "Stroke" },
   heart_attack: { hinglish: "Dil ka daura", en: "Heart attack" },
+  heart_disease: { hinglish: "Dil ki bimari", en: "Heart disease" },
+  malaria: { hinglish: "Malaria", en: "Malaria" },
+  typhoid: { hinglish: "Typhoid", en: "Typhoid" },
+  tuberculosis: { hinglish: "TB", en: "Tuberculosis" },
+  asthma: { hinglish: "Dama", en: "Asthma" },
+  epilepsy: { hinglish: "Mirgi", en: "Epilepsy" },
+  anemia: { hinglish: "Khoon ki kami", en: "Anemia" },
+  ckd: { hinglish: "Kidney ki bimari", en: "Kidney disease" },
+  arthritis: { hinglish: "Gathiya", en: "Arthritis" },
+  cancer: { hinglish: "Cancer", en: "Cancer" },
 };
 
 /** Human name for a chronic condition code. Unknown codes stay visible. */

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+
 from app.api.extract import extract_response
 from app.schemas import ExtractRequest
 
@@ -43,6 +45,34 @@ def test_sugar_and_conditions_are_extracted_from_the_reported_sentence() -> None
     assert sugar.status == "green"
     assert _by_name(response, "conditions").value == ["diabetes", "hypertension"]
     assert _by_name(response, "name").value == "Sunita"
+
+
+@pytest.mark.parametrize(
+    ("transcript", "expected"),
+    [
+        ("mujhe malaria hai", ["malaria"]),
+        ("unhe typhoid aur TB hai", ["tuberculosis", "typhoid"]),
+        ("mujhe heart desease hai", ["heart_disease"]),
+        ("unhe dil ki bimari hai", ["heart_disease"]),
+        ("meri kidney kharab hai", ["ckd"]),
+        ("use asthma hai", ["asthma"]),
+        ("unhe mirgi hai", ["epilepsy"]),
+        ("khoon ki kami hai", ["anemia"]),
+        ("unhe gathiya hai", ["arthritis"]),
+        ("mummy ko cancer hai", ["cancer"]),
+        ("थायरॉइड और दमा है", ["asthma", "thyroid"]),
+    ],
+)
+def test_widened_condition_vocabulary(
+    transcript: str, expected: list[str]
+) -> None:
+    response = _run(transcript)
+    assert _by_name(response, "conditions").value == expected
+
+
+def test_text_without_a_condition_reports_none() -> None:
+    response = _run("sunita ko thoda dard hai")
+    assert "conditions" not in [field.name for field in response.fields]
 
 
 def test_a_condition_before_a_number_is_still_a_condition() -> None:
