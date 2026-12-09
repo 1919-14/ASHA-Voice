@@ -1,0 +1,23 @@
+name: keepalive
+
+# CPU Basic Spaces sleep after 48 hours idle. A health ping keeps the container
+# alive; POST /warm keeps the GLiNER weights resident too, and both latencies are
+# printed so uptime doubles as latency tracking.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install httpx
+      - name: Ping both Spaces
+        env:
+          GLINER_API_KEY: ${{ secrets.GLINER_API_KEY }}
+        run: python scripts/keepalive.py --check
