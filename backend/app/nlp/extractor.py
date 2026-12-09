@@ -633,6 +633,43 @@ def _kin_reference(
     return None
 
 
+# A self-introduction: the lead word must sit immediately before "naam", so
+# "mere pati ka naam Ramesh hai" names the husband, not the patient.
+SELF_INTRO_LEADS = frozenset({"mera", "hamara", "my", "मेरा", "हमारा"})
+# "my name is Sunita" puts a bridge word between "name" and the name.
+SELF_INTRO_BRIDGE = frozenset({"is"})
+# A filler where the name should be means no name was given: "mera naam hai".
+SELF_INTRO_FILLERS = frozenset({"hai", "hain", "है", "हैं"})
+# "mera naam kya hai" asks a question; a question word is never a name.
+NAME_QUESTIONS = frozenset({"kya", "kaun", "kaisi", "क्या", "कौन"})
+
+
+def _self_introduction(
+    tokens: list[tuple[str, int]], lowered: list[str]
+) -> FieldCandidate | None:
+    """The patient's own "mera naam X hai" shape, if the note has one."""
+    for index in range(1, len(lowered)):
+        if lowered[index] not in ("naam", "name", "नाम"):
+            continue
+        if lowered[index - 1] not in SELF_INTRO_LEADS:
+            continue
+        position = index + 1
+        if position < len(lowered) and lowered[position] in SELF_INTRO_BRIDGE:
+            position += 1
+        while position < len(lowered) and honorifics.is_title(lowered[position]):
+            position += 1
+        if position >= len(lowered):
+            continue
+        word = lowered[position]
+        if word in SELF_INTRO_FILLERS or word in NAME_QUESTIONS:
+            continue
+        if not _is_nameable(tokens[position][0]):
+            continue
+        display, offset = _named_parts(tokens, position)
+        return _candidate_for(display, offset, loose=False)
+    return None
+
+
 def _person(raw: str, village: str | None = None) -> NameGuess:
     """The patient, from the shape of the note.
 
@@ -671,6 +708,13 @@ def _person(raw: str, village: str | None = None) -> NameGuess:
             continue
         display, offset = _named_parts(tokens, core)
         return NameGuess(candidate=_candidate_for(display, offset, loose=True))
+
+    # "mera naam sunita hai", "my name is Sunita": the speaker names herself.
+    # Read before the greeting branch, so "namaste, mera naam sunita hai" does not
+    # take the pronoun "mera" as the patient.
+    introduction = _self_introduction(tokens, lowered)
+    if introduction is not None:
+        return NameGuess(candidate=introduction)
 
     # A greeting can open the note: "Namaste, Sunita".
     if lowered[0] in GREETINGS:
