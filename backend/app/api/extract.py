@@ -294,10 +294,14 @@ def extract_response(
                 elif not _same_value(current.value, proposal_candidate.value):
                     # A real disagreement on one slot, not a merge of whole texts.
                     conflicts[field_name] = proposal_candidate
-        if added:
-            tiers_used.append("gliner")
+        # A conflict is the tier contributing too: it is what sends the slot to
+        # arbitration, so the response must not look like rules-only.
+        if added or conflicts:
+            if "gliner" not in tiers_used:
+                tiers_used.append("gliner")
             if engine == "rules":
                 engine = "rules+gliner"
+        if added:
             scored = score_all(candidates)
 
     # NLP-4: the tagger is a recovery tier, not a parallel extractor. It runs only
@@ -352,6 +356,10 @@ def extract_response(
                             candidates, conflicts, outcome.values, valid
                         )
                     engine = "rules+llm"
+                    if "gliner" in tiers_used:
+                        # Do not drop a tier that already contributed just
+                        # because the model ran afterwards.
+                        engine = "rules+gliner+llm"
                     scored = score_all(candidates)
     elif provider is not None:
         # Every required field is already green: the third party is not called.

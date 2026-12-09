@@ -97,6 +97,8 @@ def test_a_conflict_is_resolved_by_the_model(monkeypatch: pytest.MonkeyPatch) ->
     assert conditions.value == ["malaria"]
     assert conditions.decided_by == "llm"
     assert payload.meta.gliner_conflicts == 1
+    # A tier that contributed is not hidden because the model ran afterwards.
+    assert payload.meta.engine == "rules+gliner+llm"
 
 
 def test_without_a_key_the_rule_value_stands(monkeypatch: pytest.MonkeyPatch) -> None:

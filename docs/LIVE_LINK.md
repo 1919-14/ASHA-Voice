@@ -72,6 +72,13 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
 fever. The current live deployment is `finale` at commit `674077e`, version **0.3.0**.
+
+The semantic tier is **enabled on this deployment** (`GLINER_URL` and
+`GLINER_API_KEY` are set as Space secrets), so every visit now calls
+`vssksn/asha-voice-gliner` in parallel and pays roughly 0.44 s for it. It is still
+optional code: remove the two secrets and `meta.gliner_status` returns to
+`disabled` with no other change. Measured result and the reason it was originally
+off: `docs/EVAL_HISTORY.md`.
 The served CSS contains the mobile install-dialog fix, local audio queue styles, the
 login language switch and the new A-pulse brand. `/icon.svg`, `/icons/favicon.ico` and
 `/admin` all returned 200 in the deploy check.
