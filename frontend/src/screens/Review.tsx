@@ -272,6 +272,13 @@ export default function Review({
                 </span>
                 <StatusBadge status={entry.status} lang={state.lang} />
               </div>
+              {entry.field.decided_by && entry.field.decided_by !== "rules" ? (
+                <p className="chip chip--inline" role="note">
+                  {entry.field.decided_by === "llm"
+                    ? copy.sourceLlm
+                    : copy.sourceGliner}
+                </p>
+              ) : null}
 
               {isEditing ? (
                 <form className="typing" onSubmit={(event) => saveEdit(event, name)}>

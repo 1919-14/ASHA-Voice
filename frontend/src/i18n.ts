@@ -120,6 +120,9 @@ export interface Copy {
   stillButton: string;
   undoLabel: string;
   issueChipsLabel: string;
+  /** ARB: provenance marker when a value was not decided by the rules. */
+  sourceLlm: string;
+  sourceGliner: string;
   stillNotice: string;
   refresh: string;
   trackerTitle: string;
@@ -344,6 +347,8 @@ const HINGLISH: Copy = {
   stillButton: "Abhi bhi hai",
   undoLabel: "Wapas",
   issueChipsLabel: "Purani bimari aur abhi chal rahi bimari",
+  sourceLlm: "Model se check",
+  sourceGliner: "Semantic se",
   stillNotice: "Abhi bhi hai — record me rahega.",
   refresh: "Refresh",
   trackerTitle: "Tracker",
@@ -577,6 +582,8 @@ const ENGLISH: Copy = {
   stillButton: "Still there",
   undoLabel: "Undo",
   issueChipsLabel: "Known and ongoing conditions",
+  sourceLlm: "Checked by model",
+  sourceGliner: "Semantic check",
   stillNotice: "Still there — it stays on the record.",
   refresh: "Refresh",
   trackerTitle: "Tracker",
@@ -800,6 +807,8 @@ const HINDI: Copy = {
   stillButton: "अभी भी है",
   undoLabel: "वापस",
   issueChipsLabel: "पुरानी और अभी चल रही बीमारी",
+  sourceLlm: "मॉडल से जाँचा",
+  sourceGliner: "सेमांटिक से",
   stillNotice: "अभी भी है — रिकॉर्ड में रहेगा।",
   refresh: "ताज़ा करें",
   trackerTitle: "ट्रैकर",

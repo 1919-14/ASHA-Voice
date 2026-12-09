@@ -29,6 +29,8 @@ export interface FieldOut {
   needs_readback: boolean;
   /** Additive (POL-1): calibrated probability, null when no mapping is loaded. */
   prob_correct?: number | null;
+  /** Additive (ARB): `rules`, `gliner` or `llm`; absent on older payloads. */
+  decided_by?: string;
 }
 
 export interface ReadbackOut {

@@ -159,6 +159,10 @@ class FieldOut(BaseModel):
     label_en: str | None = None
     label_hinglish: str | None = None
     unit: str | None = None
+    # Additive (ARB): which engine decided this field. `rules` unless the
+    # semantic tier supplied it (`gliner`) or the model resolved a conflict
+    # (`llm`), so a demo can say where a value came from.
+    decided_by: str = "rules"
 
 
 class ReadbackOut(BaseModel):
@@ -309,6 +313,8 @@ class MetaOut(BaseModel):
     # key, `ok` when it proposed, and `timeout`/`circuit_open`/`error` when the
     # visit was answered by rules alone.
     gliner_status: str = "disabled"
+    # Additive (ARB): slots where the rules and the semantic tier disagreed.
+    gliner_conflicts: int = 0
     # Additive (OPEN-1): episodic illnesses still open after this note, and the
     # ones the note says are over. The client stores the active list and sends
     # it back as `prior.open_issues`.

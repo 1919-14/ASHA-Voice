@@ -87,6 +87,59 @@ def _apply_hints(extraction: object, hints: object) -> object:
     return replace(extraction, candidates=candidates)
 
 
+def _same_value(left: object, right: object) -> bool:
+    """Whether two canonical values for one slot mean the same thing."""
+    if isinstance(left, list) and isinstance(right, list):
+        return [str(item) for item in left] == [str(item) for item in right]
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left == right
+    return str(left).strip().lower() == str(right).strip().lower()
+
+
+def _decided_by(notes: object) -> str:
+    """Provenance from the candidate's own notes, which survive scoring."""
+    if not isinstance(notes, list | tuple | set | frozenset):
+        return "rules"
+    values = {str(note) for note in notes}
+    if "decided_by_llm" in values:
+        return "llm"
+    if "gliner_proposal" in values:
+        return "gliner"
+    return "rules"
+
+
+def _arbitrate(
+    candidates: dict[str, FieldCandidate],
+    conflicts: dict[str, FieldCandidate],
+    llm_values: dict[str, object],
+    valid: object,
+) -> dict[str, FieldCandidate]:
+    """Accept the model's answer for a conflicted slot, with type/range only.
+
+    The user's rule is that the model wins a genuine conflict and no further
+    semantic rule check runs. A value outside the field's own range is not a
+    semantic opinion, though: storing it would put an impossible reading in the
+    record, so it is refused and the conflict stays visible.
+    """
+    decided = dict(candidates)
+    for name, proposal in conflicts.items():
+        if name not in llm_values:
+            continue
+        value = llm_values[name]
+        check = valid(name, value) if callable(valid) else None
+        if check is False:
+            continue
+        decided[name] = FieldCandidate(
+            name=name,
+            value=value,
+            span=proposal.span,
+            match_type="strict",
+            match_score=1.0,
+            notes=("decided_by_llm", "gliner_rules_conflict"),
+        )
+    return decided
+
+
 def extract_response(
     request: ExtractRequest, http_request: Request | None = None
 ) -> ExtractResponse:
@@ -211,15 +264,22 @@ def extract_response(
     # the chosen track does not carry. A timeout, an open circuit or a dead Space
     # leaves the rules result exactly as it was.
     gliner_status = "disabled"
+    conflicts: dict[str, FieldCandidate] = {}
     if pending is not None:
         proposal = gliner.resolve(pending, semantic.timeout + 1.0)
         gliner_status = proposal.status
         added = False
         if proposal.status == "ok":
             for field_name, proposal_candidate in proposal.candidates.items():
-                if field_name in allowed and field_name not in candidates:
+                if field_name not in allowed:
+                    continue
+                current = candidates.get(field_name)
+                if current is None:
                     candidates[field_name] = proposal_candidate
                     added = True
+                elif not _same_value(current.value, proposal_candidate.value):
+                    # A real disagreement on one slot, not a merge of whole texts.
+                    conflicts[field_name] = proposal_candidate
         if added:
             tiers_used.append("gliner")
             if engine == "rules":
@@ -238,7 +298,7 @@ def extract_response(
             scored = score_all(candidates)
 
     provider = get_llm()
-    if provider is not None and cascade.unmet(scored):
+    if provider is not None and (cascade.unmet(scored) or conflicts):
         # A failure here is never the request's failure: the lower tiers stand and
         # `meta.llm_status` says what happened.
         llm_called = True
@@ -273,6 +333,10 @@ def extract_response(
                         for name, candidate in candidates.items()
                         if name in allowed
                     }
+                    if conflicts:
+                        candidates = _arbitrate(
+                            candidates, conflicts, outcome.values, valid
+                        )
                     engine = "rules+llm"
                     scored = score_all(candidates)
     elif provider is not None:
@@ -540,6 +604,11 @@ def extract_response(
                     or field_specs.label(field.name, "hinglish")
                 ),
                 unit=measurements.unit(field.name),
+                decided_by=_decided_by(
+                    candidates[field.name].notes
+                    if field.name in candidates
+                    else ()
+                ),
             )
             for field in scored
         ],
@@ -603,6 +672,7 @@ def extract_response(
             tiers_used=tiers_used,
             llm_called=llm_called,
             gliner_status=gliner_status,
+            gliner_conflicts=len(conflicts),
         ),
     )
 
