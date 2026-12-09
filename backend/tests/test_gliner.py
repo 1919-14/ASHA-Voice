@@ -138,6 +138,30 @@ class _Immediate:
         return self._value
 
 
+def test_a_denied_condition_is_not_proposed_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The Space reads spans, not "nahi hai"."""
+    proposal = gliner.Proposal(
+        "ok",
+        {
+            "conditions": gliner.FieldCandidate(
+                name="conditions",
+                value=["malaria"],
+                span=(0, 0),
+                match_type="loose",
+                match_score=0.7,
+                notes=("gliner_proposal",),
+            )
+        },
+    )
+    monkeypatch.setattr(gliner, "client", lambda: FakeSemantic(proposal))
+    monkeypatch.setattr(
+        gliner, "submit", lambda target, text: _Immediate(target.propose(text))
+    )
+
+    payload = extract_response(_request("mujhe malaria nahi hai"))
+    assert not any(field.name == "conditions" for field in payload.fields)
+
+
 def test_a_dead_tier_leaves_the_rules_answer_untouched(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
