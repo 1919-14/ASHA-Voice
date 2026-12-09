@@ -66,6 +66,16 @@ const CONDITIONS: ManualOption[] = [
   { value: "thyroid", labelEn: "Thyroid", labelHinglish: "Thyroid" },
   { value: "stroke", labelEn: "Stroke", labelHinglish: "Lakwa" },
   { value: "heart_attack", labelEn: "Heart attack", labelHinglish: "Dil ka daura" },
+  { value: "heart_disease", labelEn: "Heart disease", labelHinglish: "Dil ki bimari" },
+  { value: "malaria", labelEn: "Malaria", labelHinglish: "Malaria" },
+  { value: "typhoid", labelEn: "Typhoid", labelHinglish: "Typhoid" },
+  { value: "tuberculosis", labelEn: "Tuberculosis", labelHinglish: "TB" },
+  { value: "asthma", labelEn: "Asthma", labelHinglish: "Dama" },
+  { value: "epilepsy", labelEn: "Epilepsy", labelHinglish: "Mirgi" },
+  { value: "anemia", labelEn: "Anemia", labelHinglish: "Khoon ki kami" },
+  { value: "ckd", labelEn: "Kidney disease", labelHinglish: "Kidney ki bimari" },
+  { value: "arthritis", labelEn: "Arthritis", labelHinglish: "Gathiya" },
+  { value: "cancer", labelEn: "Cancer", labelHinglish: "Cancer" },
 ];
 
 const COMMON: ManualField[] = [

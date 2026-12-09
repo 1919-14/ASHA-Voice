@@ -377,12 +377,29 @@ def _blood_sugar(text: str) -> FieldCandidate | None:
     )
 
 
+# Every condition the note can state, as the surface forms people actually use.
+# One table so the rules and the GLiNER canonicaliser cannot drift apart. A code
+# here is a report of what the patient said, never a diagnosis.
 CONDITION_PATTERNS: dict[str, str] = {
-    "diabetes": r"(?:sugar|shugar|diabetes|madhumeh|शुगर|मधुमेह)",
+    "diabetes": r"(?:sugar|shugar|diabetes|madhumeh|diabeetis|शुगर|मधुमेह)",
     "hypertension": r"(?:bp|b\s+p|blood\s+pressure|pressure|hypertension|बीपी|रक्तचाप)",
     "thyroid": r"(?:thyroid|थायरॉइड|थायराइड)",
     "stroke": r"(?:stroke|paralysis|lakwa|लकवा|स्ट्रोक)",
     "heart_attack": r"(?:heart\s+attack|dil\s+ka\s+daura|हार्ट\s+अटैक|दिल\s+का\s+दौरा)",
+    "heart_disease": (
+        r"(?:heart\s+(?:disease|desease|problem)"
+        r"|dil\s+ki\s+bima?ari|दिल\s+की\s+बीमारी|हृदय\s+रोग)"
+    ),
+    "malaria": r"(?:malaria|malariya|मलेरिया)",
+    "typhoid": r"(?:typhoid|टाइफाइड)",
+    "tuberculosis": r"(?:\btb\b|tuberculosis|क्षय\s*रोग|टीबी)",
+    "asthma": r"(?:asthma|दमा|अस्थमा)",
+    "epilepsy": r"(?:epilepsy|mirgi|मिर्गी)",
+    # The normaliser rewrites "khoon" to "bleeding", so both forms are matched.
+    "anemia": r"(?:anemia|anaemia|(?:khoon|bleeding)\s+ki\s+kami|खून\s+की\s+कमी)",
+    "ckd": r"(?:\bckd\b|kidney|गुर्दा|किडनी)",
+    "arthritis": r"(?:arthritis|gathiya|गठिया)",
+    "cancer": r"(?:cancer|कैंसर)",
 }
 
 
@@ -399,7 +416,11 @@ def _cured_conditions(text: str) -> tuple[str, ...]:
     """Conditions the note says are over, so the profile can drop them."""
     cured: list[str] = []
     for code, pattern in CONDITION_PATTERNS.items():
-        clause = re.search(pattern + r"[^.।]{0,40}?(?:" + CURE_PATTERN + r")", text)
+        clause = re.search(
+            pattern + r"[^.।]{0,40}?(?:" + CURE_PATTERN + r")",
+            text,
+            flags=re.IGNORECASE,
+        )
         if clause is not None:
             cured.append(code)
     return tuple(sorted(cured))
@@ -425,14 +446,14 @@ def _conditions(text: str) -> FieldCandidate | None:
         if code in cured:
             continue
         if code not in CONDITION_READINGS:
-            if re.search(pattern, text):
+            if re.search(pattern, text, flags=re.IGNORECASE):
                 found.append(code)
             continue
         # One mention without a value is enough: "unhe sugar aur bp hai" counts
         # even when the next sentence says "unki sugar 250 hai".
         if any(
             not re.match(r"\s*(?:hai\s*)?\d", text[match.end() :])
-            for match in re.finditer(pattern, text)
+            for match in re.finditer(pattern, text, flags=re.IGNORECASE)
         ):
             found.append(code)
     if not found:

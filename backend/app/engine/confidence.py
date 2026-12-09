@@ -71,6 +71,16 @@ def display_value(name: str, value: Any) -> str:
             "thyroid": "Thyroid",
             "stroke": "Stroke",
             "heart_attack": "Heart attack",
+            "heart_disease": "Heart disease",
+            "malaria": "Malaria",
+            "typhoid": "Typhoid",
+            "tuberculosis": "TB",
+            "asthma": "Asthma",
+            "epilepsy": "Mirgi",
+            "anemia": "Khoon ki kami",
+            "ckd": "Kidney disease",
+            "arthritis": "Gathiya",
+            "cancer": "Cancer",
         }
         return ", ".join(labels.get(str(code), str(code)) for code in value)
     if isinstance(value, bool):
