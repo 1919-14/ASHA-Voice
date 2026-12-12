@@ -53,7 +53,7 @@ HfApi().upload_folder(repo_id='vssksn/asha-voice', folder_path='build/space',
 Measured against the live URL, not locally:
 
 ```
-GET  /api/health  200  {"status":"ok","version":"0.3.0"}
+GET  /api/health  200  {"status":"ok","version":"0.3.1"}
 GET  /            200  contains "ASHA-Voice"
 GET  /assets/index-*.css  200
 POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
@@ -71,7 +71,12 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The current live deployment is `finale` at commit `674077e`, version **0.3.0**.
+fever. The current live deployment is `finale` at commit `38fb9d8`, version **0.3.1**.
+
+0.3.1 adds the **Under the hood** tab, which runs the example sentence with
+`trace: true` and shows each real call — method, URL, HTTP status, latency and the
+payloads, including the GLiNER Space. Verified live: `rules 2 ms · gliner 200 in
+300 ms (3 proposals, 1 conflict) · llm 1,300 ms · plan · danger`.
 
 The semantic tier is **enabled on this deployment** (`GLINER_URL` and
 `GLINER_API_KEY` are set as Space secrets), so every visit now calls
@@ -94,14 +99,17 @@ be a 500/hang); the full local report is `docs/STRESS_TEST_REPORT.md`.
 ## Android APK
 
 - Latest download: <https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>
-- Release: `apk-0.3.0`, title **ASHA-Voice demo APK 0.3.0**, built by Android APK run
-  `48392443330` from `finale` at `674077e`.
-- Size: 5,308,602 bytes. SHA-256:
-  `0b191bcb7422487b78ec8ec42dfdd49e8dfbd6d0a5fd90004dfa449282272680`.
-- The previous release `v1.0.0-demo` (0.2.2) is kept untouched; the new one is marked
-  latest, so the download URL above now serves 0.3.0.
+- Release: `apk-0.3.1`, title **ASHA-Voice demo APK 0.3.1**, built by Android APK run
+  `48954451884` from `finale` at `38fb9d8`.
+- Size: 5,345,081 bytes. SHA-256:
+  `7d003afd4fe8d59928e28153b4a16e3beda973e41c6d9bbf2fef2e1029a83bee`.
+- Every earlier release is kept untouched (`apk-0.3.0`, `v1.0.0-demo`); this one is
+  marked latest, so the download URL above now serves 0.3.1. Checked after publishing:
+  the URL returns 200 and the bytes hash to the value above.
 - The APK contains `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION`
-  and `ACCESS_FINE_LOCATION`, and bundles the same `index-C8YAi5fC.css` as the Space.
+  and `ACCESS_FINE_LOCATION`.
+- Because the app is a PWA, an installed browser copy can keep an old bundle until the
+  service worker updates; a hard reload (Ctrl+Shift+R) forces the 0.3.1 assets.
 - It is a debug APK; Android asks for "install unknown apps" permission. It is not a
   Play-Store build.
 
