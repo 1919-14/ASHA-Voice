@@ -51,6 +51,35 @@ class TestMedicinesAreNotPeople:
         assert "bp" not in values("agli visit 2026-12-20")
 
 
+class TestReadingsAreNotDiagnoses:
+    """A measured value must not be reported as the condition it measures."""
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "My BP is 110/70",
+            "Sunita ka BP 128/82 hai",
+            "mera sugar 250 hai",
+            "mujhe BP hai 150/100",
+        ],
+    )
+    def test_a_reading_is_not_a_condition(self, text: str) -> None:
+        assert "conditions" not in values(text), text
+
+    def test_a_copula_between_the_word_and_the_value_still_suppresses_it(self) -> None:
+        assert values("sugar was 98") == {"blood_sugar": 98}
+
+
+class TestNextVisitPhrasings:
+    def test_english_in_and_after_forms(self) -> None:
+        assert values("next visit in one month")["next_visit"] == "2026-12-28"
+        assert values("next visit after two weeks")["next_visit"] == "2026-12-12"
+        assert values("next visit in 30 days")["next_visit"] == "2026-12-28"
+
+    def test_hinglish_forms_still_work(self) -> None:
+        assert values("agli visit 4 din baad")["next_visit"] == "2026-12-02"
+
+
 class TestSampleUtterances:
     """A1.2: samples a, b and c extract exactly the expected fields."""
 

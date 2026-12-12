@@ -287,9 +287,20 @@ NAME_STOPWORDS = frozenset(
     }
 )
 
-NEXT_VISIT_DAYS_RE = re.compile(r"\b(\d{1,2})\s*din\s*baad\b")
-NEXT_VISIT_WEEKS_RE = re.compile(r"\b(\d{1,2})\s*(?:hafte|hafta|week|weeks)\s*baad\b")
-NEXT_VISIT_MONTHS_RE = re.compile(r"\b(\d{1,2})\s*(?:mahine|mahina|month|months)\s*baad\b")
+# "4 din baad" and the English "in 4 days" / "after 2 weeks" are the same plan.
+# Each pattern exposes the count as group "n" (or "n_in" for the English order).
+NEXT_VISIT_DAYS_RE = re.compile(
+    r"\b(?P<n>\d{1,2})\s*(?:din|days?)\s*(?:baad|बाद|later)\b"
+    r"|\b(?:in|after)\s+(?P<n_in>\d{1,2})\s*(?:days?)\b"
+)
+NEXT_VISIT_WEEKS_RE = re.compile(
+    r"\b(?P<n>\d{1,2})\s*(?:hafte|hafta|week|weeks)\s*(?:baad|बाद|later)\b"
+    r"|\b(?:in|after)\s+(?P<n_in>\d{1,2})\s*(?:weeks?)\b"
+)
+NEXT_VISIT_MONTHS_RE = re.compile(
+    r"\b(?P<n>\d{1,2})\s*(?:mahine|mahina|month|months)\s*(?:baad|बाद|later)\b"
+    r"|\b(?:in|after)\s+(?P<n_in>\d{1,2})\s*(?:months?)\b"
+)
 
 
 @dataclass(frozen=True)
@@ -470,7 +481,11 @@ def _stated_condition(code: str, pattern: str, text: str) -> bool:
         tail = text[match.end() :]
         if NEGATED_AFTER_RE.match(tail):
             continue
-        if code in CONDITION_READINGS and re.match(r"\s*(?:hai\s*)?\d", tail):
+        # "bp is 120/80", "sugar was 98": a copula may sit between the word and
+        # its value. Without this, a normal reading was reported as hypertension.
+        if code in CONDITION_READINGS and re.match(
+            r"\s*(?:(?:hai|hain|tha|thi|is|was|were|are|है|था|थी)\s*)?\d", tail
+        ):
             continue
         return True
     return False
@@ -1008,7 +1023,8 @@ def _next_visit(text: str, today: date) -> FieldCandidate | None:
     ):
         match = regex.search(text)
         if match is not None:
-            when = today + timedelta(days=int(match.group(1)) * days_per_unit)
+            count = match.group("n") or match.group("n_in")
+            when = today + timedelta(days=int(count) * days_per_unit)
             return FieldCandidate(
                 name="next_visit",
                 value=when.isoformat(),
