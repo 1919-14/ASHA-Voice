@@ -29,6 +29,15 @@ describe("Help", () => {
     }
   });
 
+  it("offers a support number that dials, and keeps medical advice separate", () => {
+    render(<Help lang="hinglish" />);
+
+    const call = screen.getByRole("link", { name: /8962211661/ });
+    expect(call).toHaveAttribute("href", "tel:+918962211661");
+    expect(call).toHaveTextContent("8962211661");
+    expect(screen.getByText(/108/)).toBeInTheDocument();
+  });
+
   it("has a Hindi version, not English behind Devanagari labels", () => {
     const { container } = render(<Help lang="hi" />);
 
