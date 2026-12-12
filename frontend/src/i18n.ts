@@ -46,6 +46,7 @@ export interface Copy {
   manualFormError: string;
   checkTodayTitle: string;
   checkTodayHint: string;
+  checkTodayHide: string;
   nothingFound: string;
   continueLabel: string;
   confidence: string;
@@ -272,6 +273,7 @@ const HINGLISH: Copy = {
   manualFormError: "Kuch fields check karein.",
   checkTodayTitle: "Aaj check karein",
   checkTodayHint: "Sirf is phone ke local records se · 2 tak",
+  checkTodayHide: "Card chhupao, sirf notification tab rakho",
   nothingFound: "Is awaaz se koi field samajh nahi aaya. Dobara bolein, ya sample try karein.",
   continueLabel: "Aage badhein",
   confidence: "Bharosa",
@@ -507,6 +509,7 @@ const ENGLISH: Copy = {
   manualFormError: "Check the highlighted fields.",
   checkTodayTitle: "Check today",
   checkTodayHint: "From this phone's local records only · up to 2",
+  checkTodayHide: "Hide the card, keep only the notification tab",
   nothingFound: "No fields could be read from that. Try again, or use a sample.",
   continueLabel: "Continue",
   confidence: "Confidence",
@@ -885,6 +888,7 @@ const HINDI: Copy = {
   manualFormError: "कुछ फ़ील्ड जाँचें।",
   checkTodayTitle: "आज जाँच करें",
   checkTodayHint: "सिर्फ़ इस फ़ोन के स्थानीय रिकॉर्ड से · 2 तक",
+  checkTodayHide: "कार्ड छिपाएँ, सिर्फ़ नोटिफ़िकेशन टैब रखें",
   nothingFound: "इस आवाज़ से कोई जानकारी समझ नहीं आई। दोबारा बोलें, या सैंपल आज़माएँ।",
   continueLabel: "आगे बढ़ें",
   confidence: "भरोसा",
