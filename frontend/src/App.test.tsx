@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -137,12 +137,15 @@ describe("Home", () => {
     expect(screen.getByRole("button", { name: /Kavita/ })).toBeEnabled();
   });
 
-  it("switches language on the toggle", async () => {
+  it("takes the language chosen in the single account-bar switch", () => {
     mockApi();
-    const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: "English" }));
+    // Home no longer carries its own toggle; the account bar announces the
+    // choice and the whole app follows it.
+    act(() => {
+      window.dispatchEvent(new CustomEvent("asha-language", { detail: "en" }));
+    });
     expect(screen.getByRole("heading", { level: 1, name: "Speak. We listen." })).toBeInTheDocument();
   });
 });

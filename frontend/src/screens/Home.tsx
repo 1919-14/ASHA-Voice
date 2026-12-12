@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 
-import type { Capabilities, Lang, NoiseLevel } from "../api/types";
+import type { Capabilities, NoiseLevel } from "../api/types";
 import type { Copy } from "../i18n";
 import type { VisitState } from "../state/visitMachine";
 import { SAMPLES } from "../samples";
@@ -22,7 +22,6 @@ export interface HomeProps {
   onStart: () => void;
   onSample: (transcript: string) => void;
   onSubmitText: (text: string) => void;
-  onLang: (lang: Lang) => void;
   onNoise: (noise: NoiseLevel) => void;
   capabilities?: Capabilities | null;
   cloudBusy?: boolean;
@@ -69,7 +68,6 @@ export default function Home({
   onStart,
   onSample,
   onSubmitText,
-  onLang,
   onNoise,
   capabilities,
   cloudBusy = false,
@@ -214,31 +212,6 @@ export default function Home({
             onDelete={onDeleteAudioClip}
           />
         ) : null}
-
-        <div className="row">
-          <span className="row__label" id="lang-label">
-            {copy.language}
-          </span>
-          <div className="segmented" role="group" aria-labelledby="lang-label">
-            {(
-              [
-                ["hinglish", copy.langHinglish],
-                ["hi", copy.langHindi],
-                ["en", copy.langEnglish],
-              ] as [Lang, string][]
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className="pill pill--outline pill--tight"
-                aria-pressed={state.lang === value}
-                onClick={() => onLang(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <div className="row">
           <span className="row__label" id="noise-label">
