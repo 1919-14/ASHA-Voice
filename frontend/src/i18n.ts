@@ -132,6 +132,9 @@ export interface Copy {
   range7: string;
   range30: string;
   rangeThisMonth: string;
+  trackerCheck: string;
+  trackerCheckHint: string;
+  trackerCheckedHint: string;
   rangeAll: string;
   fromLabel: string;
   toLabel: string;
@@ -359,6 +362,9 @@ const HINGLISH: Copy = {
   range7: "7 din",
   range30: "30 din",
   rangeThisMonth: "Is mahine",
+  trackerCheck: "Check karein",
+  trackerCheckHint: "Date range chunein, phir Check dabayein.",
+  trackerCheckedHint: "Ginti is chuni hui range ke hisaab se hai.",
   rangeAll: "Sab",
   fromLabel: "Se",
   toLabel: "Tak",
@@ -595,6 +601,9 @@ const ENGLISH: Copy = {
   range7: "7 days",
   range30: "30 days",
   rangeThisMonth: "This month",
+  trackerCheck: "Check",
+  trackerCheckHint: "Choose a date range, then press Check.",
+  trackerCheckedHint: "The counts below use this range.",
   rangeAll: "All",
   fromLabel: "From",
   toLabel: "To",
@@ -820,6 +829,9 @@ const HINDI: Copy = {
   range7: "7 दिन",
   range30: "30 दिन",
   rangeThisMonth: "इस महीने",
+  trackerCheck: "जाँचें",
+  trackerCheckHint: "तारीख़ चुनें, फिर जाँचें दबाएँ।",
+  trackerCheckedHint: "गिनती इस चुनी हुई अवधि की है।",
   rangeAll: "सब",
   fromLabel: "से",
   toLabel: "तक",

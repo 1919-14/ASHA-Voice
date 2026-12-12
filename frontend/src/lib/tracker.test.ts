@@ -237,6 +237,17 @@ describe("deadline buckets and ordering", () => {
     );
     expect(deadlines).toEqual([]);
   });
+
+  it("keeps a booked date from a visit that recorded no village", () => {
+    // The date is real; only the identity is incomplete. Dropping the row would
+    // lose an appointment the worker made on purpose.
+    const deadlines = activeDeadlines(
+      [visit("a", "2026-12-01", "Reshma", null, "2026-12-10")],
+      TODAY,
+    );
+    expect(deadlines).toHaveLength(1);
+    expect(deadlines[0]).toMatchObject({ name: "Reshma", village: "", due: "2026-12-10" });
+  });
 });
 
 describe("survey totals", () => {

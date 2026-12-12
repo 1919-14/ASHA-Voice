@@ -64,7 +64,7 @@ describe("Tracker", () => {
     expect(within(tile(copy.untrackedLabel)).getByText("1")).toBeInTheDocument();
   });
 
-  it("narrows the count when the worker picks the 7-day preset", async () => {
+  it("narrows the count when the worker picks the 7-day preset and presses Check", async () => {
     const user = userEvent.setup();
     const records = [
       visit("a", TODAY, "Sunita", "Rampur"),
@@ -75,6 +75,10 @@ describe("Tracker", () => {
     expect(within(tile(copy.surveysLabel)).getByText("2")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: copy.range7 }));
+    // Choosing alone must not move the totals; Check is the commit.
+    expect(within(tile(copy.surveysLabel)).getByText("2")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: copy.trackerCheck }));
 
     expect(within(tile(copy.surveysLabel)).getByText("1")).toBeInTheDocument();
   });

@@ -24,6 +24,7 @@ export const SOON_DAYS = 7;
 export interface Deadline {
   key: string;
   name: string;
+  /** Empty when the visit never recorded one; the row then shows the name alone. */
   village: string;
   /** The active next-visit date, YYYY-MM-DD. */
   due: string;
@@ -148,7 +149,11 @@ export function activeDeadlines(
 ): Deadline[] {
   const groups = new Map<string, VisitRecord[]>();
   for (const record of records) {
-    const key = patientKey(record);
+    // A visit with a name but no village still carries a real appointment. It
+    // cannot be merged with anyone, so it is its own group rather than dropped:
+    // losing a booked date is worse than showing an unlabelled row.
+    const key =
+      patientKey(record) ?? (fieldText(record, "name") ? `record:${record.id}` : null);
     if (!key) continue;
     const group = groups.get(key);
     if (group) group.push(record);
@@ -167,13 +172,14 @@ export function activeDeadlines(
     if (!active) continue;
     const latest = group[group.length - 1];
     if (!latest) continue;
-    const label = patientLabel(latest);
+    const name = fieldText(latest, "name");
+    if (!name) continue;
     const daysUntil = daysBetween(today, active);
-    if (!label || daysUntil === null) continue;
+    if (daysUntil === null) continue;
     deadlines.push({
       key,
-      name: label.name,
-      village: label.village,
+      name,
+      village: fieldText(latest, "village") ?? "",
       due: active,
       lastVisit: surveyDate(latest),
       daysUntil,

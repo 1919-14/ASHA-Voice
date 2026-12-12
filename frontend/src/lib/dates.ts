@@ -65,7 +65,19 @@ export function lastDays(today: string, days: number): { from: string; to: strin
   return { from: addDays(today, -(days - 1)), to: today };
 }
 
-/** The first of today's month through today. */
-export function monthToDate(today: string): { from: string; to: string } {
-  return { from: `${today.slice(0, 7)}-01`, to: today };
+/**
+ * The whole calendar month that contains `today`, first day to last day.
+ *
+ * A month preset means the month, not "the 1st until this morning": on the 3rd,
+ * a worker still expects every survey filed in December to count.
+ */
+export function wholeMonth(today: string): { from: string; to: string } {
+  const date = parseIsoDate(today);
+  if (!date) return { from: today, to: today };
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  // Day 0 of the next month is the last day of this one, leap years included.
+  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const prefix = today.slice(0, 7);
+  return { from: `${prefix}-01`, to: `${prefix}-${String(last).padStart(2, "0")}` };
 }

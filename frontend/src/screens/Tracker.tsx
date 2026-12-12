@@ -6,7 +6,7 @@ import InfoTip from "../components/InfoTip";
 import Milestones from "../components/Milestones";
 import type { Copy } from "../i18n";
 import type { Patient } from "../lib/patients";
-import { lastDays, monthToDate } from "../lib/dates";
+import { lastDays, wholeMonth } from "../lib/dates";
 import {
   activeDeadlines,
   surveyBounds,
@@ -107,31 +107,49 @@ export default function Tracker({
 }: TrackerProps) {
   const today = useMemo(() => isoToday(), []);
   const [preset, setPreset] = useState<Preset>("30");
+  // The dates the worker is choosing, and the dates the counts were made for.
+  // They differ until Check is pressed, so a half-picked range never shows
+  // half-filtered tiles that look like real totals.
+  const [draft, setDraft] = useState<DateRange>(() => lastDays(today, 30));
   const [range, setRange] = useState<DateRange>(() => lastDays(today, 30));
+  const [checked, setChecked] = useState(true);
 
-  const applyPreset = (next: Preset) => {
+  const choosePreset = (next: Preset) => {
     setPreset(next);
+    setChecked(false);
     if (next === "7") {
-      setRange(lastDays(today, 7));
+      setDraft(lastDays(today, 7));
     } else if (next === "30") {
-      setRange(lastDays(today, 30));
+      setDraft(lastDays(today, 30));
     } else if (next === "month") {
-      setRange(monthToDate(today));
+      setDraft(wholeMonth(today));
     } else {
-      setRange(surveyBounds(records) ?? lastDays(today, 30));
+      setDraft(surveyBounds(records) ?? lastDays(today, 30));
     }
   };
 
   const setFrom = (from: string) => {
     setPreset("custom");
-    setRange((current) => ({ ...current, from }));
+    setChecked(false);
+    setDraft((current) => ({ ...current, from }));
   };
   const setTo = (to: string) => {
     setPreset("custom");
-    setRange((current) => ({ ...current, to }));
+    setChecked(false);
+    setDraft((current) => ({ ...current, to }));
+  };
+
+  const draftValid = validRange(draft);
+  const check = () => {
+    if (!draftValid) return;
+    setRange(draft);
+    setChecked(true);
   };
 
   const valid = validRange(range);
+  // A reversed draft shows dashes rather than the previous range's totals: a
+  // number sitting next to a red error reads as if it were the answer.
+  const show = valid && draftValid;
   const surveys = valid ? surveysInRange(records, range) : 0;
   const untracked = valid ? untrackedInRange(records, range) : 0;
   const deadlines = useMemo(() => activeDeadlines(records, today), [records, today]);
@@ -158,7 +176,7 @@ export default function Tracker({
               type="button"
               className="pill pill--outline pill--tight"
               aria-pressed={preset === option.id}
-              onClick={() => applyPreset(option.id)}
+              onClick={() => choosePreset(option.id)}
             >
               {copy[option.label]}
             </button>
@@ -171,8 +189,8 @@ export default function Tracker({
             <input
               type="date"
               className="typing__input"
-              value={range.from}
-              max={range.to || undefined}
+              value={draft.from}
+              max={draft.to || undefined}
               onChange={(event) => setFrom(event.target.value)}
             />
           </label>
@@ -181,14 +199,24 @@ export default function Tracker({
             <input
               type="date"
               className="typing__input"
-              value={range.to}
-              min={range.from || undefined}
+              value={draft.to}
+              min={draft.from || undefined}
               onChange={(event) => setTo(event.target.value)}
             />
           </label>
         </div>
 
-        {valid ? null : (
+        <button
+          type="button"
+          className="pill pill--solid tracker__check"
+          onClick={check}
+          disabled={!draftValid}
+        >
+          {copy.trackerCheck}
+        </button>
+        <p className="screen__hint">{checked ? copy.trackerCheckedHint : copy.trackerCheckHint}</p>
+
+        {draftValid ? null : (
           <p className="alert alert--quiet" role="alert">
             {copy.rangeInvalid}
           </p>
@@ -207,11 +235,11 @@ export default function Tracker({
 
       <div className="tiles">
         <div className="tile">
-          <span className="tile__value">{valid ? surveys : "—"}</span>
+          <span className="tile__value">{show ? surveys : "—"}</span>
           <span className="tile__label">{copy.surveysLabel}</span>
         </div>
         <div className="tile">
-          <span className="tile__value">{valid ? untracked : "—"}</span>
+          <span className="tile__value">{show ? untracked : "—"}</span>
           <span className="tile__label">{copy.untrackedLabel}</span>
         </div>
       </div>
@@ -245,7 +273,9 @@ export default function Tracker({
                 <div className="deadline__top">
                   <span className="deadline__who">
                     <span className="deadline__name">{deadline.name}</span>
-                    <span className="deadline__village">{deadline.village}</span>
+                    {deadline.village ? (
+                      <span className="deadline__village">{deadline.village}</span>
+                    ) : null}
                   </span>
                   <span className={`deadline__badge deadline__badge--${deadline.bucket}`}>
                     <span aria-hidden="true">{BUCKET_ICON[deadline.bucket]}</span>{" "}
