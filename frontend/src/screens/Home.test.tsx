@@ -72,9 +72,11 @@ describe("Home check-today card", () => {
     render(<Home {...baseProps} onSample={onSample} />);
 
     expect(screen.getByText("Say it like this")).toBeInTheDocument();
-    // The order is visible as numbered steps, and the example is one sentence.
-    expect(screen.getByText("Main complaint")).toBeInTheDocument();
+    // The order is visible as numbered steps, and the example is one sentence
+    // that names its fields the way the form does.
+    expect(screen.getByText("Known conditions")).toBeInTheDocument();
     expect(screen.getByText(/village Rampur/)).toBeInTheDocument();
+    expect(screen.getByText(/twenty-five years old/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Speak this example" }));
     expect(onSample).toHaveBeenCalledWith(copyFor("en").scriptExample);
