@@ -7,6 +7,7 @@
  */
 
 import type { Lang } from "../api/types";
+import SupportCall from "../components/SupportCall";
 import { helpFor } from "../help";
 
 interface Marker {
@@ -59,6 +60,8 @@ export default function Help({ lang }: { lang: Lang }) {
         <h1 className="screen__title">{copy.title}</h1>
         <p className="screen__hint">{copy.hint}</p>
       </header>
+
+      <SupportCall lang={lang} />
 
       <ol className="help">
         {copy.steps.map((step, index) => {
