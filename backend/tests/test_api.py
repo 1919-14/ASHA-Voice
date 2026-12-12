@@ -42,6 +42,20 @@ class TestAncTrackFields:
         assert field_by_name(payload, "blood_sugar")["value"] == 98
 
 
+class TestTrace:
+    def test_a_normal_response_carries_no_trace(self) -> None:
+        assert extract(SAMPLE_A).get("meta", {}).get("trace", []) == []
+
+    def test_the_trace_lists_the_stages_that_ran(self) -> None:
+        payload = extract(SAMPLE_A, trace=True)
+        stages = [step["stage"] for step in payload["meta"]["trace"]]
+        assert stages[:2] == ["rules", "plan"]
+        assert "danger" in stages
+        rules = payload["meta"]["trace"][0]
+        assert rules["output"]["bp"] == {"sys": 150, "dia": 100}
+        assert rules["ms"] >= 0
+
+
 class TestResponseShape:
     def test_top_level_keys_match_the_contract(self) -> None:
         payload = extract(SAMPLE_A)

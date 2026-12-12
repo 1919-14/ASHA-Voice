@@ -86,6 +86,20 @@ export interface DangerResponse {
   danger_alerts: DangerAlert[];
 }
 
+/** One real call a request made, returned only when `trace` is asked for. */
+export interface TraceStep {
+  stage: string;
+  method?: string;
+  url?: string;
+  http_status?: number;
+  status?: string;
+  model?: string;
+  ms?: number;
+  summary?: string;
+  request_body?: unknown;
+  output?: unknown;
+}
+
 export interface ExtractMeta {
   visit_kind: string;
   readback_cap: number;
@@ -101,6 +115,13 @@ export interface ExtractMeta {
   /** Additive (OPEN-1): episodic illnesses still open after this note. */
   open_issues?: OpenIssue[];
   open_issues_resolved?: string[];
+  /** Additive (GLNR/ARB): what the semantic tier did. */
+  tiers_used?: string[];
+  gliner_status?: string;
+  gliner_conflicts?: number;
+  track?: string;
+  /** Additive (UTH): present only when the request asked for a trace. */
+  trace?: TraceStep[];
 }
 
 export interface Capabilities {
@@ -196,6 +217,8 @@ export interface ExtractRequest {
   today: string;
   prior?: PriorVisit | undefined;
   lexicon_hints?: LexiconHints | undefined;
+  /** Additive (UTH): ask the server to return the calls it made. */
+  trace?: boolean;
 }
 
 export interface AnswerRequest {

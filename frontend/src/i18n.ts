@@ -111,6 +111,7 @@ export interface Copy {
   tabTracker: string;
   tabRecords: string;
   tabMetrics: string;
+  tabUnder: string;
   tabHelp: string;
   recordsTitle: string;
   recordsCount: string;
@@ -367,6 +368,7 @@ const HINGLISH: Copy = {
   tabTracker: "Tracker",
   tabRecords: "Records",
   tabMetrics: "Metrics",
+  tabUnder: "Under the hood",
   tabHelp: "Madad",
   recordsTitle: "Records",
   recordsCount: "record",
@@ -631,6 +633,7 @@ const ENGLISH: Copy = {
   tabTracker: "Tracker",
   tabRecords: "Records",
   tabMetrics: "Metrics",
+  tabUnder: "Under the hood",
   tabHelp: "Help",
   recordsTitle: "Records",
   recordsCount: "records",
@@ -859,6 +862,7 @@ const HINDI: Copy = {
   tabTracker: "ट्रैकर",
   tabRecords: "रिकॉर्ड",
   tabMetrics: "आँकड़े",
+  tabUnder: "अंदर की बात",
   tabHelp: "मदद",
   recordsTitle: "रिकॉर्ड",
   recordsCount: "रिकॉर्ड",

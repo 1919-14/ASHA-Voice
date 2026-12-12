@@ -94,6 +94,7 @@ import Review from "./screens/Review";
 import Saved from "./screens/Saved";
 import Summary from "./screens/Summary";
 import Tracker from "./screens/Tracker";
+import UnderTheHood from "./screens/UnderTheHood";
 import Verify from "./screens/Verify";
 import {
   currentReadback,
@@ -106,7 +107,7 @@ import {
 type CaptureTarget = "visit" | "answer";
 
 /** The top-level views. A visit in progress always wins over the library. */
-type View = "visit" | "tracker" | "records" | "metrics" | "help" | "summary";
+type View = "visit" | "tracker" | "records" | "metrics" | "under" | "help" | "summary";
 
 function Working({ label }: { label: string }) {
   return (
@@ -1221,6 +1222,23 @@ export default function App() {
   if (!midFlow && view === "help") {
     content = <Help lang={state.lang} />;
   }
+  if (!midFlow && view === "under") {
+    content = (
+      <UnderTheHood
+        initialText={copy.scriptExample}
+        onRun={(transcript) =>
+          extractVisit({
+            transcript,
+            lang: state.lang,
+            noise_level: state.noise,
+            today: isoToday(),
+            asr_confidence: 0.95,
+            trace: true,
+          })
+        }
+      />
+    );
+  }
   if (!midFlow && view === "metrics") {
     content = (
       <Metrics
@@ -1286,6 +1304,7 @@ export default function App() {
                 ["tracker", copy.tabTracker],
                 ["records", copy.tabRecords],
                 ["metrics", copy.tabMetrics],
+                ["under", copy.tabUnder],
                 ["help", copy.tabHelp],
               ] as [View, string][]
             ).map(([id, label]) => (
