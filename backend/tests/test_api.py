@@ -32,6 +32,16 @@ def field_by_name(payload: dict[str, Any], name: str) -> dict[str, Any]:
     raise AssertionError(f"{name} missing from {[f['name'] for f in payload['fields']]}")
 
 
+class TestAncTrackFields:
+    def test_an_anc_note_keeps_the_blood_sugar(self) -> None:
+        # The ANC field order omitted blood_sugar, so a measured sugar was
+        # extracted and then silently dropped before it reached the response.
+        payload = extract(
+            "Sunita, do mahine ki pregnant hoon, BP 110/70, sugar 98, gaon Rampur."
+        )
+        assert field_by_name(payload, "blood_sugar")["value"] == 98
+
+
 class TestResponseShape:
     def test_top_level_keys_match_the_contract(self) -> None:
         payload = extract(SAMPLE_A)
