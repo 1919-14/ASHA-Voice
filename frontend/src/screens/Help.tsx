@@ -22,33 +22,63 @@ interface Shot {
   markers: Marker[];
 }
 
-/** Markers are numbered across the whole page, not per screenshot. */
+/**
+ * Markers are numbered across the whole page, not per screenshot, and the
+ * positions were measured from these screenshots with the controls where they
+ * actually sit — so they survive a re-capture only if the layout does too.
+ */
 const SHOTS: Shot[] = [
   {
     image: "/help/home.png",
     markers: [
-      { n: 1, x: 29.5, y: 60.9 },
-      { n: 2, x: 71, y: 47.9 },
-      { n: 3, x: 80, y: 63.7 },
+      { n: 1, x: 29.3, y: 38.8 },
+      { n: 2, x: 72.7, y: 41.0 },
+      { n: 3, x: 64.0, y: 62.5 },
     ],
   },
   {
     image: "/help/verify.png",
     markers: [
-      { n: 4, x: 92, y: 18 },
-      { n: 5, x: 92, y: 35.7 },
-      { n: 6, x: 69, y: 64.2 },
+      { n: 4, x: 50, y: 35.7 },
+      { n: 5, x: 50, y: 43.9 },
+      { n: 6, x: 72.6, y: 71.2 },
     ],
   },
-  { image: "/help/saved.png", markers: [{ n: 7, x: 50, y: 30.6 }] },
+  {
+    image: "/help/saved.png",
+    markers: [
+      { n: 7, x: 50, y: 34.0 },
+      { n: 8, x: 50, y: 53.8 },
+    ],
+  },
   {
     image: "/help/records.png",
     markers: [
-      { n: 8, x: 5, y: 41.2 },
-      { n: 9, x: 5, y: 51.2 },
+      { n: 9, x: 8, y: 21.1 },
+      { n: 10, x: 17.3, y: 95.8 },
     ],
   },
-  { image: "/help/metrics.png", markers: [{ n: 10, x: 5, y: 54 }] },
+  {
+    image: "/help/tracker.png",
+    markers: [
+      { n: 11, x: 59.6, y: 22.2 },
+      { n: 12, x: 50, y: 51.2 },
+    ],
+  },
+  {
+    image: "/help/metrics.png",
+    markers: [
+      { n: 13, x: 8, y: 24.5 },
+      { n: 14, x: 50, y: 30.2 },
+    ],
+  },
+  {
+    image: "/help/under.png",
+    markers: [
+      { n: 15, x: 56.5, y: 22.2 },
+      { n: 16, x: 12.3, y: 89.5 },
+    ],
+  },
 ];
 
 export default function Help({ lang }: { lang: Lang }) {

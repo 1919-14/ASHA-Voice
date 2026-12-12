@@ -10,8 +10,8 @@ describe("Help", () => {
     const { container } = render(<Help lang="hinglish" />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Kaise chalayein");
-    expect(container.querySelectorAll(".helpstep")).toHaveLength(5);
-    expect(container.querySelectorAll(".helpstep__shot img")).toHaveLength(5);
+    expect(container.querySelectorAll(".helpstep")).toHaveLength(7);
+    expect(container.querySelectorAll(".helpstep__shot img")).toHaveLength(7);
   });
 
   it("draws a numbered marker for every point beside it", () => {
@@ -19,7 +19,7 @@ describe("Help", () => {
 
     const steps = [...container.querySelectorAll(".helpstep")];
     const markers = container.querySelectorAll(".helpstep__marker");
-    expect(markers).toHaveLength(10);
+    expect(markers).toHaveLength(16);
 
     for (const step of steps) {
       const points = [...step.querySelectorAll(".helpstep__points li")];
@@ -43,7 +43,7 @@ describe("Help", () => {
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("कैसे चलाएँ");
     const titles = [...container.querySelectorAll(".helpstep__title")].map((el) => el.textContent ?? "");
-    expect(titles).toHaveLength(5);
+    expect(titles).toHaveLength(7);
     for (const title of titles) expect(title).toMatch(DEVANAGARI);
   });
 });
