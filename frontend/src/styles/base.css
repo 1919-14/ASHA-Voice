@@ -24,6 +24,49 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/*
+ * A sense of place, not decoration: a very faint India wash fixed behind the
+ * content, plus a tricolour hairline at the top. The map sits at wash strength
+ * on purpose: it is a handmade outline, and at this opacity no boundary reads as
+ * a claim. Everything remains legible because the wash is behind, not on, text.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("/theme/india-map.jpg");
+  background-repeat: no-repeat;
+  background-position: center 30%;
+  background-size: min(720px, 88vw) auto;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  filter: saturate(0.85);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    #e9a23b 0 33.34%,
+    rgba(255, 255, 255, 0.9) 33.34% 66.67%,
+    #2f7d4f 66.67% 100%
+  );
+  opacity: 0.75;
+}
+
+/* Content owns its own stacking context above the wash. */
+#root {
+  position: relative;
+  z-index: 1;
+}
+
 h1,
 h2,
 h3,
