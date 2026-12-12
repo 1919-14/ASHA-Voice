@@ -25,6 +25,32 @@ def match_type(text: str, field_name: str) -> str:
     return extraction.candidates[field_name].match_type
 
 
+class TestMedicinesAreNotPeople:
+    """A medicine noun before "ki" must never be read as the patient's name."""
+
+    def test_a_medicine_does_not_become_the_name(self) -> None:
+        for text in (
+            "roz iron ki goli leti hoon",
+            "calcium ki dawa leti hoon",
+            "iron aur calcium ki dawa leti hoon",
+        ):
+            assert "name" not in values(text), text
+
+    def test_goli_and_dawa_are_recorded_as_medicines(self) -> None:
+        assert values("roz iron ki goli leti hoon")["medications"] == ["iron_folic"]
+        assert values("calcium ki dawa leti hoon")["medications"] == ["calcium"]
+        assert sorted(values("iron tablet aur calcium leti hoon")["medications"]) == [
+            "calcium",
+            "iron_folic",
+        ]
+
+    def test_a_date_is_not_read_as_blood_pressure(self) -> None:
+        # The date itself is filled by the model tier; the rules must not turn it
+        # into a BP of 20 over 12 on the way there.
+        assert "bp" not in values("agli visit 20/12/2026")
+        assert "bp" not in values("agli visit 2026-12-20")
+
+
 class TestSampleUtterances:
     """A1.2: samples a, b and c extract exactly the expected fields."""
 

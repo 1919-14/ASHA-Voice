@@ -24,9 +24,13 @@ SPACE_RE = re.compile(r"\s+")
 # "150 x 100" or "150-100". Both numbers are digits by the time this runs, so
 # the separator only has to be recognised, not parsed. Chrome's Hindi recogniser
 # returns several spellings of "by" and mixes them with English ones.
+# The leading lookbehind and trailing lookahead keep a date out of this: in
+# "20/12/2026" the first slash has a slash after its two numbers, and starting the
+# match at "12" is blocked because "12" follows a digit or slash. Without them the
+# next-visit date also read as a blood pressure of 20 over 12.
 BP_SEPARATOR_RE = re.compile(
-    r"(\d+(?:\.\d+)?)\s*(?:ke\s+upar|ke\s+oopar|upar|oopar|by|bai|bay|baai|"
-    r"over|slash|बाय|बाई|बाइ|के\s+ऊपर|के\s+उपर|/|-|x)\s*(\d+(?:\.\d+)?)"
+    r"(?<![\d/])(\d+(?:\.\d+)?)\s*(?:ke\s+upar|ke\s+oopar|upar|oopar|by|bai|bay|baai|"
+    r"over|slash|बाय|बाई|बाइ|के\s+ऊपर|के\s+उपर|/|-|x)\s*(\d+(?:\.\d+)?)(?!/\d)"
 )
 
 
