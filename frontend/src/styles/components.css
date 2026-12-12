@@ -1310,6 +1310,12 @@
   gap: 4px 10px;
 }
 
+.tracker__check {
+  justify-self: start;
+  min-width: 160px;
+  margin-top: 4px;
+}
+
 .check-today__min {
   margin-left: auto;
   display: grid;
