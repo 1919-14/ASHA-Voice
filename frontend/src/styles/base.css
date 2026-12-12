@@ -40,9 +40,10 @@ body::before {
   background-repeat: no-repeat;
   background-position: center 30%;
   background-size: min(720px, 88vw) auto;
-  opacity: 0.09;
-  mix-blend-mode: multiply;
-  filter: saturate(0.85);
+  /* Visible as a watermark, not invisible: multiply on this surface turned the
+     whole thing grey, so it now paints at plain alpha with a touch of contrast. */
+  opacity: 0.22;
+  filter: saturate(1.05) contrast(1.05);
 }
 
 body::after {
