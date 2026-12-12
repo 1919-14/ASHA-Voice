@@ -15,7 +15,6 @@ const baseProps = {
   onStart: () => undefined,
   onSample: () => undefined,
   onSubmitText: () => undefined,
-  onLang: () => undefined,
   onNoise: () => undefined,
 };
 
@@ -58,6 +57,14 @@ describe("Home check-today card", () => {
     render(<Home {...baseProps} checkToday={[check]} />);
     expect(screen.queryByText(check.text)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Check today · 1/ })).toBeInTheDocument();
+  });
+
+  it("leaves the language switch to the account bar", () => {
+    render(<Home {...baseProps} />);
+
+    // One switch for the whole app; a second copy here was the bug.
+    expect(screen.queryByRole("button", { name: "English" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "हिन्दी" })).not.toBeInTheDocument();
   });
 
   it("teaches the speaking order and can replay the example", () => {

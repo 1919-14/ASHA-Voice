@@ -47,7 +47,7 @@ import {
   getAudioStore,
   type AudioClip,
 } from "./lib/audioQueue";
-import { loadLanguage, saveLanguage } from "./lib/language";
+import { loadLanguage } from "./lib/language";
 import { extractOfflineLite, mergeServerExtraction } from "./lib/offlineLite";
 import { getAccount } from "./lib/auth";
 import { isSharing, reportFor, setSharing } from "./lib/federated";
@@ -990,10 +990,6 @@ export default function App() {
     dispatch({ type: "CANCEL" });
   };
 
-  const onLang = (next: Lang) => {
-    saveLanguage(next);
-    dispatch({ type: "SET_LANG", lang: next });
-  };
   const onNoise = (next: NoiseLevel) => dispatch({ type: "SET_NOISE", noise: next });
 
   const toggleDebug = () => {
@@ -1026,7 +1022,6 @@ export default function App() {
     onStart: startListening,
     onSample: submitText,
     onSubmitText: submitText,
-    onLang,
     onNoise,
     capabilities,
     cloudBusy,
