@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { copyFor } from "../i18n";
 import { initialState } from "../state/visitMachine";
@@ -28,9 +28,36 @@ const check: CheckTodayItem = {
 };
 
 describe("Home check-today card", () => {
+  // The folded choice is remembered, so each test starts unfolded.
+  beforeEach(() => window.localStorage.clear());
+
   it("is hidden when there is nothing to check", () => {
     render(<Home {...baseProps} checkToday={[]} />);
     expect(screen.queryByText("Check today")).not.toBeInTheDocument();
+  });
+
+  it("folds into a tab that keeps the count, and unfolds again", () => {
+    window.localStorage.clear();
+    render(<Home {...baseProps} checkToday={[check]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Hide the card/ }));
+    expect(screen.queryByText(check.text)).not.toBeInTheDocument();
+
+    const tab = screen.getByRole("button", { name: /Check today · 1/ });
+    expect(tab).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(tab);
+    expect(screen.getByText(check.text)).toBeInTheDocument();
+  });
+
+  it("remembers a folded card for the next load", () => {
+    window.localStorage.clear();
+    const first = render(<Home {...baseProps} checkToday={[check]} />);
+    fireEvent.click(screen.getByRole("button", { name: /Hide the card/ }));
+    first.unmount();
+
+    render(<Home {...baseProps} checkToday={[check]} />);
+    expect(screen.queryByText(check.text)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Check today · 1/ })).toBeInTheDocument();
   });
 
   it("shows at most the supplied checks and starts the flow", () => {

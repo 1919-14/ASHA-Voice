@@ -39,6 +39,26 @@ export interface HomeProps {
   debug?: ReactNode;
 }
 
+/** The worker's choice to keep the check card folded, remembered per device. */
+const CHECK_CARD_KEY = "asha.checkToday.open";
+
+function readCheckCardOpen(): boolean {
+  try {
+    return window.localStorage.getItem(CHECK_CARD_KEY) !== "0";
+  } catch {
+    // Private mode: the card is simply unfolded again next time.
+    return true;
+  }
+}
+
+function saveCheckCardOpen(open: boolean): void {
+  try {
+    window.localStorage.setItem(CHECK_CARD_KEY, open ? "1" : "0");
+  } catch {
+    // Nothing to remember; the card still works for this visit.
+  }
+}
+
 export default function Home({
   state,
   copy,
@@ -66,6 +86,12 @@ export default function Home({
 }: HomeProps) {
   const [typed, setTyped] = useState("");
   const [cloudOn, setCloudOn] = useState(false);
+  const [checksOpen, setChecksOpen] = useState<boolean>(() => readCheckCardOpen());
+
+  const setChecksVisible = (open: boolean) => {
+    setChecksOpen(open);
+    saveCheckCardOpen(open);
+  };
 
   const submitTyped = (event: FormEvent) => {
     event.preventDefault();
@@ -101,11 +127,21 @@ export default function Home({
         </div>
       </section>
 
-      {checkToday.length > 0 ? (
+      {checkToday.length === 0 ? null : checksOpen ? (
         <section className="check-today card" aria-label={copy.checkTodayTitle}>
           <div className="check-today__head">
             <h2 className="check-today__title">{copy.checkTodayTitle}</h2>
             <span className="check-today__hint">{copy.checkTodayHint}</span>
+            <button
+              type="button"
+              className="check-today__min"
+              aria-expanded="true"
+              aria-label={copy.checkTodayHide}
+              title={copy.checkTodayHide}
+              onClick={() => setChecksVisible(false)}
+            >
+              <span aria-hidden="true">−</span>
+            </button>
           </div>
           <ul className="check-today__list">
             {checkToday.map((item) => (
@@ -122,7 +158,22 @@ export default function Home({
             ))}
           </ul>
         </section>
-      ) : null}
+      ) : (
+        <button
+          type="button"
+          className="check-today__tab"
+          aria-expanded="false"
+          onClick={() => setChecksVisible(true)}
+        >
+          <span className="check-today__tab-dot" aria-hidden="true" />
+          <span>
+            {copy.checkTodayTitle} · {checkToday.length}
+          </span>
+          <span className="check-today__tab-open" aria-hidden="true">
+            ⌃
+          </span>
+        </button>
+      )}
 
       <section className="home__panel card">
         {!micSupported ? (

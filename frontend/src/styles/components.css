@@ -1310,6 +1310,63 @@
   gap: 4px 10px;
 }
 
+.check-today__min {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--lift-sm);
+  color: var(--ink-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.check-today__min:active {
+  box-shadow: var(--press-sm);
+}
+
+/* Folded state: a small tab that still carries the count. */
+.check-today__tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 10px 16px;
+  border: 0;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--lift-sm);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.check-today__tab:active {
+  box-shadow: var(--press-sm);
+}
+
+.check-today__tab-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.check-today__tab-open {
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+
 .check-today__title {
   margin: 0;
   font-size: 16px;
