@@ -55,7 +55,10 @@ BP_STRICT_RE = re.compile(
 )
 # Without a keyword only the slash shape is kept: two bare numbers could be
 # anything, and guessing there is the failure this product exists to prevent.
-BP_LOOSE_RE = re.compile(START + r"(\d{2,3})\s*/\s*(\d{2,3})" + END)
+# A bare pair is a BP, but not the middle of a date: "20/12/2026" is a date.
+BP_LOOSE_RE = re.compile(
+    START + r"(?<![\d/])(\d{2,3})\s*/\s*(\d{2,3})(?!/\d)" + END
+)
 
 WEIGHT_RE = re.compile(
     START + r"(?:weight|vajan|wajan|वजन)" + END + r"\D{0,10}?(\d{1,3}(?:\.\d)?)"
@@ -176,6 +179,11 @@ NAME_STOPWORDS = frozenset(
         "breastfeeding", "vaccine", "vaccines", "referred", "sugar",
         "saans", "bukhar", "swelling", "sujan", "chakkar", "ulti", "khoon",
         "bleeding", "fever", "cough", "khansi", "khasi", "doodh",
+        # Medicines and supplies are never a person, even before "ki"/"ka":
+        # "iron ki goli leti hoon" used to name the patient Iron.
+        "iron", "calcium", "tablet", "tablets", "goli", "dawa", "dawai",
+        "medicine", "medicines", "injection", "syrup", "capsule",
+        "आयरन", "कैल्शियम", "गोली", "दवा", "दवाई", "दवाइयाँ",
         "हेमोग्लोबिन", "हीमोग्लोबिन", "बुखार", "खांसी",
         "the",
         "is",
@@ -516,7 +524,11 @@ MEDICATION_PATTERNS: dict[str, str] = {
     "amlodipine": r"(?:amlodipine|एम्लोडिपिन)",
     "atenolol": r"(?:atenolol|एटेनोलोल)",
     "levothyroxine": r"(?:levothyroxine|thyroxine|थायरॉक्सिन)",
-    "iron_folic": r"(?:\bifa\b|iron\s+(?:tablet|goli)|आयरन)",
+    "iron_folic": (
+        r"(?:\bifa\b|iron\s*(?:ki|ke)?\s*(?:tablet|tablets|goli|dawa)?|"
+        r"आयरन)"
+    ),
+    "calcium": r"(?:calcium|कैल्शियम)",
     "aspirin": r"(?:aspirin|एस्पिरिन)",
     "statin": r"(?:statin|atorvastatin|स्टैटिन)",
 }

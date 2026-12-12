@@ -70,6 +70,14 @@ class TestBloodPressureSeparators:
     def test_words_and_separator_together(self) -> None:
         assert normalize("bp ek sau pachaas by ek sau").text == "bp 150/100"
 
+    def test_a_date_is_not_a_blood_pressure(self) -> None:
+        # 20/12/2026 used to become "20/12 2026", so the next-visit date also
+        # produced a BP of 20 over 12.
+        assert normalize("agli visit 20/12/2026").text == "agli visit 20/12/2026"
+        assert normalize("aaj 20/12/2026 ko bp 120 by 80").text == (
+            "aaj 20/12/2026 ko bp 120/80"
+        )
+
 
 class TestSymptoms:
     @pytest.mark.parametrize(
