@@ -106,6 +106,7 @@ const COMMON: ManualField[] = [
   { name: "tola_address", labelEn: "Tola / mohalla", labelHinglish: "Tola / mohalla", type: "text" },
   { name: "village", labelEn: "Village", labelHinglish: "Gaon", type: "text" },
   { name: "phone", labelEn: "Phone", labelHinglish: "Phone", type: "text" },
+  { name: "rch_id", labelEn: "RCH ID", labelHinglish: "RCH ID", type: "text" },
   {
     name: "visit_type",
     labelEn: "Visit type",
@@ -128,6 +129,7 @@ const ANC: ManualField[] = [
   { name: "bp", labelEn: "Blood pressure", labelHinglish: "BP", type: "bp", hintEn: "e.g. 120/80", hintHinglish: "jaise 120/80" },
   { name: "weight_kg", labelEn: "Weight (kg)", labelHinglish: "Vajan (kg)", type: "number" },
   { name: "hb_level", labelEn: "Haemoglobin (g/dL)", labelHinglish: "Hb (g/dL)", type: "number" },
+  { name: "blood_sugar", labelEn: "Blood sugar", labelHinglish: "Sugar", type: "number" },
   { name: "ifa_tablets", labelEn: "IFA tablets", labelHinglish: "IFA goli", type: "number" },
   { name: "tt_dose", labelEn: "TT dose", labelHinglish: "TT dose", type: "number" },
 ];

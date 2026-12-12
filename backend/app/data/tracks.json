@@ -72,6 +72,7 @@
         "bp",
         "weight_kg",
         "hb_level",
+        "blood_sugar",
         "ifa_tablets",
         "tt_dose",
         "symptoms",
