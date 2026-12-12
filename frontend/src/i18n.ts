@@ -47,6 +47,12 @@ export interface Copy {
   checkTodayTitle: string;
   checkTodayHint: string;
   checkTodayHide: string;
+  scriptTitle: string;
+  scriptHint: string;
+  scriptOrder: string[];
+  scriptExample: string;
+  scriptNote: string;
+  scriptTry: string;
   nothingFound: string;
   continueLabel: string;
   confidence: string;
@@ -277,6 +283,23 @@ const HINGLISH: Copy = {
   checkTodayTitle: "Aaj check karein",
   checkTodayHint: "Sirf is phone ke local records se · 2 tak",
   checkTodayHide: "Card chhupao, sirf notification tab rakho",
+  scriptTitle: "Aise bolein",
+  scriptHint: "Isi order mein bolne se ek hi baar mein saara data mil jata hai",
+  scriptOrder: [
+    "Naam",
+    "Gaon",
+    "Umar ya pregnancy",
+    "Bimari ki shikayat",
+    "BP",
+    "Sugar",
+    "Dawa",
+    "Agli visit",
+  ],
+  scriptExample:
+    "Mera naam Sunita hai, gaon Rampur. Umar pachchees saal, do mahine ki pregnant hoon. Do din se bukhar aur sar dard hai. BP 110/70 hai, sugar 98. Roz iron ki goli leti hoon. Agli visit 20 December.",
+  scriptNote:
+    "Script yaad na rahe to koi baat nahi. Jo chhoot gaya, system khud poochh lega — aap bas bolte rahiye.",
+  scriptTry: "Yeh example bolein",
   nothingFound: "Is awaaz se koi field samajh nahi aaya. Dobara bolein, ya sample try karein.",
   continueLabel: "Aage badhein",
   confidence: "Bharosa",
@@ -516,6 +539,23 @@ const ENGLISH: Copy = {
   checkTodayTitle: "Check today",
   checkTodayHint: "From this phone's local records only · up to 2",
   checkTodayHide: "Hide the card, keep only the notification tab",
+  scriptTitle: "Say it like this",
+  scriptHint: "Speaking in this order gets every field in one pass",
+  scriptOrder: [
+    "Name",
+    "Village",
+    "Age or pregnancy",
+    "Main complaint",
+    "BP",
+    "Sugar",
+    "Medicines",
+    "Next visit",
+  ],
+  scriptExample:
+    "My name is Sunita, village Rampur. I am twenty-five, two months pregnant. I have had fever and a headache for two days. My BP is 110/70, sugar 98. I take an iron tablet daily. Next visit on 20 December.",
+  scriptNote:
+    "If you forget the script, nothing breaks. The system asks for whatever is still missing — you just keep talking.",
+  scriptTry: "Speak this example",
   nothingFound: "No fields could be read from that. Try again, or use a sample.",
   continueLabel: "Continue",
   confidence: "Confidence",
@@ -901,6 +941,23 @@ const HINDI: Copy = {
   checkTodayTitle: "आज जाँच करें",
   checkTodayHint: "सिर्फ़ इस फ़ोन के स्थानीय रिकॉर्ड से · 2 तक",
   checkTodayHide: "कार्ड छिपाएँ, सिर्फ़ नोटिफ़िकेशन टैब रखें",
+  scriptTitle: "ऐसे बोलें",
+  scriptHint: "इसी क्रम में बोलने से एक ही बार में सारी जानकारी मिल जाती है",
+  scriptOrder: [
+    "नाम",
+    "गाँव",
+    "उम्र या गर्भावस्था",
+    "बीमारी की शिकायत",
+    "BP",
+    "शुगर",
+    "दवा",
+    "अगली विज़िट",
+  ],
+  scriptExample:
+    "मेरा नाम सुनीता है, गाँव रामपुर। उम्र पच्चीस साल, दो महीने की गर्भवती हूँ। दो दिन से बुखार और सिरदर्द है। BP 110/70 है, शुगर 98। रोज़ आयरन की गोली लेती हूँ। अगली विज़िट 20 दिसंबर।",
+  scriptNote:
+    "स्क्रिप्ट याद न रहे तो कोई बात नहीं। जो छूट गया, सिस्टम खुद पूछ लेगा — आप बस बोलती रहिए।",
+  scriptTry: "यह उदाहरण बोलें",
   nothingFound: "इस आवाज़ से कोई जानकारी समझ नहीं आई। दोबारा बोलें, या सैंपल आज़माएँ।",
   continueLabel: "आगे बढ़ें",
   confidence: "भरोसा",

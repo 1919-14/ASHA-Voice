@@ -7,6 +7,7 @@ import { SAMPLES } from "../samples";
 import AudioQueue from "../components/AudioQueue";
 import CloudSpeech from "../components/CloudSpeech";
 import MicIcon from "../components/MicIcon";
+import ScriptGuide from "../components/ScriptGuide";
 import { AUDIO_QUEUE_ENABLED, type AudioClip } from "../lib/audioQueue";
 import type { CheckTodayItem } from "../lib/checkToday";
 
@@ -126,6 +127,8 @@ export default function Home({
           </button>
         </div>
       </section>
+
+      <ScriptGuide copy={copy} lang={state.lang} onTry={() => onSample(copy.scriptExample)} />
 
       {checkToday.length === 0 ? null : checksOpen ? (
         <section className="check-today card" aria-label={copy.checkTodayTitle}>

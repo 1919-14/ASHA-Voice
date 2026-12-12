@@ -60,6 +60,19 @@ describe("Home check-today card", () => {
     expect(screen.getByRole("button", { name: /Check today · 1/ })).toBeInTheDocument();
   });
 
+  it("teaches the speaking order and can replay the example", () => {
+    const onSample = vi.fn();
+    render(<Home {...baseProps} onSample={onSample} />);
+
+    expect(screen.getByText("Say it like this")).toBeInTheDocument();
+    // The order is visible as numbered steps, and the example is one sentence.
+    expect(screen.getByText("Main complaint")).toBeInTheDocument();
+    expect(screen.getByText(/village Rampur/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Speak this example" }));
+    expect(onSample).toHaveBeenCalledWith(copyFor("en").scriptExample);
+  });
+
   it("shows at most the supplied checks and starts the flow", () => {
     const onCheck = vi.fn();
     render(
