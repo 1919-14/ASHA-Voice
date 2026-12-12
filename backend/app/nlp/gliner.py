@@ -45,6 +45,10 @@ NAME_CONFIDENCE = 0.5
 LIST_SCORE = 0.7
 
 
+def _elapsed(started: float) -> float:
+    return round((time.perf_counter() - started) * 1000, 1)
+
+
 def strip_private(text: str) -> str:
     """Remove long digit runs before any text leaves the device."""
     return PRIVATE_DIGITS.sub(" ", text)
@@ -63,6 +67,12 @@ class Proposal:
 
     status: str
     candidates: dict[str, FieldCandidate] = field(default_factory=dict)
+    # UTH: what was actually called and returned, for the trace view only.
+    url: str = ""
+    request_body: dict[str, object] | None = None
+    http_status: int | None = None
+    ms: float | None = None
+    entities: dict[str, object] | None = None
 
 
 def candidates_from_entities(
@@ -159,6 +169,8 @@ class GlinerClient:
             return Proposal("circuit_open")
 
         payload = {"text": strip_private(text), "labels": list(LABELS)}
+        url = f"{self.url}/extract"
+        started = time.perf_counter()
         try:
             response = self._http.post(
                 f"{self.url}/extract",
@@ -168,23 +180,38 @@ class GlinerClient:
             )
         except httpx.TimeoutException:
             self._record(False)
-            return Proposal("timeout")
+            return Proposal("timeout", url=url, request_body=payload, ms=_elapsed(started))
         except Exception:  # noqa: BLE001 - any transport failure is the same here
             self._record(False)
-            return Proposal("error")
+            return Proposal("error", url=url, request_body=payload, ms=_elapsed(started))
 
+        ms = _elapsed(started)
         if response.status_code != 200:
             self._record(False)
-            return Proposal("error")
+            return Proposal(
+                "error", url=url, request_body=payload, http_status=response.status_code, ms=ms
+            )
         self._record(True)
         try:
             body = response.json()
         except ValueError:
-            return Proposal("invalid_output")
+            return Proposal(
+                "invalid_output", url=url, request_body=payload, http_status=200, ms=ms
+            )
         entities = body.get("entities") if isinstance(body, dict) else None
         if not isinstance(entities, dict):
-            return Proposal("invalid_output")
-        return Proposal("ok", candidates_from_entities(entities))
+            return Proposal(
+                "invalid_output", url=url, request_body=payload, http_status=200, ms=ms
+            )
+        return Proposal(
+            "ok",
+            candidates_from_entities(entities),
+            url=url,
+            request_body=payload,
+            http_status=200,
+            ms=ms,
+            entities=entities,
+        )
 
 
 _POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="gliner-http")

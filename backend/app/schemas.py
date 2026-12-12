@@ -133,6 +133,9 @@ class ExtractRequest(BaseModel):
     # Additive (WF-A1): optional track hint from the matched patient/profile.
     # Invalid values are rejected rather than silently treated as a track.
     track: Track | None = None
+    # Additive (UTH): return the calls this request actually made, for the
+    # under-the-hood page. Off by default: the normal response stays small.
+    trace: bool = False
 
     @field_validator("transcript")
     @classmethod
@@ -325,6 +328,8 @@ class MetaOut(BaseModel):
     track: Track = "GENERAL"
     track_confidence: float = 1.0
     track_reason: str = "not_routed"
+    # Additive (UTH): only filled when the request asked for `trace`.
+    trace: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ExtractResponse(BaseModel):

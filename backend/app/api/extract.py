@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import math
 import re
+import time
 from dataclasses import replace
 from datetime import date
+from typing import Any
 
 from fastapi import APIRouter, Request
 
@@ -149,6 +151,14 @@ def extract_response(
     it has no request to pass and therefore no client address to limit.
     """
     today = request.today or date.today()
+    started = time.perf_counter()
+    # UTH: every real call this request makes, in the order it made them. Empty
+    # unless the caller asked, so a normal response carries no debug payload.
+    trace_steps: list[dict[str, Any]] = []
+
+    def trace(stage: str, **fields: Any) -> None:
+        if request.trace:
+            trace_steps.append({"stage": stage, **fields})
 
     # NLP-2: when the recogniser offers alternatives, rank them with the domain
     # n-gram model and use the best one. Every alternative text is still kept for
@@ -260,6 +270,13 @@ def extract_response(
 
     scored = score_all(candidates)
 
+    trace(
+        "rules",
+        summary=f"{len(candidates)} fields from the pattern tables",
+        ms=round((time.perf_counter() - started) * 1000, 1),
+        output={name: candidate.value for name, candidate in candidates.items()},
+    )
+
     # GLNR: a proposal only fills a field the rules left empty, and never a field
     # the chosen track does not carry. A timeout, an open circuit or a dead Space
     # leaves the rules result exactly as it was.
@@ -304,6 +321,21 @@ def extract_response(
         if added:
             scored = score_all(candidates)
 
+        trace(
+            "gliner",
+            method="POST",
+            url=proposal.url or f"{semantic.url}/extract",
+            http_status=proposal.http_status,
+            ms=proposal.ms,
+            status=proposal.status,
+            summary=(
+                f"{len(proposal.candidates)} proposals · "
+                f"{len(conflicts)} conflicts · added " + ("yes" if added else "nothing")
+            ),
+            request_body=proposal.request_body,
+            output=proposal.entities,
+        )
+
     # NLP-4: the tagger is a recovery tier, not a parallel extractor. It runs only
     # for a missing required field, and only when its span resolves to a lexicon
     # name. It cannot overwrite a name the rules already found.
@@ -333,6 +365,7 @@ def extract_response(
         elif len(request.transcript) > MAX_TRANSCRIPT_CHARS:
             llm_status = "invalid_output"
         else:
+            llm_started = time.perf_counter()
             try:
                 outcome = provider.extract(
                     request.transcript, today=today, lang=request.lang
@@ -341,6 +374,16 @@ def extract_response(
                 llm_status = "error"
             else:
                 llm_status = outcome.status
+                trace(
+                    "llm",
+                    method="POST",
+                    url=getattr(provider, "base_url", "") or "third_party_chat_completions",
+                    model=getattr(provider, "model", ""),
+                    status=outcome.status,
+                    ms=round((time.perf_counter() - llm_started) * 1000, 1),
+                    summary=f"{len(outcome.values)} fields returned",
+                    output=outcome.values,
+                )
                 if outcome.status == "ok":
                     candidates = merge_candidates(candidates, outcome.values)
                     # The model is another source, not an exemption from the track
@@ -366,6 +409,11 @@ def extract_response(
         llm_status = "skipped"
 
     plan = list(plan_readbacks(scored))
+    trace(
+        "plan",
+        summary=f"{len(plan)} read-back questions",
+        output=[item.field for item in plan],
+    )
     kin = extraction.kin_reference
 
     def has(field_name: str) -> bool:
@@ -599,6 +647,12 @@ def extract_response(
         extraction.visit_kind,
         decision.track,
     )
+    trace(
+        "danger",
+        summary=f"{len(alerts)} alerts in the {decision.track} track",
+        output=[alert.rule_id for alert in alerts],
+        ms=round((time.perf_counter() - started) * 1000, 1),
+    )
 
     return ExtractResponse(
         normalized_transcript=extraction.normalized.text,
@@ -695,6 +749,7 @@ def extract_response(
             llm_called=llm_called,
             gliner_status=gliner_status,
             gliner_conflicts=len(conflicts),
+            trace=trace_steps,
         ),
     )
 
