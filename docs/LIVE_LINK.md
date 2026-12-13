@@ -53,7 +53,7 @@ HfApi().upload_folder(repo_id='vssksn/asha-voice', folder_path='build/space',
 Measured against the live URL, not locally:
 
 ```
-GET  /api/health  200  {"status":"ok","version":"0.6.0"}
+GET  /api/health  200  {"status":"ok","version":"1.0.0"}
 GET  /            200  contains "ASHA-Voice"
 GET  /assets/index-*.css  200
 POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
@@ -80,9 +80,9 @@ both readings of one clip: the same name returned `agree: true`, and "Ravi" agai
 "Ram" returned both names with `agree: false`. The Review card itself was not viewed
 in a browser with a real microphone; that needs one spoken visit on Chrome.
 
-Current deployment: `finale` at commit `db81ecc`, Space revision `0a63ed0`, still
-version **0.6.0** (the version number did not change; only the frontend and the docs
-did). It adds the level-3 data-flow diagram to the README and a blue microphone level
+The 0.6.0 deployment with the meter was `finale` at commit `db81ecc`, Space revision
+`0a63ed0` (the version number did not change then; only the frontend and the docs did).
+It adds the level-3 data-flow diagram to the README and a blue microphone level
 meter under the ring on the Listening screen. Checked live after the upload: `/api/health`
 returned `{"status":"ok","version":"0.6.0"}`, `/` returned 200 with bundle
 `/assets/index-Dhd2GXPn.js`, and that bundle contains the `.mic-wave` styles.
@@ -90,6 +90,11 @@ returned `{"status":"ok","version":"0.6.0"}`, `/` returned 200 with bundle
 fields with the headache danger sign. The meter was measured on this URL in headless
 Chrome with a fake microphone: the five bars sat at 8 px, then rose to a 21 px peak
 (93 px total), between the ring and "Sun raha hoon" at both 390 px and 1280 px wide.
+
+Current deployment: `finale` at commit `841eda4`, Space revision `353c3ae`, version
+**1.0.0**. This is the submission build: the version moved in the health contract, the
+frontend package and the Android build. `/api/health` returned
+`{"status":"ok","version":"1.0.0"}` and the Space reported `RUNNING` on that revision.
 
 This rebuild removes the "Demo only. Not medical advice." line from the home hero, the
 mid-visit footer and the admin page. Checked live after the upload: `/api/health` still
@@ -145,18 +150,21 @@ be a 500/hang); the full local report is `docs/STRESS_TEST_REPORT.md`.
 ## Android APK
 
 - Latest download: <https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>
-- Release: `apk-0.6.0`, title **ASHA-Voice APK 0.6.0**, built by Android APK run
-  `49081893110` from `finale` at `7d5d3a2` (tag `apk-0.6.0`). `versionCode` 5,
-  `versionName` 0.6.0.
-- Size: 5,843,800 bytes. SHA-256:
-  `834ba13c9060b18a74427bd54789b63be65436338edd0bed151efaa57310beed`.
-- Every earlier release is kept untouched (`apk-0.5.0`, `apk-0.4.0`, `apk-0.3.1`,
-  `apk-0.3.0`, `v1.0.0-demo`); this one is marked latest, so the download URL above now
-  serves 0.6.0.
+- Release: `apk-1.0.0`, title **ASHA-Voice 1.0.0**, built by Android APK run
+  `49091880854` from `finale` at `841eda4` (tag `apk-1.0.0`). `versionCode` 6,
+  `versionName` 1.0.0. The APK manifest was read out of the file: it names 1.0.0 and
+  not 0.6.0.
+- Size: 5,844,802 bytes. SHA-256:
+  `153586e5f657b499e2c8dfa3e2ad3503fd4766a49159c7938da7f13eacf53968`.
+  The `releases/latest` download URL was downloaded again after publishing and returns
+  these same bytes.
+- Every earlier release is kept untouched (`apk-0.6.0`, `apk-0.5.0`, `apk-0.4.0`,
+  `apk-0.3.1`, `apk-0.3.0`, `v1.0.0-demo`); this one is marked latest, so the download
+  URL above now serves 1.0.0.
 - The APK contains `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION`
   and `ACCESS_FINE_LOCATION`.
 - Because the app is a PWA, an installed browser copy can keep an old bundle until the
-  service worker updates; a hard reload (Ctrl+Shift+R) forces the 0.6.0 assets.
+  service worker updates; a hard reload (Ctrl+Shift+R) forces the 1.0.0 assets.
 - It is a debug APK; Android asks for "install unknown apps" permission. It is not a
   Play-Store build.
 
