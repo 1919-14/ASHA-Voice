@@ -1175,7 +1175,6 @@ export default function App() {
   }
 
   const midFlow = state.phase !== "idle" && state.phase !== "error" && state.phase !== "saved";
-  const browsingLibrary = !midFlow && view !== "visit";
 
   let content = screen;
   if (!midFlow && view === "tracker") {
@@ -1284,8 +1283,6 @@ export default function App() {
     );
   }
 
-  const showBanner = midFlow || browsingLibrary;
-
   return (
     <main className="app">
       <header className="app__head">
@@ -1326,8 +1323,6 @@ export default function App() {
       </header>
 
       <div className="shell__body">{content}</div>
-
-      {showBanner ? <footer className="shell__foot">{copy.banner}</footer> : null}
     </main>
   );
 }

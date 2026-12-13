@@ -164,7 +164,6 @@ async function runSample(send, label) {
   // Start from a clean home screen.
   await clickByText(send, "Nayi visit");
   await sleep(300);
-  await clickByText(send, "Demo only");
   await setViewport(send, 390, 900);
   await clickByText(send, "Hinglish");
   await sleep(300);
@@ -655,7 +654,7 @@ async function main() {
     await clickByText(send, "हिंदी");
     await sleep(600);
     const text = await bodyText(send);
-    const leaked = ["Language", "Sound", "Samples", "Visit", "Records", "Metrics", "Online", "Offline", "Demo only"].filter(
+    const leaked = ["Language", "Sound", "Samples", "Visit", "Records", "Metrics", "Online", "Offline"].filter(
       (word) => new RegExp(`(^|\s)${word}($|\s|·)`).test(text),
     );
     report.hindi = { leaks: leaked, devanagari: /[ऀ-ॿ]/.test(text) };

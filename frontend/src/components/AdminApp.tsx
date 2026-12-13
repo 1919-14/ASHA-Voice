@@ -406,7 +406,6 @@ export default function AdminApp() {
           Metadata only. Local-only data stays local: no RCH ID, precise location,
           transcript or patient name is shown here.
         </p>
-        <p>Demo only. Not medical advice.</p>
       </footer>
     </main>
   );

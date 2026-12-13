@@ -58,13 +58,6 @@
   flex: 1;
 }
 
-.shell__foot {
-  text-align: center;
-  font-size: var(--fs-label);
-  color: var(--ink-muted);
-  padding: 8px 0 0;
-}
-
 /* ---------- tab rail ---------- */
 
 .nav {
@@ -202,19 +195,7 @@
   box-shadow: var(--press);
 }
 
-/* ---------- banner and chips ---------- */
-
-.banner {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  box-shadow: var(--press-sm);
-  color: var(--ink-muted);
-  font-size: var(--fs-label);
-  font-weight: 600;
-}
+/* ---------- chips ---------- */
 
 .chip {
   display: inline-flex;
@@ -3869,7 +3850,6 @@
 
   .accountbar,
   .app__head,
-  .shell__foot,
   .summary__toolbar,
   .updatebar {
     display: none !important;

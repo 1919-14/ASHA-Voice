@@ -11,7 +11,6 @@ export interface Copy {
   headline: string;
   subheadline: string;
   mic: string;
-  banner: string;
   trust: string;
 
   language: string;
@@ -248,7 +247,6 @@ const HINGLISH: Copy = {
   headline: "Bolo. Hum sunenge.",
   subheadline: "Visit ki baat bolein, hum sirf zaroori cheezein poochhenge.",
   mic: "Bolo / Speak",
-  banner: "Demo only. Not medical advice.",
   trust: "Saving offline · Hindi · English · Hinglish · Assists, never diagnoses",
 
   language: "Bhasha",
@@ -513,7 +511,6 @@ const ENGLISH: Copy = {
   headline: "Speak. We listen.",
   subheadline: "Tell me about the visit. I will only ask about what I am unsure of.",
   mic: "Speak",
-  banner: "Demo only. Not medical advice.",
   trust: "Saving offline · Hindi · English · Hinglish · Assists, never diagnoses",
 
   language: "Language",
@@ -839,7 +836,6 @@ const HINDI: Copy = {
   noSpeechSpoken: "आवाज़ नहीं आ रही है। फ़ोन पास लाकर दोबारा बोलिए।",
   nothingFoundSpoken: "कुछ समझ नहीं आया। दोबारा बोलिए या सैंपल आज़माएँ।",
   recordEditHint: "मान बदलकर सहेजें।",
-  banner: "डेमो केवल। चिकित्सकीय सलाह नहीं।",
   trust: "ऑफ़लाइन सुरक्षित · हिंदी · अंग्रेज़ी · हिंग्लिश · सहायता करता है, निदान नहीं",
   language: "भाषा",
   langHindi: "हिंदी",
