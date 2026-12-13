@@ -11,8 +11,9 @@ Built by Team TALQ for the Scaler x Wispr Flow *India Runs on Voice* hackathon, 
 
 ## Status
 
-**The whole voice loop works end to end against the real backend.** Verified on
-2026-12-13 by driving Chrome against `docker compose up`:
+**The whole voice loop works end to end against the real backend.** The submission build
+is **1.0.0**, live at <https://vssksn-asha-voice.hf.space/>. Verified on 2026-12-13 by
+driving Chrome against `docker compose up`:
 
 | Sample | Fields extracted | Asked back | Danger sign | Saved |
 |---|---|---|---|---|
@@ -323,6 +324,9 @@ keeps the shell usable offline.
 A sideloadable Android APK is attached to the latest GitHub release:
 
 **<https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>**
+
+The latest release is **ASHA-Voice 1.0.0** (`apk-1.0.0`, `versionCode` 6, `versionName`
+1.0.0), built from the same `finale` commit as the live demo.
 
 It is a **debug demo APK**, not a Play Store build and not clinically validated. Android
 will ask you to allow installs from the browser or file manager. The APK is built by
