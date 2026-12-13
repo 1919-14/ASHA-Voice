@@ -53,7 +53,7 @@ HfApi().upload_folder(repo_id='vssksn/asha-voice', folder_path='build/space',
 Measured against the live URL, not locally:
 
 ```
-GET  /api/health  200  {"status":"ok","version":"0.3.1"}
+GET  /api/health  200  {"status":"ok","version":"0.4.0"}
 GET  /            200  contains "ASHA-Voice"
 GET  /assets/index-*.css  200
 POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
@@ -71,9 +71,18 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The current live deployment is `finale` at commit `38fb9d8`, version **0.3.1**.
+fever. The current live deployment is `finale` at commit `bd69c1b`, version **0.4.0**.
 
-0.3.1 adds the **Under the hood** tab, which runs the example sentence with
+0.4.0 adds password recovery. Live check against this URL with a throwaway account:
+`POST /api/auth/register` returned a `recovery_code`, `POST /api/auth/reset` returned
+200 with a different code, the old password then returned 401, the new password 200, and
+the token issued before the reset returned 401. No mail is sent; the 8-character code
+shown at sign-up is the proof. Accounts made before 0.4.0 have no code, so an admin sets
+their password from `/admin` (`POST /api/admin/accounts/{id}/password`), which also ends
+their sessions. The profile form now stays inside its card at a 30 px boosted font, and
+the phone field is a fixed `+91` plus 10 digits starting 6-9.
+
+0.3.1 added the **Under the hood** tab, which runs the example sentence with
 `trace: true` and shows each real call — method, URL, HTTP status, latency and the
 payloads, including the GLiNER Space. Verified live: `rules 2 ms · gliner 200 in
 300 ms (3 proposals, 1 conflict) · llm 1,300 ms · plan · danger`.
@@ -99,17 +108,17 @@ be a 500/hang); the full local report is `docs/STRESS_TEST_REPORT.md`.
 ## Android APK
 
 - Latest download: <https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>
-- Release: `apk-0.3.1`, title **ASHA-Voice demo APK 0.3.1**, built by Android APK run
-  `48954451884` from `finale` at `38fb9d8`.
-- Size: 5,345,081 bytes. SHA-256:
-  `7d003afd4fe8d59928e28153b4a16e3beda973e41c6d9bbf2fef2e1029a83bee`.
-- Every earlier release is kept untouched (`apk-0.3.0`, `v1.0.0-demo`); this one is
-  marked latest, so the download URL above now serves 0.3.1. Checked after publishing:
-  the URL returns 200 and the bytes hash to the value above.
+- Release: `apk-0.4.0`, title **ASHA-Voice APK 0.4.0**, built by Android APK run
+  `49066210442` from `finale` at `bd69c1b`.
+- Size: 5,836,587 bytes. SHA-256:
+  `1b806c1e802afa65be8914fbbe2a1463ac8baa6fa03c9b7fd3703686a138bc9a`.
+- Every earlier release is kept untouched (`apk-0.3.1`, `apk-0.3.0`, `v1.0.0-demo`);
+  this one is marked latest, so the download URL above now serves 0.4.0. Checked after
+  publishing: the URL returns 200 and the bytes hash to the value above.
 - The APK contains `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION`
   and `ACCESS_FINE_LOCATION`.
 - Because the app is a PWA, an installed browser copy can keep an old bundle until the
-  service worker updates; a hard reload (Ctrl+Shift+R) forces the 0.3.1 assets.
+  service worker updates; a hard reload (Ctrl+Shift+R) forces the 0.4.0 assets.
 - It is a debug APK; Android asks for "install unknown apps" permission. It is not a
   Play-Store build.
 
