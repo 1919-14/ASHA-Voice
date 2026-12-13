@@ -71,8 +71,8 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The current live deployment is `finale` at commit `7d5d3a2`, version **0.6.0**
-(Space revision `719523a`).
+fever. The current live deployment is `finale` at commit `a0a6be2`, version **0.6.0**
+(Space revision `f315f41`, which adds the semantic label to the engine chip).
 
 0.6.0 adds the two-engine name check. Live check after the upload: `/api/health`
 returned `{"status":"ok","version":"0.6.0"}`. The endpoint was checked locally with
