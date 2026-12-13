@@ -22,6 +22,7 @@ from app.api import (
     answer,
     auth,
     capabilities,
+    chat,
     danger,
     extract,
     fed,
@@ -77,6 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(capabilities.router, prefix="/api")
     app.include_router(transcribe.router, prefix="/api")
     app.include_router(summary.router, prefix="/api")
+    app.include_router(chat.router, prefix="/api")
     app.add_exception_handler(RequestValidationError, _validation_error)
     _mount_static(app)
     return app

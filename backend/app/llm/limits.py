@@ -17,10 +17,11 @@ from collections import deque
 from datetime import UTC, date, datetime
 from threading import Lock
 
-from app.config import daily_caps
+from app.config import chat_daily_cap, daily_caps
 
 LLM_PER_MINUTE = 20
 STT_PER_MINUTE = 6
+CHAT_PER_MINUTE = 10
 
 ALLOWED = None
 
@@ -38,15 +39,19 @@ class Limits:
         llm_cap, stt_cap = daily_caps()
         self.llm_per_minute = llm_per_minute
         self.stt_per_minute = stt_per_minute
+        self.chat_per_minute = CHAT_PER_MINUTE
         self.llm_daily_cap = llm_cap if llm_daily_cap is None else llm_daily_cap
         self.stt_daily_cap = stt_cap if stt_daily_cap is None else stt_daily_cap
+        self.chat_daily_cap = chat_daily_cap()
 
         self._lock = Lock()
         self._llm_calls: dict[str, deque[float]] = {}
         self._stt_calls: dict[str, deque[float]] = {}
+        self._chat_calls: dict[str, deque[float]] = {}
         self._day = _utc_day()
         self._llm_today = 0
         self._stt_today = 0
+        self._chat_today = 0
 
     def _roll_day(self) -> None:
         today = _utc_day()
@@ -54,6 +59,7 @@ class Limits:
             self._day = today
             self._llm_today = 0
             self._stt_today = 0
+            self._chat_today = 0
 
     def _allow(
         self,
@@ -90,14 +96,26 @@ class Limits:
                 self._stt_today += 1
             return blocked
 
+    def allow_chat(self, client: str) -> str | None:
+        with self._lock:
+            self._roll_day()
+            if self._chat_today >= self.chat_daily_cap:
+                return "daily_cap"
+            blocked = self._allow(self._chat_calls, client, self.chat_per_minute)
+            if blocked is None:
+                self._chat_today += 1
+            return blocked
+
     def reset(self) -> None:
         """Test hook: forget every window and counter."""
         with self._lock:
             self._llm_calls.clear()
             self._stt_calls.clear()
+            self._chat_calls.clear()
             self._day = _utc_day()
             self._llm_today = 0
             self._stt_today = 0
+            self._chat_today = 0
 
 
 def _utc_day() -> date:

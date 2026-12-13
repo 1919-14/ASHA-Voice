@@ -127,8 +127,23 @@ export interface ExtractMeta {
 export interface Capabilities {
   llm: boolean;
   stt: boolean;
+  /** Additive: the in-app helper, on when its own key is set. */
+  chat?: boolean;
   llm_model: string;
   stt_model: string;
+  chat_model?: string;
+}
+
+/** One helper message. The server accepts `user` and `assistant` only. */
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  engine: string;
+  llm_status: string;
 }
 
 export interface TranscribeResponse {

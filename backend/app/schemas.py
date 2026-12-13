@@ -265,8 +265,40 @@ class CapabilitiesOut(BaseModel):
 
     llm: bool
     stt: bool
+    # Additive: the in-app helper, which has its own key and can be on by itself.
+    chat: bool = False
     llm_model: str
     stt_model: str
+    chat_model: str = ""
+
+
+class ChatTurn(BaseModel):
+    """One message in the helper conversation. Only these two roles exist."""
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=600)
+
+
+class ChatRequest(BaseModel):
+    """POST /api/chat body.
+
+    `screen`, `phase` and `focus` are app state names, never patient data: they
+    let the helper answer about the screen the worker is looking at.
+    """
+
+    messages: list[ChatTurn] = Field(min_length=1, max_length=12)
+    lang: Lang = "hinglish"
+    screen: str = Field(default="visit", max_length=40)
+    phase: str = Field(default="idle", max_length=40)
+    focus: str = Field(default="", max_length=40)
+
+
+class ChatResponse(BaseModel):
+    """A short plain-text answer, with the engine that wrote it."""
+
+    reply: str = Field(min_length=1, max_length=800)
+    engine: str = "rules"
+    llm_status: str = "disabled"
 
 
 class TranscribeResponse(BaseModel):
