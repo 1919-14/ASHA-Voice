@@ -71,7 +71,12 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The current live deployment is `finale` at commit `bd69c1b`, version **0.4.0**.
+fever. The current live deployment is `finale` at commit `b742cd4`, version **0.4.0**.
+
+This rebuild removes the "Demo only. Not medical advice." line from the home hero, the
+mid-visit footer and the admin page. Checked live after the upload: `/api/health` still
+reports **0.4.0**, `/` returns 200, and the served `/assets/index-DVaQ-ro3.js` bundle no
+longer contains that string.
 
 0.4.0 adds password recovery. Live check against this URL with a throwaway account:
 `POST /api/auth/register` returned a `recovery_code`, `POST /api/auth/reset` returned
@@ -109,9 +114,11 @@ be a 500/hang); the full local report is `docs/STRESS_TEST_REPORT.md`.
 
 - Latest download: <https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>
 - Release: `apk-0.4.0`, title **ASHA-Voice APK 0.4.0**, built by Android APK run
-  `49066210442` from `finale` at `bd69c1b`.
-- Size: 5,836,587 bytes. SHA-256:
-  `1b806c1e802afa65be8914fbbe2a1463ac8baa6fa03c9b7fd3703686a138bc9a`.
+  `49072550068` from `finale` at `b742cd4`. The asset was replaced on 13 December 2026
+  with the build that drops the demo-only line; the size and hash below are the
+  refreshed bytes.
+- Size: 5,836,377 bytes. SHA-256:
+  `496a1c304c5facedfd0a7b570111496b30ac1f479557175201e64502f66a3e6b`.
 - Every earlier release is kept untouched (`apk-0.3.1`, `apk-0.3.0`, `v1.0.0-demo`);
   this one is marked latest, so the download URL above now serves 0.4.0. Checked after
   publishing: the URL returns 200 and the bytes hash to the value above.
