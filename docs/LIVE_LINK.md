@@ -53,7 +53,7 @@ HfApi().upload_folder(repo_id='vssksn/asha-voice', folder_path='build/space',
 Measured against the live URL, not locally:
 
 ```
-GET  /api/health  200  {"status":"ok","version":"0.5.0"}
+GET  /api/health  200  {"status":"ok","version":"0.6.0"}
 GET  /            200  contains "ASHA-Voice"
 GET  /assets/index-*.css  200
 POST /api/extract  a → 200 fields=[name, village, pregnancy_months, bp, symptoms]
@@ -71,8 +71,14 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The current live deployment is `finale` at commit `1f601fb` plus the
-plain-text reply fix at `909b494`, version **0.5.0**.
+fever. The current live deployment is `finale` at commit `7d5d3a2`, version **0.6.0**
+(Space revision `719523a`).
+
+0.6.0 adds the two-engine name check. Live check after the upload: `/api/health`
+returned `{"status":"ok","version":"0.6.0"}`. The endpoint was checked locally with
+both readings of one clip: the same name returned `agree: true`, and "Ravi" against
+"Ram" returned both names with `agree: false`. The Review card itself was not viewed
+in a browser with a real microphone; that needs one spoken visit on Chrome.
 
 This rebuild removes the "Demo only. Not medical advice." line from the home hero, the
 mid-visit footer and the admin page. Checked live after the upload: `/api/health` still
@@ -128,17 +134,18 @@ be a 500/hang); the full local report is `docs/STRESS_TEST_REPORT.md`.
 ## Android APK
 
 - Latest download: <https://github.com/1919-14/ASHA-Voice/releases/latest/download/asha-voice.apk>
-- Release: `apk-0.5.0`, title **ASHA-Voice APK 0.5.0**, built by Android APK run
-  `49077537001` from `finale` at `1f601fb` (tag `apk-0.5.0`).
-- Size: 5,842,228 bytes. SHA-256:
-  `1656645d53abe0b7aee343bf239d33b4153b1f25d3786227945501557d740739`.
-- Every earlier release is kept untouched (`apk-0.4.0`, `apk-0.3.1`, `apk-0.3.0`,
-  `v1.0.0-demo`); this one is marked latest, so the download URL above now serves 0.5.0.
-  Checked after publishing: the URL returns 200 and the bytes hash to the value above.
+- Release: `apk-0.6.0`, title **ASHA-Voice APK 0.6.0**, built by Android APK run
+  `49081893110` from `finale` at `7d5d3a2` (tag `apk-0.6.0`). `versionCode` 5,
+  `versionName` 0.6.0.
+- Size: 5,843,800 bytes. SHA-256:
+  `834ba13c9060b18a74427bd54789b63be65436338edd0bed151efaa57310beed`.
+- Every earlier release is kept untouched (`apk-0.5.0`, `apk-0.4.0`, `apk-0.3.1`,
+  `apk-0.3.0`, `v1.0.0-demo`); this one is marked latest, so the download URL above now
+  serves 0.6.0.
 - The APK contains `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION`
   and `ACCESS_FINE_LOCATION`.
 - Because the app is a PWA, an installed browser copy can keep an old bundle until the
-  service worker updates; a hard reload (Ctrl+Shift+R) forces the 0.5.0 assets.
+  service worker updates; a hard reload (Ctrl+Shift+R) forces the 0.6.0 assets.
 - It is a debug APK; Android asks for "install unknown apps" permission. It is not a
   Play-Store build.
 
