@@ -24,6 +24,7 @@ import {
   type FedLexicon,
   type Lang,
   type MetricsResponse,
+  type NameCheck,
   type QualityResponse,
   type NoiseLevel,
   type RecordField,
@@ -34,6 +35,7 @@ import DebugTranscript from "./components/DebugTranscript";
 import InstallApp from "./components/InstallApp";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
 import { useSpeechSynthesis } from "./hooks/useSpeechSynthesis";
+import { useVisitAudioRecorder } from "./hooks/useVisitAudioRecorder";
 import { copyFor } from "./i18n";
 import {
   asrConfidenceForRequest,
@@ -152,6 +154,11 @@ export default function App() {
   /** Every final phrase of the visit being spoken, until the worker taps Done. */
   const [heard, setHeard] = useState("");
   const heardRef = useRef<RecognitionResult[]>([]);
+  /**
+   * Both engines heard one clip and named different people. Shown on Review so
+   * the worker picks; nothing is replaced on her behalf.
+   */
+  const [nameCheck, setNameCheck] = useState<NameCheck | null>(null);
 
   // Local caches are scoped to the signed-in account, not just the device: a
   // second account on the same browser must not see the first account's records.
@@ -459,6 +466,33 @@ export default function App() {
     setHeard(heardRef.current.map((part) => part.transcript).join(" "));
   }, []);
 
+  const {
+    start: startVisitAudio,
+    stop: stopVisitAudio,
+    cancel: cancelVisitAudio,
+  } = useVisitAudioRecorder();
+
+  /**
+   * Send the same clip to the cloud engine and compare the name it heard with
+   * the one the browser reported. A disagreement is only ever shown, never applied.
+   */
+  const compareHeardNames = useCallback(
+    (blob: Blob | null, browserText: string) => {
+      if (!blob || !browserText.trim() || !capabilities?.stt) return;
+      transcribeAudio(blob, stateRef.current.lang, browserText)
+        .then((result) => {
+          const check = result.name_check;
+          if (check && !check.agree && check.browser_name && check.whisper_name) {
+            setNameCheck(check);
+          }
+        })
+        .catch(() => {
+          // A failed check is silent: the visit already has its own transcript.
+        });
+    },
+    [capabilities],
+  );
+
   const handleFailure = useCallback((reason: SpeechFailure) => {
     // A failed answer-by-voice must never move the visit. Treating it like a failed
     // visit capture used to drop the worker to idle and lose the whole record.
@@ -476,6 +510,7 @@ export default function App() {
       const combined = combineCaptures(heardRef.current);
       heardRef.current = [];
       setHeard("");
+      void stopVisitAudio().then((blob) => compareHeardNames(blob, combined.transcript));
       dispatch({
         type: "TRANSCRIPT",
         transcript: combined.transcript,
@@ -486,7 +521,7 @@ export default function App() {
     }
 
     dispatch({ type: "SPEECH_FAILED", reason });
-  }, []);
+  }, [compareHeardNames, stopVisitAudio]);
 
   const handleCloudAudio = useCallback((blob: Blob) => {
     setCloudBusy(true);
@@ -945,7 +980,11 @@ export default function App() {
     visitStartedAt.current = Date.now();
     heardRef.current = [];
     setHeard("");
+    setNameCheck(null);
     dispatch({ type: "START_LISTENING" });
+    // A second silent capture runs beside the browser recogniser, so the same
+    // clip can be checked by the cloud engine. It is skipped without a key.
+    if (capabilities?.stt) startVisitAudio();
     // Keep the mic open across pauses; the worker decides when the note is complete.
     // A relaxed speaker may take a moment before the first word.
     recognition.start({ keepListening: true, noSpeechMs: 10000 });
@@ -960,10 +999,12 @@ export default function App() {
     recognition.stop();
 
     if (!combined.transcript) {
+      cancelVisitAudio();
       dispatch({ type: "SPEECH_FAILED", reason: "no-speech" });
       return;
     }
 
+    void stopVisitAudio().then((blob) => compareHeardNames(blob, combined.transcript));
     dispatch({
       type: "TRANSCRIPT",
       transcript: combined.transcript,
@@ -985,6 +1026,8 @@ export default function App() {
 
   const cancel = () => {
     recognition.stop();
+    cancelVisitAudio();
+    setNameCheck(null);
     speech.cancel();
     targetRef.current = "visit";
     heardRef.current = [];
@@ -1071,6 +1114,12 @@ export default function App() {
           state={state}
           copy={copy}
           priorLine={priorLine.hasContent ? priorLine : null}
+          nameCheck={nameCheck}
+          onPickName={(value) => {
+            dispatch({ type: "EDIT_FIELD", field: "name", value, display: value });
+            setNameCheck(null);
+          }}
+          onDismissNameCheck={() => setNameCheck(null)}
           onContinue={() => dispatch({ type: "CONTINUE_REVIEW" })}
           onCancel={cancel}
           onSaveField={(name, value, display) =>

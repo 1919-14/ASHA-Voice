@@ -927,6 +927,22 @@ def _person(raw: str, village: str | None = None) -> NameGuess:
     return NameGuess()
 
 
+def person_name(raw: str) -> str | None:
+    """The patient's name as one transcript states it, or None.
+
+    Exposed for the two-engine name check: the browser recogniser and Whisper each
+    read the same clip, and only the name they heard is compared. Unknown names are
+    returned as spoken, so the two spellings can be shown side by side.
+    """
+    if not raw.strip():
+        return None
+    guess = _person(raw)
+    if guess.candidate is None:
+        return None
+    value = str(guess.candidate.value).strip()
+    return value or None
+
+
 def _village(text: str) -> FieldCandidate | None:
     """The place named by any of the ways a village is mentioned.
 

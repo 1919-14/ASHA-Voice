@@ -1,6 +1,12 @@
 import { useMemo, useState, type FormEvent } from "react";
 
-import { isoToday, type Lang, type LocalLocation, type OpenIssue } from "../api/types";
+import {
+  isoToday,
+  type Lang,
+  type LocalLocation,
+  type NameCheck,
+  type OpenIssue,
+} from "../api/types";
 import StatusBadge from "../components/StatusBadge";
 import IssueChips from "../components/IssueChips";
 import LocationCheck from "../components/LocationCheck";
@@ -19,6 +25,11 @@ export interface ReviewProps {
   copy: Copy;
   /** WF-B2: one line for a matched return; null on a first visit. */
   priorLine?: PriorLine | null;
+  /** Both engines named someone and the names differ. */
+  nameCheck?: NameCheck | null;
+  /** Store the name the worker picked. */
+  onPickName?: (value: string) => void;
+  onDismissNameCheck?: () => void;
   onContinue: () => void;
   onCancel: () => void;
   /** Persist one corrected value. The keypad and the voice answer use it too. */
@@ -36,10 +47,45 @@ export interface ReviewProps {
   onSnoozeIssue: (issue: OpenIssue) => void;
 }
 
+/** Words for the two-engine name check, kept beside the screen that shows it. */
+function nameCheckCopy(lang: Lang) {
+  if (lang === "en") {
+    return {
+      title: "The two voices heard different names",
+      hint: "Both heard this clip. Check the patient's name before you continue.",
+      browser: "Phone heard",
+      whisper: "Cloud heard",
+      ask: "Which name is right?",
+      keep: "Neither: keep what is written",
+    };
+  }
+  if (lang === "hi") {
+    return {
+      title: "दोनों ने अलग नाम सुना",
+      hint: "दोनों ने यही आवाज़ सुनी। आगे बढ़ने से पहले नाम देख लें।",
+      browser: "फ़ोन ने सुना",
+      whisper: "क्लाउड ने सुना",
+      ask: "कौन सा नाम सही है?",
+      keep: "कोई नहीं: जो लिखा है वही रखें",
+    };
+  }
+  return {
+    title: "Dono awaaz ne alag naam suna",
+    hint: "Dono ne yahi clip suni. Aage badhne se pehle naam check kar lein.",
+    browser: "Phone ne suna",
+    whisper: "Cloud ne suna",
+    ask: "Kaunsa naam sahi hai?",
+    keep: "Dono nahi: jo likha hai wahi rakhein",
+  };
+}
+
 export default function Review({
   state,
   copy,
   priorLine = null,
+  nameCheck = null,
+  onPickName,
+  onDismissNameCheck,
   onContinue,
   onCancel,
   onSaveField,
@@ -69,6 +115,7 @@ export default function Review({
   const offlineLite = state.fields.some((entry) =>
     entry.field.reasons.includes("offline_lite"),
   );
+  const nameWords = nameCheckCopy(state.lang as Lang);
 
   // The next survey date is an ordinary stored field, edited here as a date picker.
   // Extractors may fill it from speech; the worker can always set or clear it.
@@ -258,6 +305,49 @@ export default function Review({
             </p>
           ) : null}
         </>
+      ) : null}
+
+      {nameCheck && !nameCheck.agree && nameCheck.browser_name && nameCheck.whisper_name ? (
+        <section
+          className="namecheck glass"
+          aria-labelledby="namecheck-title"
+          aria-live="polite"
+        >
+          <h2 className="namecheck__title" id="namecheck-title">
+            {nameWords.title}
+          </h2>
+          <p className="namecheck__hint">{nameWords.hint}</p>
+          <p className="namecheck__heard">
+            {nameWords.browser}: <strong>{nameCheck.browser_name}</strong>
+          </p>
+          <p className="namecheck__heard">
+            {nameWords.whisper}: <strong>{nameCheck.whisper_name}</strong>
+          </p>
+          <p className="namecheck__ask">{nameWords.ask}</p>
+          <div className="namecheck__actions">
+            <button
+              type="button"
+              className="pill pill--solid pill--tight"
+              onClick={() => onPickName?.(nameCheck.browser_name as string)}
+            >
+              {nameCheck.browser_name}
+            </button>
+            <button
+              type="button"
+              className="pill pill--solid pill--tight"
+              onClick={() => onPickName?.(nameCheck.whisper_name as string)}
+            >
+              {nameCheck.whisper_name}
+            </button>
+            <button
+              type="button"
+              className="linkbtn"
+              onClick={() => onDismissNameCheck?.()}
+            >
+              {nameWords.keep}
+            </button>
+          </div>
+        </section>
       ) : null}
 
       <ul className="fields">

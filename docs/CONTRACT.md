@@ -274,11 +274,26 @@ are never returned, in any form.
 ## POST /api/transcribe
 
 `multipart/form-data` with `audio` (webm, ogg, wav, mp3, m4a; max 10 MB, max 30 s) and
-`lang` (`hi`, `en`, `hinglish`).
+`lang` (`hi`, `en`, `hinglish`). An optional `text` (the browser transcript of the same
+clip, max 1000 characters) turns on the two-engine name check.
 
 ```json
 {"text": "ram ka bp 120 by 80", "language": "hi", "asr_confidence": 0.91, "engine": "groq-whisper"}
 ```
+
+With `text`, the response also carries `name_check`, which is otherwise `null`:
+
+```json
+{"browser_name": "Ram Shukla", "whisper_name": "Rahul", "agree": false}
+```
+
+- Each name is read from its own transcript with the same extractor and returned as
+  spoken, so an unknown name is not corrected.
+- `agree` is true unless both readings name someone and the names differ. One name
+  containing the other ("Sunita" and "Sunita Devi") counts as agreement, as does a
+  missing name on either side.
+- When `agree` is false the app shows both names on Review and asks which one is right.
+  Nothing is replaced without that answer.
 
 - `asr_confidence` is derived from the mean `avg_logprob` of the returned segments and is
   `null` when the service does not return them. It is not a per-word score.
