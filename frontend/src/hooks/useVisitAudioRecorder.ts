@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { publishMicStream, reserveMic } from "../lib/micLevel";
 
 export interface VisitAudioRecorder {
   supported: boolean;
@@ -32,6 +33,8 @@ export function useVisitAudioRecorder(): VisitAudioRecorder {
   const release = useCallback(() => {
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
+    // The level meter reads this stream, so tell it the audio is gone.
+    publishMicStream(null);
   }, []);
 
   const settle = useCallback((blob: Blob | null) => {
@@ -45,6 +48,9 @@ export function useVisitAudioRecorder(): VisitAudioRecorder {
     if (!supported || active.current) return;
     active.current = true;
     chunks.current = [];
+    // Claim the microphone before the prompt opens, so the level meter waits
+    // for this stream instead of asking for a second capture.
+    reserveMic();
 
     navigator.mediaDevices
       .getUserMedia({ audio: true })
@@ -65,6 +71,8 @@ export function useVisitAudioRecorder(): VisitAudioRecorder {
         }
 
         stream.current = captured;
+        // Share the one capture with the level meter.
+        publishMicStream(captured);
         media.ondataavailable = (event) => {
           if (event.data.size > 0) chunks.current.push(event.data);
         };
