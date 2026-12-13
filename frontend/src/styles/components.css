@@ -1956,6 +1956,21 @@
   height: 34px;
 }
 
+.mic-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 64px;
+}
+
+.mic-wave__bar {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #7fb0ff, #3f6fe0);
+}
+
 .listening__title {
   font-size: var(--fs-title);
 }
