@@ -1,5 +1,6 @@
 import type { Copy } from "../i18n";
 import MicIcon from "../components/MicIcon";
+import MicWave from "../components/MicWave";
 
 export interface ListeningProps {
   copy: Copy;
@@ -21,6 +22,8 @@ export default function Listening({ copy, heard, interim, onDone, onCancel }: Li
             <MicIcon />
           </span>
         </div>
+
+        <MicWave />
 
         <h1 className="listening__title">{copy.listening}</h1>
 
