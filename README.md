@@ -12,7 +12,7 @@ Built by Team TALQ for the Scaler x Wispr Flow *India Runs on Voice* hackathon, 
 ## Status
 
 **The whole voice loop works end to end against the real backend.** Verified on
-2026-11-29 by driving Chrome against `docker compose up`:
+2026-12-13 by driving Chrome against `docker compose up`:
 
 | Sample | Fields extracted | Asked back | Danger sign | Saved |
 |---|---|---|---|---|
@@ -31,11 +31,17 @@ rules, fills only fields the rules left empty, and a disagreement on one field i
 conflict that goes to the optional model. Measured on CPU Basic: warm p95 478 ms, peak
 RSS 2.9 GB (`docs/GLINER_BENCH.md`).
 
-**It is disabled unless `GLINER_URL` and `GLINER_API_KEY` are set, because on the 50-case
+**It is off unless `GLINER_URL` and `GLINER_API_KEY` are set, because on the 50-case
 evaluation it did not improve accuracy and added about 437 ms per visit**
 (`docs/EVAL_HISTORY.md`). The tier is kept because the next eval set contains conditions
 outside the rule vocabulary, where it can show value. Until that measurement exists, no
 claim is made that it improves extraction.
+
+On the live Space both variables are set, so the tier really runs. A live check on
+2026-12-13 answered in 187 ms with `meta.gliner_status: ok`. It added no field on that
+visit because the rules had already found the same name and symptom, so the engine stayed
+`rules+llm`. The Review chip names the tier when it does take part: **Rules + Semantic**,
+or **Rules + AI + Semantic** when the model also ran.
 
 What works right now:
 
@@ -203,8 +209,8 @@ rather than dead, and the sentence stays on screen.
 
 ![The Kyun? button with a voice available](docs/screenshots/verify-kyun-1280.png)
 
-The screenshots are captured from the running app in Chrome, with the API response
-pinned so the state is reproducible; they are not mockups.
+The screenshots are captured from the running app in Chrome at a fixed viewport, on a
+demo account; they are not mockups.
 
 Submission material: `docs/DEMO_SCRIPT.md` (3-minute timeline), `docs/DECK_OUTLINE.md`
 (the four required points), `docs/SUBMISSION_CHECKLIST.md` and `docs/FINAL_REPORT.md`.
@@ -275,7 +281,8 @@ account's missing rows from HF. The pull never overwrites a pending local record
 **Limitation:** the HF demo currently uses `/tmp/asha.db`, which is ephemeral. Accounts
 and server records reset when the Space is rebuilt or its filesystem is replaced. Enable
 HF persistent storage or use a managed Postgres before treating this as durable clinical
-storage. There is no email verification or password reset yet.
+storage. There is no email verification. A password reset uses the 8-character recovery
+code shown at sign-up; no email is sent.
 
 ### Owner admin panel
 
@@ -351,7 +358,8 @@ What changes with a key:
   right; it never replaces a name on its own. Without a key this check is skipped.
 - `POST /api/summarize` writes the two-sentence summary on each record. Without a key
   the same endpoint uses a deterministic Hinglish template, so summaries never disappear.
-- Review shows the engine badge, `Rules` or `Rules + AI`.
+- Review shows the engine badge from the response's own `engine` string: `Rules`,
+  `Rules + AI`, `Rules + Semantic`, or `Rules + AI + Semantic`.
 
 ### In-app helper bot
 
@@ -382,7 +390,7 @@ Home, at laptop size — one cool-grey surface, depth from two opposing shadows:
 
 ![Home screen: neumorphic cards, a raised microphone in a recessed well, and a control panel with language, sound, samples and typing](docs/screenshots/home-1280.png)
 
-The visit flow, captured by `node scripts/browser_check.mjs screens` at 390px:
+The visit flow, captured by driving Chrome against the running app at 390px:
 
 | What I heard | Read-back | Danger sign | Saved |
 |---|---|---|---|
@@ -414,9 +422,9 @@ with exactly what the recogniser returned.
 
 ```bash
 bash scripts/clean_start_test.sh     # fresh stack, health through nginx, prints CLEAN_START_OK
-cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 1048 passed, 1 skipped
+cd backend  && ../.venv/Scripts/python.exe -m pytest -q     # 1143 passed, 1 skipped
 cd backend  && ../.venv/Scripts/python.exe -m eval.messy   # real-style transcripts, by engine
-cd frontend && npm test                                    # 377 passed
+cd frontend && npm test                                    # 386 passed
 python scripts/stress_test.py --requests 2000 --concurrency 48  # see docs/STRESS_TEST_REPORT.md
 cd frontend && npm run lint && npm run build               # eslint and tsc
 ```
