@@ -184,10 +184,13 @@ export function fetchCapabilities(): Promise<Capabilities> {
 export async function transcribeAudio(
   blob: Blob,
   lang: string,
+  text?: string,
 ): Promise<TranscribeResponse> {
   const form = new FormData();
   form.append("audio", blob, "note.webm");
   form.append("lang", lang);
+  // The browser transcript lets the server compare both readings of the name.
+  if (text?.trim()) form.append("text", text.slice(0, 1000));
   const response = await fetch(`${API_BASE}/api/transcribe`, {
     method: "POST",
     headers: authHeaders(),

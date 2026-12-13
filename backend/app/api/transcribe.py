@@ -7,6 +7,7 @@ the frontend keeps the browser recogniser.
 
 from __future__ import annotations
 
+import re
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
@@ -14,9 +15,49 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from app.config import MAX_AUDIO_BYTES
 from app.llm.limits import client_id, limits
 from app.llm.runtime import get_stt
-from app.schemas import TranscribeResponse
+from app.nlp import honorifics
+from app.nlp.extractor import person_name
+from app.schemas import NameCheck, TranscribeResponse
 
 router = APIRouter(tags=["transcribe"])
+
+# Letters only: a name is compared as words, never as digits or punctuation.
+NAME_WORD_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
+
+
+def _name_key(name: str | None) -> frozenset[str]:
+    if not name:
+        return frozenset()
+    return frozenset(
+        word
+        for word in NAME_WORD_RE.findall(name.casefold())
+        if not honorifics.is_title(word)
+    )
+
+
+def _names_agree(browser: str | None, whisper: str | None) -> bool:
+    """True unless both engines named someone and the names differ.
+
+    "Sunita" and "Sunita Devi" are the same person, so one set of words containing
+    the other counts as agreement. A missing name on either side is no signal.
+    """
+    left, right = _name_key(browser), _name_key(whisper)
+    if not left or not right:
+        return True
+    return left <= right or right <= left
+
+
+def _name_check(browser_text: str | None, whisper_text: str) -> NameCheck | None:
+    if browser_text is None or not browser_text.strip():
+        return None
+    browser = person_name(browser_text)
+    whisper = person_name(whisper_text)
+    return NameCheck(
+        browser_name=browser,
+        whisper_name=whisper,
+        agree=_names_agree(browser, whisper),
+    )
+
 
 ALLOWED_TYPES = frozenset(
     {
@@ -38,6 +79,7 @@ async def post_transcribe(
     request: Request,
     audio: Annotated[UploadFile, File()],
     lang: Annotated[Literal["hi", "en", "hinglish"], Form()] = "hinglish",
+    text: Annotated[str | None, Form(max_length=1000)] = None,
 ) -> TranscribeResponse:
     provider = get_stt()
     if provider is None:
@@ -104,4 +146,5 @@ async def post_transcribe(
         language=result.language,
         asr_confidence=result.confidence,
         engine="groq-whisper",
+        name_check=_name_check(text, result.text),
     )

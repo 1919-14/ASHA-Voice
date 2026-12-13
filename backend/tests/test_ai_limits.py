@@ -152,7 +152,54 @@ class TestTranscribe:
             "language": "hi",
             "asr_confidence": 0.91,
             "engine": "groq-whisper",
+            "name_check": None,
         }
+
+    def test_two_engines_that_agree_on_the_name_keep_going(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(transcribe_api, "get_stt", lambda: FakeStt())
+        response = client.post(
+            "/api/transcribe",
+            files={"audio": ("note.webm", b"audio-bytes", "audio/webm")},
+            data={"lang": "hi", "text": "ram ka bp 120 by 80"},
+        )
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["name_check"] == {
+            "browser_name": "Ram",
+            "whisper_name": "Ram",
+            "agree": True,
+        }
+
+    def test_a_different_name_is_reported_with_both_readings(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(transcribe_api, "get_stt", lambda: FakeStt())
+        response = client.post(
+            "/api/transcribe",
+            files={"audio": ("note.webm", b"audio-bytes", "audio/webm")},
+            data={"lang": "hi", "text": "ravi ka bp 120 by 80"},
+        )
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["name_check"] == {
+            "browser_name": "Ravi",
+            "whisper_name": "Ram",
+            "agree": False,
+        }
+
+    def test_a_honorific_after_the_same_name_is_not_a_disagreement(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(transcribe_api, "get_stt", lambda: FakeStt())
+        response = client.post(
+            "/api/transcribe",
+            files={"audio": ("note.webm", b"audio-bytes", "audio/webm")},
+            data={"lang": "hi", "text": "ram ji ka bp 120 by 80"},
+        )
+        assert response.status_code == 200
+        assert response.json()["name_check"]["agree"] is True
 
     def test_unsupported_type_is_422(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(transcribe_api, "get_stt", lambda: FakeStt())

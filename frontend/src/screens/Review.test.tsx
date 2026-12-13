@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { isoToday } from "../api/types";
+import { isoToday, type NameCheck } from "../api/types";
 import { copyFor } from "../i18n";
 import { addDays } from "../lib/dates";
 import { initialState, type FieldState, type VisitState } from "../state/visitMachine";
@@ -138,5 +138,53 @@ describe("Review next survey date", () => {
     fireEvent.click(screen.getByRole("button", { name: copy.manualFormApply }));
 
     expect(onSaveField).toHaveBeenCalledWith("weight_kg", 55, "55");
+  });
+});
+
+function renderNameCheck(
+  nameCheck: NameCheck,
+  onPickName: (value: string) => void = () => undefined,
+) {
+  return render(
+    <Review
+      state={reviewState()}
+      copy={copy}
+      nameCheck={nameCheck}
+      onPickName={onPickName}
+      onDismissNameCheck={() => undefined}
+      onContinue={() => undefined}
+      onCancel={() => undefined}
+      onSaveField={() => undefined}
+      onSetNextVisit={() => undefined}
+      onSetLocation={() => undefined}
+      onRetry={() => undefined}
+      onResolveCondition={() => undefined}
+      onRestoreCondition={() => undefined}
+      onResolveIssue={() => undefined}
+      onRestoreIssue={() => undefined}
+      onSnoozeIssue={() => undefined}
+    />,
+  );
+}
+
+describe("Review name check", () => {
+  it("shows both names and stores the one the worker picks", async () => {
+    const user = userEvent.setup();
+    const onPickName = vi.fn();
+    renderNameCheck(
+      { browser_name: "Ram Shukla", whisper_name: "Rahul", agree: false },
+      onPickName,
+    );
+
+    expect(screen.getByText("Ram Shukla", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("Rahul", { selector: "strong" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Rahul" }));
+    expect(onPickName).toHaveBeenCalledWith("Rahul");
+  });
+
+  it("asks nothing when the two engines agree", () => {
+    renderNameCheck({ browser_name: "Ram", whisper_name: "Ram", agree: true });
+    expect(screen.queryByText("Dono awaaz ne alag naam suna")).not.toBeInTheDocument();
   });
 });

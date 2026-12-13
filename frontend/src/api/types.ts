@@ -146,11 +146,20 @@ export interface ChatResponse {
   llm_status: string;
 }
 
+/** The patient's name as each engine heard it on the same clip. */
+export interface NameCheck {
+  browser_name: string | null;
+  whisper_name: string | null;
+  agree: boolean;
+}
+
 export interface TranscribeResponse {
   text: string;
   language: string | null;
   asr_confidence: number | null;
   engine: string;
+  /** Present only when the request carried the browser transcript. */
+  name_check?: NameCheck | null;
 }
 
 export interface SummaryResponse {

@@ -301,13 +301,30 @@ class ChatResponse(BaseModel):
     llm_status: str = "disabled"
 
 
+class NameCheck(BaseModel):
+    """The patient's name as each engine heard it on the same clip.
+
+    `agree` is true whenever the two readings cannot be told apart, and also when
+    one engine named nobody: a missing name is not a disagreement.
+    """
+
+    browser_name: str | None = None
+    whisper_name: str | None = None
+    agree: bool = True
+
+
 class TranscribeResponse(BaseModel):
-    """POST /api/transcribe."""
+    """POST /api/transcribe.
+
+    `name_check` is only present when the request carried the browser transcript
+    (`text`), so an older caller sees the same shape as before.
+    """
 
     text: str
     language: str | None = None
     asr_confidence: float | None = None
     engine: str
+    name_check: NameCheck | None = None
 
 
 class KinReference(BaseModel):

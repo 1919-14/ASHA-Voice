@@ -345,6 +345,10 @@ What changes with a key:
 - `POST /api/transcribe` accepts a 30 s recording and returns text. The UI shows a
   **Cloud speech (Groq)** toggle and a privacy line: audio and text go to Groq, demo
   data only.
+- During a spoken visit a second silent recording runs beside the browser recogniser.
+  When the visit ends, the same clip goes to Whisper and the patient's name is read from
+  both transcripts. If the two names differ, Review shows both and asks which one is
+  right; it never replaces a name on its own. Without a key this check is skipped.
 - `POST /api/summarize` writes the two-sentence summary on each record. Without a key
   the same endpoint uses a deterministic Hinglish template, so summaries never disappear.
 - Review shows the engine badge, `Rules` or `Rules + AI`.
