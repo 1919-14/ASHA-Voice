@@ -60,6 +60,8 @@ What works right now:
 - the microphone stays open across pauses: every phrase is kept and the worker taps
   **Ho gaya / Done** when the thought is complete, so a mid-sentence pause never submits
   half a visit;
+- a blue level meter under the ring shows the live microphone level, so the worker can
+  tell a quiet room from a phone that is hearing speech;
 - spoken read-back of the uncertain fields only, with yes / no / correction by voice, a
   keypad after two unclear answers, and a rule that a red field can never be saved
   unconfirmed;
@@ -484,6 +486,15 @@ screens render `state.phase` and never decide the next step themselves.
 | Decide | `engine/confidence.py`, `engine/cascade.py`, `llm/merge.py` | `0.35*ASR + 0.25*match + 0.20*agreement + 0.20*lexicon`, ×0.9 for risk-bearing numbers. Green ≥0.85 (noisy 0.92), amber ≥0.60. Tagger only for a missing name; optional LLM only if still unsettled; rules stay authoritative. |
 | Ask & check | `engine/planner.py`, `audit.py`, `rules.py`, `trends.py`, `api/extract.py` | Only non-green fields are planned, riskiest first, capped at 4. A recorded fever with no temperature adds “Temperature kitna tha?”. With spare room, 5% of green fields are audited. Danger rules run here and again on confirmed values; cross-visit changes are separate quiet notices. |
 | Confirm & save | `state/visitMachine.ts`, `lib/storage.ts`, `lib/learning.ts` | A pure reducer handles yes/no/correction/keypad; two unclear answers open the keypad; any unresolved red field must be fixed. Save writes IndexedDB first, then queues sync; corrections update the local hint store. |
+
+### Data flows in detail
+
+[![ASHA-Voice level-3 data-flow diagram: worker access and entry, the extraction pipeline, worker verification and sync, and the supporting flows](docs/figs/dfd-level-3.png)](docs/figs/dfd-level-3.svg)
+
+Four groups: identity and app entry, the extraction pipeline from transcript to planned
+read-back, worker verification with local save and sync, and the supporting flows. Each
+process lists what it does; solid arrows are the main path and dashed arrows are the
+optional model calls (GLiNER, the LLM provider). Open the image for the full size.
 
 For the exact formulas, thresholds, file functions and a worked example with real output,
 see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
