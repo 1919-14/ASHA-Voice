@@ -105,8 +105,6 @@ export default function Home({
   return (
     <div className="screen screen--home">
       <section className="hero card">
-        <p className="banner">{copy.banner}</p>
-
         <h1 className="hero__title" lang={state.lang === "hi" ? "hi" : undefined}>
           {copy.headline}
         </h1>

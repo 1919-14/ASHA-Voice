@@ -78,7 +78,7 @@ Status naming for the three states (the API uses `green | amber | red`): show **
 ## 5. Screens
 | Screen | Layout |
 |---|---|
-| **Home** | Yellow hero (top, ~55 percent): small pill "Demo only. Not medical advice."; huge headline "Bolo. Hum sunenge." (English toggle: "Speak. We listen."); a giant circular mic button (about 160px, black icon on a frosted-glass ring over yellow) with the label "Bolo / Speak". Void section below: language toggle (3 pills), Quiet/Noisy toggle, three sample chips, online/offline chip, trust row. |
+| **Home** | Yellow hero (top, ~55 percent): huge headline "Bolo. Hum sunenge." (English toggle: "Speak. We listen."); a giant circular mic button (about 160px, black icon on a frosted-glass ring over yellow) with the label "Bolo / Speak". Void section below: language toggle (3 pills), Quiet/Noisy toggle, three sample chips, online/offline chip, trust row. |
 | **Listening** | Void background; pulsing yellow ring around the mic; live transcript in large white text; cancel pill. |
 | **Review** | Void background; a glass card per field: label, value (large), status badge with icon and word, confidence as a small bar. Primary pill "Aage badhein / Continue" in yellow. |
 | **Verify** | Void background; the question in very large white text; speaker pill; two giant pills "Haan" (yellow) and "Nahi" (outline); mic pill to answer by voice; after two unclear answers, the keypad (big pill keys). |

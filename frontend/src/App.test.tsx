@@ -98,11 +98,12 @@ afterEach(() => {
 });
 
 describe("Home", () => {
-  it("always shows the demo banner", async () => {
+  it("does not show a demo-only line", async () => {
     mockApi();
     render(<App />);
 
-    expect(await screen.findByText("Demo only. Not medical advice.")).toBeInTheDocument();
+    await screen.findByText(/Online/);
+    expect(screen.queryByText("Demo only. Not medical advice.")).not.toBeInTheDocument();
   });
 
   it("shows the headline and the three samples", async () => {
