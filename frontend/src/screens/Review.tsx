@@ -47,6 +47,28 @@ export interface ReviewProps {
   onSnoozeIssue: (issue: OpenIssue) => void;
 }
 
+/**
+ * The engine chip, as one of four states.
+ *
+ * `state.engine` is the response's own string: "rules", "rules+llm",
+ * "rules+gliner" or "rules+gliner+llm". The semantic tier is named here so a
+ * visit where GLiNER decided something does not read as plain "Rules".
+ */
+function engineChip(engine: string, copy: Copy): { icon: string; label: string } {
+  const semantic = engine.includes("gliner");
+  const model = engine.includes("llm");
+  if (semantic && model) {
+    return { icon: "✦", label: copy.engineSemanticAi };
+  }
+  if (semantic) {
+    return { icon: "◇", label: copy.engineSemantic };
+  }
+  if (model) {
+    return { icon: "✦", label: copy.engineAi };
+  }
+  return { icon: "✓", label: copy.engineRules };
+}
+
 /** Words for the two-engine name check, kept beside the screen that shows it. */
 function nameCheckCopy(lang: Lang) {
   if (lang === "en") {
@@ -214,8 +236,8 @@ export default function Review({
         <h1 className="screen__title">{copy.reviewTitle}</h1>
         <p className="screen__hint">{copy.reviewHint}</p>
         <p className="chip chip--inline" role="status">
-          <span aria-hidden="true">{state.engine === "rules+llm" ? "✦" : "✓"}</span>{" "}
-          {state.engine === "rules+llm" ? copy.engineAi : copy.engineRules}
+          <span aria-hidden="true">{engineChip(state.engine, copy).icon}</span>{" "}
+          {engineChip(state.engine, copy).label}
         </p>
         <div className="review__form-callout">
           <button
