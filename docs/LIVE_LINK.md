@@ -71,14 +71,25 @@ POST /api/answer   field=temp_c, “102” → value=38.9, display="38.9°C"
 ```
 
 Sample b now asks for the missing temperature (`temp_c`) because the newborn has a
-fever. The current live deployment is `finale` at commit `a0a6be2`, version **0.6.0**
-(Space revision `f315f41`, which adds the semantic label to the engine chip).
+fever. The 0.6.0 deployment was `finale` at commit `a0a6be2`, version **0.6.0**
+(Space revision `f315f41`).
 
 0.6.0 adds the two-engine name check. Live check after the upload: `/api/health`
 returned `{"status":"ok","version":"0.6.0"}`. The endpoint was checked locally with
 both readings of one clip: the same name returned `agree: true`, and "Ravi" against
 "Ram" returned both names with `agree: false`. The Review card itself was not viewed
 in a browser with a real microphone; that needs one spoken visit on Chrome.
+
+Current deployment: `finale` at commit `db81ecc`, Space revision `0a63ed0`, still
+version **0.6.0** (the version number did not change; only the frontend and the docs
+did). It adds the level-3 data-flow diagram to the README and a blue microphone level
+meter under the ring on the Listening screen. Checked live after the upload: `/api/health`
+returned `{"status":"ok","version":"0.6.0"}`, `/` returned 200 with bundle
+`/assets/index-Dhd2GXPn.js`, and that bundle contains the `.mic-wave` styles.
+`POST /api/extract` with "Ravi, 3 mahine pregnant, BP 140/100, sar dard" still returns
+fields with the headache danger sign. The meter was measured on this URL in headless
+Chrome with a fake microphone: the five bars sat at 8 px, then rose to a 21 px peak
+(93 px total), between the ring and "Sun raha hoon" at both 390 px and 1280 px wide.
 
 This rebuild removes the "Demo only. Not medical advice." line from the home hero, the
 mid-visit footer and the admin page. Checked live after the upload: `/api/health` still
