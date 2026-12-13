@@ -76,10 +76,35 @@ export function fetchHealth(): Promise<Health> {
 export interface AuthSession {
   token: string;
   user: Account;
+  // Returned once at sign-up; only its hash is kept on the server.
+  recovery_code?: string | null;
+}
+
+export interface AuthResetResult {
+  user: Account;
+  recovery_code: string;
 }
 
 export function registerAccount(email: string, password: string): Promise<AuthSession> {
   return postJson<AuthSession>("/api/auth/register", { email, password });
+}
+
+/**
+ * Set a new password with the account's recovery code.
+ *
+ * The server drops every session, so the new password is the one that works on
+ * the Space and in the app.
+ */
+export function resetAccountPassword(
+  email: string,
+  recoveryCode: string,
+  newPassword: string,
+): Promise<AuthResetResult> {
+  return postJson<AuthResetResult>("/api/auth/reset", {
+    email,
+    recovery_code: recoveryCode,
+    new_password: newPassword,
+  });
 }
 
 export function loginAccount(email: string, password: string): Promise<AuthSession> {

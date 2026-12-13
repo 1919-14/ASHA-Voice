@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS users (
     id              TEXT PRIMARY KEY,
     email           TEXT NOT NULL UNIQUE,
     password_hash   TEXT NOT NULL,
+    recovery_hash   TEXT,
     created_at      TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -132,6 +133,14 @@ class Store:
                     connection.execute(
                         "ALTER TABLE records ADD COLUMN owner_id TEXT NOT NULL DEFAULT 'legacy'"
                     )
+                # Accounts created before password recovery existed keep working;
+                # they simply have no recovery code until an admin resets them.
+                user_columns = {
+                    row["name"]
+                    for row in connection.execute("PRAGMA table_info(users)")
+                }
+                if "recovery_hash" not in user_columns:
+                    connection.execute("ALTER TABLE users ADD COLUMN recovery_hash TEXT")
                 self._initialised = True
             yield connection
             connection.commit()
@@ -280,15 +289,22 @@ class Store:
         }
 
     def create_user(
-        self, *, user_id: str, email: str, password_hash: str, created_at: str
+        self,
+        *,
+        user_id: str,
+        email: str,
+        password_hash: str,
+        created_at: str,
+        recovery_hash: str | None = None,
     ) -> dict[str, Any] | None:
         with self.connect() as connection:
             cursor = connection.execute(
                 """
-                INSERT OR IGNORE INTO users (id, email, password_hash, created_at)
-                VALUES (?, ?, ?, ?)
+                INSERT OR IGNORE INTO users
+                    (id, email, password_hash, recovery_hash, created_at)
+                VALUES (?, ?, ?, ?, ?)
                 """,
-                (user_id, email, password_hash, created_at),
+                (user_id, email, password_hash, recovery_hash, created_at),
             )
             if cursor.rowcount == 0:
                 return None
@@ -303,6 +319,39 @@ class Store:
                 "SELECT * FROM users WHERE email = ?", (email,)
             ).fetchone()
         return dict(row) if row is not None else None
+
+    def set_credentials(
+        self,
+        user_id: str,
+        *,
+        password_hash: str,
+        recovery_hash: str | None = None,
+        drop_sessions: bool = True,
+    ) -> bool:
+        """Replace the password (and recovery code), then end every session.
+
+        Dropping the sessions is what makes a reset reach every device: an old
+        token stops working, so each phone must sign in with the new password.
+        """
+        with self.connect() as connection:
+            assignments = ["password_hash = ?"]
+            values: list[Any] = [password_hash]
+            if recovery_hash is not None:
+                assignments.append("recovery_hash = ?")
+                values.append(recovery_hash)
+            values.append(user_id)
+            cursor = connection.execute(
+                f"UPDATE users SET {', '.join(assignments)} WHERE id = ?", values
+            )
+            if cursor.rowcount == 0:
+                return False
+            if drop_sessions:
+                connection.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+        return True
+
+    def delete_sessions_for_user(self, user_id: str) -> None:
+        with self.connect() as connection:
+            connection.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
 
     def create_session(
         self, *, token_hash: str, user_id: str, expires_at: str, created_at: str

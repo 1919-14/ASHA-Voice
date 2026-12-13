@@ -4,6 +4,7 @@ import {
   fetchAdminOverview,
   loginAdmin,
   logoutAdmin,
+  setAdminPassword,
   type AdminAccount,
   type AdminEvent,
   type AdminOverview,
@@ -58,7 +59,37 @@ function EventList({ events }: { events: AdminEvent[] }) {
   );
 }
 
-function AccountCard({ account }: { account: AdminAccount }) {
+function AccountCard({ account, token }: { account: AdminAccount; token: string }) {
+  const [newPassword, setNewPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [resetNote, setResetNote] = useState<string | null>(null);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  const resetPassword = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy || newPassword.length < 8) return;
+    setBusy(true);
+    setResetError(null);
+    setResetNote(null);
+    try {
+      await setAdminPassword(token, account.id, newPassword);
+      setNewPassword("");
+      setResetNote(
+        "Password set. Purane sessions band ho gaye; worker naye password se sign in karega.",
+      );
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) {
+        setResetError("Admin session khatam ho gaya. Dobara sign in karein.");
+      } else if (failure instanceof ApiError && failure.status === 404) {
+        setResetError("Ye account ab server par nahi hai.");
+      } else {
+        setResetError("Password set nahi hua. Internet check karein.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <article className="admin__account">
       <div className="admin__account-head">
@@ -84,6 +115,36 @@ function AccountCard({ account }: { account: AdminAccount }) {
           <dd>{account.active_sessions}</dd>
         </div>
       </dl>
+      <form className="admin__reset" onSubmit={resetPassword}>
+        <label className="admin__reset-field">
+          <span>Set a new password</span>
+          <input
+            type="password"
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            placeholder="Kam se kam 8 characters"
+            autoComplete="new-password"
+            minLength={8}
+          />
+        </label>
+        <button
+          type="submit"
+          className="pill pill--tight"
+          disabled={busy || newPassword.length < 8}
+        >
+          {busy ? "Setting…" : "Set password"}
+        </button>
+      </form>
+      {resetNote ? (
+        <p className="admin__reset-note" role="status">
+          {resetNote}
+        </p>
+      ) : null}
+      {resetError ? (
+        <p className="admin__reset-note admin__reset-note--error" role="alert">
+          {resetError}
+        </p>
+      ) : null}
       <EventList events={account.recent_events} />
     </article>
   );
@@ -312,7 +373,7 @@ export default function AdminApp() {
             ) : (
               <div className="admin__accounts">
                 {overview.accounts.map((account) => (
-                  <AccountCard key={account.id} account={account} />
+                  <AccountCard key={account.id} account={account} token={token} />
                 ))}
               </div>
             )}

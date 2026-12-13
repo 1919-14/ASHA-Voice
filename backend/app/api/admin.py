@@ -7,10 +7,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app import admin as admin_auth
+from app import auth as account_auth
 from app.schemas import (
     AdminAuthResponse,
     AdminLoginRequest,
     AdminOverview,
+    AdminSetPasswordRequest,
 )
 from app.storage import Store
 
@@ -45,6 +47,20 @@ def overview(
     store: Annotated[Store, Depends(get_admin_store)],
 ) -> AdminOverview:
     return AdminOverview.model_validate(store.admin_overview())
+
+
+@router.post("/accounts/{user_id}/password")
+def set_password(
+    user_id: str,
+    payload: AdminSetPasswordRequest,
+    _admin: Annotated[None, Depends(admin_auth.require_admin)],
+    store: Annotated[Store, Depends(get_admin_store)],
+) -> dict[str, object]:
+    """Reset a worker password. The old sessions and recovery code stop working."""
+    if not account_auth.admin_reset_password(user_id, payload.password, store):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No such account")
+    store.log_activity(user_id, "password_reset", "Reset by admin")
+    return {"id": user_id, "updated": True}
 
 
 @router.post("/logout")

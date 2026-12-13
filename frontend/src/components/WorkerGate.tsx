@@ -16,6 +16,27 @@ type GateMode = "loading" | "setup" | "locked" | "open";
 const HONEST_NOTE =
   "4-digit PIN sirf casual lock hai, strong security nahi. Prototype data is phone par encrypted nahi hai. PIN, hash ya salt kahin send ya log nahi hota.";
 
+/** India only: 10 digits, first digit 6-9. The country code is fixed at +91. */
+const INDIAN_MOBILE = /^[6-9]\d{9}$/;
+
+/** Trim a pasted "+91 98765 43210" or "098765 43210" down to its 10 digits. */
+export function normaliseMobile(raw: string): string {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits.slice(0, 10);
+}
+
+function mobileProblem(value: string): string | null {
+  if (value.length !== 10) {
+    return "Mobile number 10 ank ka hona chahiye. +91 ke baad sirf 10 ank likhein.";
+  }
+  if (!INDIAN_MOBILE.test(value)) {
+    return "Indian mobile 6, 7, 8 ya 9 se shuru hota hai. Shuru ka 0 ya +91 hatayein.";
+  }
+  return null;
+}
+
 function Setup({ onDone }: { onDone: (profile: WorkerProfile) => void }) {
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -32,8 +53,9 @@ function Setup({ onDone }: { onDone: (profile: WorkerProfile) => void }) {
       setError("Naam, gaon aur sub-centre bharna zaroori hai.");
       return;
     }
-    if (!/^\d{10}$/.test(mobile)) {
-      setError("Mobile number 10 ank ka hona chahiye.");
+    const mobileIssue = mobileProblem(mobile);
+    if (mobileIssue) {
+      setError(mobileIssue);
       return;
     }
     if (!/^\d{4}$/.test(pin)) {
@@ -83,14 +105,23 @@ function Setup({ onDone }: { onDone: (profile: WorkerProfile) => void }) {
           />
         </label>
         <label className="gate__field">
-          <span>Mobile (10 ank)</span>
-          <input
-            value={mobile}
-            onChange={(event) => setMobile(event.target.value.replace(/\D/g, "").slice(0, 10))}
-            inputMode="numeric"
-            autoComplete="tel-national"
-            required
-          />
+          <span>Mobile (India, 10 ank)</span>
+          <div className="gate__phone">
+            <span className="gate__cc" aria-hidden="true">
+              +91
+            </span>
+            <input
+              value={mobile}
+              onChange={(event) => setMobile(normaliseMobile(event.target.value))}
+              aria-label="Mobile (10 ank)"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              placeholder="98765 43210"
+              maxLength={10}
+              required
+            />
+          </div>
         </label>
         <label className="gate__field">
           <span>Gaon</span>

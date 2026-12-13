@@ -581,6 +581,30 @@ class AuthResponse(BaseModel):
 
     token: str
     user: UserOut
+    # Additive: shown once at sign-up so the worker can reset a lost password.
+    # Only the hash is stored server-side.
+    recovery_code: str | None = None
+
+
+class AuthResetRequest(BaseModel):
+    """POST /api/auth/reset. The recovery code is the proof of ownership."""
+
+    email: str = Field(min_length=3, max_length=254)
+    recovery_code: str = Field(min_length=4, max_length=20)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class AuthResetResponse(BaseModel):
+    """The reset account and its new, one-time recovery code."""
+
+    user: UserOut
+    recovery_code: str
+
+
+class AdminSetPasswordRequest(BaseModel):
+    """POST /api/admin/accounts/{id}/password. Admin-only account unlock."""
+
+    password: str = Field(min_length=8, max_length=128)
 
 
 class AdminLoginRequest(BaseModel):

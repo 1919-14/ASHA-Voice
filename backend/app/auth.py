@@ -23,6 +23,9 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PASSWORD_MIN = 8
 PASSWORD_MAX = 128
 SESSION_DAYS = 30
+# Recovery codes are typed from a phone: no 0/O, 1/I or similar look-alikes.
+RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+RECOVERY_LENGTH = 8
 SCRYPT_N = 2**14
 SCRYPT_R = 8
 SCRYPT_P = 1
@@ -86,15 +89,78 @@ def session_expiry() -> str:
     return (_now() + timedelta(days=SESSION_DAYS)).isoformat()
 
 
+def new_recovery_code() -> str:
+    """A one-time, easy-to-type code, shown as XXXX-XXXX."""
+    raw = "".join(secrets.choice(RECOVERY_ALPHABET) for _ in range(RECOVERY_LENGTH))
+    return f"{raw[:4]}-{raw[4:]}"
+
+
+def normalise_recovery(code: str) -> str:
+    """Accept the code with or without the dash, spaces or lower case."""
+    return re.sub(r"[^A-Z0-9]", "", code.strip().upper())
+
+
 def create_user(email: str, password: str, store: Store | None = None):
-    """Create a user, or return None when the email already exists."""
+    """Create a user, or return None when the email already exists.
+
+    Returns `(user, recovery_code)`. The plain code is never stored; only a
+    scrypt hash is kept, so a lost code cannot be read back from the database.
+    """
     target = store or _store
     user_id = f"user_{uuid.uuid4().hex}"
-    return target.create_user(
+    recovery_code = new_recovery_code()
+    created = target.create_user(
         user_id=user_id,
         email=normalise_email(email),
         password_hash=hash_password(password),
+        recovery_hash=hash_password(normalise_recovery(recovery_code)),
         created_at=_now().isoformat(),
+    )
+    if created is None:
+        return None
+    return created, recovery_code
+
+
+def reset_with_recovery(
+    email: str, recovery_code: str, new_password: str, store: Store | None = None
+):
+    """Set a new password with the account's recovery code.
+
+    Returns `(user, new_recovery_code)` or None. The code is rotated and every
+    session is dropped, so the new password is the only one that works anywhere.
+    """
+    target = store or _store
+    user = target.user_by_email(normalise_email(email))
+    stored = user.get("recovery_hash") if user else None
+    if user is None or not stored:
+        return None
+    if not verify_password(normalise_recovery(recovery_code), stored):
+        return None
+    new_code = new_recovery_code()
+    changed = target.set_credentials(
+        user["id"],
+        password_hash=hash_password(new_password),
+        recovery_hash=hash_password(normalise_recovery(new_code)),
+    )
+    if not changed:
+        return None
+    return public_user(user), new_code
+
+
+def admin_reset_password(
+    user_id: str, new_password: str, store: Store | None = None
+) -> bool:
+    """Let an admin unlock an account that has no recovery code.
+
+    The old recovery code, if any, stops working: an unreadable lock is worse
+    than asking the worker to ask again.
+    """
+    target = store or _store
+    new_code = new_recovery_code()
+    return target.set_credentials(
+        user_id,
+        password_hash=hash_password(new_password),
+        recovery_hash=hash_password(normalise_recovery(new_code)),
     )
 
 

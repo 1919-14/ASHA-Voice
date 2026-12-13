@@ -539,10 +539,18 @@ and HF images; tests leave it `0` for the legacy unscoped store.
 
 - `POST /api/auth/register`
   `{"email":"asha@example.com","password":"at-least-8-chars"}` ->
-  `{"token":"opaque","user":{"id":"user_...","email":"...","created_at":"..."}}`.
+  `{"token":"opaque","user":{"id":"user_...","email":"...","created_at":"..."},
+  "recovery_code":"XXXX-XXXX"}`.
   A duplicate email is `409`; the password is stored only as a random-salt scrypt hash.
-- `POST /api/auth/login` with the same body -> the same response, or `401` with one
-  generic message for an unknown email and a wrong password.
+  The recovery code is shown once; only its scrypt hash is stored.
+- `POST /api/auth/login` with the same body -> the same response (no recovery code),
+  or `401` with one generic message for an unknown email and a wrong password.
+- `POST /api/auth/reset`
+  `{"email":"...","recovery_code":"XXXX-XXXX","new_password":"at-least-8-chars"}` ->
+  `{"user":{...},"recovery_code":"YYYY-YYYY"}`. The password hash is replaced, every
+  session for that account is deleted, and a new recovery code is issued. A wrong email
+  or code is `401` with one generic message. The client signs in again with the new
+  password; the change is server-side, so the Space and the app use the same password.
 - `GET /api/auth/me` with `Authorization: Bearer <token>` -> the public user.
 - `POST /api/auth/logout` -> `{"ok":true}`; the session token is deleted server-side.
 - Sessions are opaque 32-byte tokens, stored only as SHA-256 digests, and expire after
