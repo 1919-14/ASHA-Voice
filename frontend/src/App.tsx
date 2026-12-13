@@ -29,6 +29,7 @@ import {
   type RecordField,
   type VisitRecord,
 } from "./api/types";
+import ChatWidget from "./components/ChatWidget";
 import DebugTranscript from "./components/DebugTranscript";
 import InstallApp from "./components/InstallApp";
 import { useSpeechRecognition } from "./hooks/useSpeechRecognition";
@@ -1283,6 +1284,11 @@ export default function App() {
     );
   }
 
+  // The helper always knows which screen it is opened from, so its answer is
+  // about what is on the screen rather than a generic tour.
+  const chatScreen =
+    state.phase === "idle" || state.phase === "error" ? view : state.phase;
+
   return (
     <main className="app">
       <header className="app__head">
@@ -1323,6 +1329,13 @@ export default function App() {
       </header>
 
       <div className="shell__body">{content}</div>
+
+      <ChatWidget
+        lang={state.lang}
+        screen={chatScreen}
+        phase={state.phase}
+        focus={readback?.field ?? ""}
+      />
     </main>
   );
 }

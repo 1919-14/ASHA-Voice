@@ -34,6 +34,14 @@ class LlmOutcome:
 
 
 @dataclass(frozen=True)
+class ChatOutcome:
+    """One helper reply, or why there is none."""
+
+    text: str = ""
+    status: LlmStatus = "ok"
+
+
+@dataclass(frozen=True)
 class Transcription:
     """One cloud transcription. `confidence` is null when the API omits it."""
 
@@ -51,6 +59,16 @@ class LlmProvider(Protocol):
     def extract(
         self, transcript: str, *, today: date, lang: str
     ) -> LlmOutcome: ...
+
+
+class ChatProvider(Protocol):
+    """Answers one question about the app, inside a fixed system prompt."""
+
+    name: str
+
+    def reply(
+        self, messages: list[dict[str, str]], *, system: str
+    ) -> ChatOutcome: ...
 
 
 class SttProvider(Protocol):

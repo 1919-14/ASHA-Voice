@@ -349,6 +349,23 @@ What changes with a key:
   the same endpoint uses a deterministic Hinglish template, so summaries never disappear.
 - Review shows the engine badge, `Rules` or `Rules + AI`.
 
+### In-app helper bot
+
+The round face in the header opens **ASHA Sahayak** on every screen. It answers
+questions about the app in Hindi, English or Hinglish, as text and as speech, and it
+knows which screen it was opened from. Typed or spoken input both work; a reply is read
+out with the browser voice when one exists for the language.
+
+It has its own key so its spend can be capped and revoked on its own. On the live Space
+the secret is named **`GROQ_CHAT_API_KEY`**; unset, it falls back to `GROQ_API_KEY`, and
+with neither it answers from built-in text instead of calling out.
+
+It is kept inside the app on purpose: the system prompt carries the app's own notes and
+a closed refusal list, an obvious code, homework or prompt-theft request is refused
+before any call, replies are plain text with no code block, and only the screen name and
+the field being asked are sent — never a transcript, patient name, phone number or RCH
+ID. Limits are 10 questions per client per minute and 300 a day by default.
+
 Protections on a public deployment: 20 extractions and 6 transcriptions per client per
 minute, global daily caps (500 / 200), a 10 MB and 30 s audio limit, `AI_ASSIST=off` as a
 kill switch, and no upstream error text or key ever returned or logged. Free-plan rate

@@ -263,11 +263,13 @@ the settled bar.
 ## GET /api/capabilities
 
 ```json
-{"llm": false, "stt": false, "llm_model": "openai/gpt-oss-120b", "stt_model": "whisper-large-v3-turbo"}
+{"llm": false, "stt": false, "chat": false, "llm_model": "openai/gpt-oss-120b", "stt_model": "whisper-large-v3-turbo", "chat_model": "openai/gpt-oss-120b"}
 ```
 
-Booleans are true only when `GROQ_API_KEY` is set and `AI_ASSIST` is not `off`. The key
-itself is never returned, in any form.
+Booleans are true only when the matching key is set and `AI_ASSIST` is not `off`.
+`llm` and `stt` use `GROQ_API_KEY`; `stt` also accepts `GROQ_CHAT_API_KEY` when the main
+key is absent. `chat` is true when `GROQ_CHAT_API_KEY` (or `GROQ_API_KEY`) is set. Keys
+are never returned, in any form.
 
 ## POST /api/transcribe
 
@@ -612,3 +614,42 @@ A conflict is resolved per slot: the optional model's value is accepted for that
 field, and no further semantic rule check runs. One non-semantic guard remains — a
 value outside the field's own range is refused rather than clamped, because storing
 an impossible reading is worse than a read-back.
+
+## Additive: in-app helper (CHAT-1, 0.5.0)
+
+`POST /api/chat` answers one question about the app. It needs a signed-in account when
+`ASHA_REQUIRE_AUTH=1`, like the records endpoints.
+
+```json
+{
+  "messages": [
+    {"role": "user", "content": "Record kahan milega?"}
+  ],
+  "lang": "hinglish",
+  "screen": "records",
+  "phase": "saved",
+  "focus": ""
+}
+```
+
+```json
+{"reply": "Records mein har har saved visit...", "engine": "groq-chat", "llm_status": "ok"}
+```
+
+- `messages` holds 1-12 turns of `user` | `assistant`, each 1-600 characters. Only the
+  last 8 turns are sent upstream. `lang` is the existing `Lang`.
+- `screen` (40 chars), `phase` (40 chars) and `focus` (40 chars) are **app state names**
+  — `visit`, `records`, `verifying`, and the field name being asked. They are the only
+  context that leaves the device: never a transcript, patient name, phone number or
+  RCH ID.
+- `engine` is `groq-chat` when the model wrote the reply, `rules` for the built-in text
+  (no key, a failed call or over a limit), and `guard` for a refusal or a wait message.
+- `llm_status` uses the same vocabulary as `meta.llm_status`, plus `blocked` for a
+  request the local guard refused before any call.
+- A code, homework, key, prompt-theft or role-change request is refused locally: no
+  upstream call is made. A model reply containing a code block is replaced with the
+  same plain refusal. Replies are flattened to plain text and capped at 700 characters.
+- Limits: 10 questions per client per minute and `AI_DAILY_CHAT_CAP` (default 300) per
+  UTC day. Over a limit the reply is a short wait message; the endpoint still answers 200.
+- Speech input uses the existing `POST /api/transcribe`; speech output is the browser's
+  `speechSynthesis` in the current language. The helper adds no audio upload of its own.

@@ -6,12 +6,21 @@ test can reach the network by accident.
 
 from __future__ import annotations
 
-from app.config import llm_available, llm_model, stt_model
+from app.config import (
+    chat_available,
+    chat_model,
+    llm_available,
+    llm_model,
+    stt_available,
+    stt_model,
+)
+from app.llm.chat import GroqChatProvider
 from app.llm.groq import GroqLlmProvider
-from app.llm.provider import LlmProvider, SttProvider
+from app.llm.provider import ChatProvider, LlmProvider, SttProvider
 
 _llm: LlmProvider | None = None
 _stt: SttProvider | None = None
+_chat: ChatProvider | None = None
 
 
 def get_llm() -> LlmProvider | None:
@@ -26,11 +35,27 @@ def get_llm() -> LlmProvider | None:
 
 def get_stt() -> SttProvider | None:
     global _stt
-    if not llm_available():
+    if not stt_available():
         return None
     if _stt is None:
         _stt = GroqLlmProvider()
     return _stt
+
+
+def get_chat() -> ChatProvider | None:
+    """The helper's provider, or None when no key or the kill switch is off."""
+    global _chat
+    if not chat_available():
+        return None
+    if _chat is None:
+        _chat = GroqChatProvider()
+    return _chat
+
+
+def set_chat(provider: ChatProvider | None) -> None:
+    """Test hook for the chat provider only."""
+    global _chat
+    _chat = provider
 
 
 def set_providers(
@@ -51,7 +76,9 @@ def describe() -> dict[str, object]:
     on = llm_available()
     return {
         "llm": on,
-        "stt": on,
+        "stt": stt_available(),
+        "chat": chat_available(),
         "llm_model": llm_model(),
         "stt_model": stt_model(),
+        "chat_model": chat_model(),
     }

@@ -15,6 +15,8 @@ import type {
   AnswerRequest,
   AnswerResponse,
   Capabilities,
+  ChatMessage,
+  ChatResponse,
   DangerRequest,
   DangerResponse,
   ExtractRequest,
@@ -195,6 +197,24 @@ export async function transcribeAudio(
     throw new ApiError(`Transcription failed with ${response.status}`, response.status);
   }
   return (await response.json()) as TranscribeResponse;
+}
+
+/* ------------------------------ in-app helper ------------------------------ */
+
+/**
+ * Ask the helper one question.
+ *
+ * Only the conversation and the names of the current screen and field are sent.
+ * No transcript, patient name, phone number or RCH ID goes with it.
+ */
+export function sendChat(
+  messages: ChatMessage[],
+  lang: string,
+  screen: string,
+  phase: string,
+  focus: string,
+): Promise<ChatResponse> {
+  return postJson<ChatResponse>("/api/chat", { messages, lang, screen, phase, focus });
 }
 
 export function fetchSummary(

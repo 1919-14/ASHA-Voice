@@ -17,9 +17,9 @@ import httpx
 from app.config import (
     LLM_TIMEOUT_SECONDS,
     STT_TIMEOUT_SECONDS,
-    groq_api_key,
     groq_base_url,
     llm_model,
+    stt_api_key,
     stt_model,
 )
 from app.llm.provider import LlmOutcome, LlmStatus, Transcription
@@ -83,7 +83,7 @@ class GroqLlmProvider:
         timeout: float = LLM_TIMEOUT_SECONDS,
         client: httpx.Client | None = None,
     ) -> None:
-        self._api_key = api_key if api_key is not None else groq_api_key()
+        self._api_key = api_key if api_key is not None else stt_api_key()
         self._model = model or llm_model()
         self._base_url = (base_url or groq_base_url()).rstrip("/")
         self._timeout = timeout
