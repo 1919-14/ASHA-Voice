@@ -144,3 +144,52 @@ def test_admin_logout_invalidates_only_the_admin_session(client: TestClient) -> 
     assert client.get("/api/admin/overview", headers=headers).status_code == 401
     # A worker session is not affected by an admin sign-out.
     assert client.get("/api/auth/me", headers=bearer(worker["token"])).status_code == 200
+
+
+def test_admin_can_reset_a_worker_password(client: TestClient) -> None:
+    worker = register(client, "locked@example.com")
+    token = admin_login(client)
+    response = client.post(
+        f"/api/admin/accounts/{worker['user']['id']}/password",
+        json={"password": "unlocked-pass"},
+        headers=bearer(token),
+    )
+    assert response.status_code == 200
+    assert response.json() == {"id": worker["user"]["id"], "updated": True}
+
+    # The old session is gone and only the admin-set password works.
+    assert client.get("/api/auth/me", headers=bearer(worker["token"])).status_code == 401
+    assert (
+        client.post(
+            "/api/auth/login",
+            json={"email": "locked@example.com", "password": "secret123"},
+        ).status_code
+        == 401
+    )
+    assert (
+        client.post(
+            "/api/auth/login",
+            json={"email": "locked@example.com", "password": "unlocked-pass"},
+        ).status_code
+        == 200
+    )
+
+
+def test_admin_password_reset_needs_an_admin_and_a_real_account(
+    client: TestClient,
+) -> None:
+    worker = register(client)
+    assert (
+        client.post(
+            f"/api/admin/accounts/{worker['user']['id']}/password",
+            json={"password": "unlocked-pass"},
+        ).status_code
+        == 401
+    )
+    token = admin_login(client)
+    missing = client.post(
+        "/api/admin/accounts/user_missing/password",
+        json={"password": "unlocked-pass"},
+        headers=bearer(token),
+    )
+    assert missing.status_code == 404

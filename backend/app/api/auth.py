@@ -14,6 +14,8 @@ from app import auth
 from app.schemas import (
     AuthLoginRequest,
     AuthRegisterRequest,
+    AuthResetRequest,
+    AuthResetResponse,
     AuthResponse,
     UserOut,
 )
@@ -41,13 +43,44 @@ def register(
             status_code=status.HTTP_409_CONFLICT,
             detail="An account with this email already exists",
         )
-    store.log_activity(created["id"], "account_created", "New account")
+    account, recovery_code = created
+    store.log_activity(account["id"], "account_created", "New account")
     signed_in = auth.login(payload.email, payload.password, store)
     if signed_in is None:
         raise HTTPException(status_code=500, detail="Account created but sign-in failed")
     token, user = signed_in
     store.log_activity(user["id"], "login", "First sign-in")
-    return AuthResponse(token=token, user=UserOut.model_validate(user))
+    return AuthResponse(
+        token=token,
+        user=UserOut.model_validate(user),
+        recovery_code=recovery_code,
+    )
+
+
+@router.post("/auth/reset", response_model=AuthResetResponse)
+def reset(
+    payload: AuthResetRequest,
+    store: Annotated[Store, Depends(get_auth_store)],
+) -> AuthResetResponse:
+    """Set a new password with the account's recovery code.
+
+    Every session is dropped, so the new password is the only way in everywhere.
+    The same 401 answers an unknown email and a wrong code.
+    """
+    changed = auth.reset_with_recovery(
+        payload.email, payload.recovery_code, payload.new_password, store
+    )
+    if changed is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Email or recovery code is incorrect",
+        )
+    user, recovery_code = changed
+    store.log_activity(user["id"], "password_reset", "Password reset with recovery code")
+    return AuthResetResponse(
+        user=UserOut.model_validate(user),
+        recovery_code=recovery_code,
+    )
 
 
 @router.post("/auth/login", response_model=AuthResponse)

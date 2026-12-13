@@ -80,3 +80,20 @@ export function fetchAdminOverview(token: string): Promise<AdminOverview> {
 export function logoutAdmin(token: string): Promise<{ ok: boolean }> {
   return adminRequest<{ ok: boolean }>("/api/admin/logout", { method: "POST" }, token);
 }
+
+/** Unlock a worker account that lost its password. Ends that account's sessions. */
+export function setAdminPassword(
+  token: string,
+  accountId: string,
+  password: string,
+): Promise<{ id: string; updated: boolean }> {
+  return adminRequest<{ id: string; updated: boolean }>(
+    `/api/admin/accounts/${encodeURIComponent(accountId)}/password`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    },
+    token,
+  );
+}

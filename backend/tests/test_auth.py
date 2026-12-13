@@ -154,6 +154,86 @@ def test_password_is_stored_only_as_a_scrypt_hash(client: TestClient, store: Sto
     assert auth_module.verify_password("wrong", user["password_hash"]) is False
 
 
+def test_register_returns_a_recovery_code_and_reset_changes_the_password(
+    client: TestClient, store: Store
+) -> None:
+    account = register(client).json()
+    code = account["recovery_code"]
+    assert len(code) == 9 and code[4] == "-"
+    # Only a hash is stored, never the code itself.
+    assert code not in str(store.user_by_email("asha@example.com"))
+
+    old_token = account["token"]
+    reset = client.post(
+        "/api/auth/reset",
+        json={
+            "email": "asha@example.com",
+            "recovery_code": code.lower().replace("-", " "),
+            "new_password": "brand-new-pass",
+        },
+    )
+    assert reset.status_code == 200
+    body = reset.json()
+    assert body["user"]["email"] == "asha@example.com"
+    assert body["recovery_code"] != code
+
+    # The reset reaches every device: the old token is dead and only the new
+    # password signs in.
+    assert client.get("/api/auth/me", headers=bearer(old_token)).status_code == 401
+    old_password = client.post(
+        "/api/auth/login",
+        json={"email": "asha@example.com", "password": "secret123"},
+    )
+    assert old_password.status_code == 401
+    new_password = client.post(
+        "/api/auth/login",
+        json={"email": "asha@example.com", "password": "brand-new-pass"},
+    )
+    assert new_password.status_code == 200
+
+    # The used code is rotated: it cannot reset the account twice.
+    replay = client.post(
+        "/api/auth/reset",
+        json={
+            "email": "asha@example.com",
+            "recovery_code": code,
+            "new_password": "third-password",
+        },
+    )
+    assert replay.status_code == 401
+
+
+def test_reset_refuses_a_wrong_code_or_unknown_email(client: TestClient) -> None:
+    register(client)
+    wrong = client.post(
+        "/api/auth/reset",
+        json={
+            "email": "asha@example.com",
+            "recovery_code": "AAAA-BBBB",
+            "new_password": "another-pass",
+        },
+    )
+    assert wrong.status_code == 401
+    assert wrong.json()["detail"] == "Email or recovery code is incorrect"
+    unknown = client.post(
+        "/api/auth/reset",
+        json={
+            "email": "nobody@example.com",
+            "recovery_code": "AAAA-BBBB",
+            "new_password": "another-pass",
+        },
+    )
+    assert unknown.status_code == 401
+    # The password did not change.
+    assert (
+        client.post(
+            "/api/auth/login",
+            json={"email": "asha@example.com", "password": "secret123"},
+        ).status_code
+        == 200
+    )
+
+
 def test_logout_invalidates_the_session(client: TestClient) -> None:
     session = register(client).json()
     headers = bearer(session["token"])

@@ -45,6 +45,35 @@ describe("WorkerGate", () => {
     expect(loadProfile()?.name).toBe(input.name);
   });
 
+  it("takes only Indian 10-digit mobiles and trims a pasted +91", async () => {
+    render(
+      <WorkerGate>
+        <div>APP CONTENT</div>
+      </WorkerGate>,
+    );
+    await screen.findByText(/Is phone ka worker profile/);
+    fireEvent.change(screen.getByLabelText("Naam"), { target: { value: input.name } });
+    fireEvent.change(screen.getByLabelText("Gaon"), { target: { value: input.village } });
+    fireEvent.change(screen.getByLabelText("Sub-centre"), {
+      target: { value: input.subcentre },
+    });
+    fireEvent.change(screen.getByLabelText("4-digit PIN"), { target: { value: "1234" } });
+    fireEvent.change(screen.getByLabelText("PIN dobara"), { target: { value: "1234" } });
+
+    const mobile = screen.getByLabelText("Mobile (10 ank)");
+    fireEvent.change(mobile, { target: { value: "1234567890" } });
+    fireEvent.click(screen.getByRole("button", { name: /Profile bana kar shuru karein/ }));
+    expect(await screen.findByText(/6, 7, 8 ya 9 se shuru hota hai/)).toBeInTheDocument();
+    expect(loadProfile()).toBeNull();
+
+    fireEvent.change(mobile, { target: { value: "+91 98765 43210" } });
+    expect(mobile).toHaveValue("9876543210");
+    expect(screen.getByText("+91")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Profile bana kar shuru karein/ }));
+    expect(await screen.findByText("APP CONTENT")).toBeInTheDocument();
+    expect(loadProfile()?.mobile).toBe("9876543210");
+  });
+
   it("requires the correct PIN on a later visit", async () => {
     await createProfile(input, "1234");
     render(

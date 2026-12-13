@@ -1071,6 +1071,13 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-card);
+  /* Children must never set the card's width: a wide input (large phone font
+     size) used to push every field past the card's edge. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gate__card > * {
+  min-width: 0;
 }
 
 .gate__top {
@@ -1122,7 +1129,14 @@
   font-weight: 600;
 }
 
+.gate__field {
+  min-width: 0;
+}
+
 .gate__field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: var(--tap-min);
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -1130,6 +1144,45 @@
   background: var(--paper);
   color: var(--ink);
   font: inherit;
+}
+
+/* Fixed +91 prefix. The country code is text, not an input: it cannot be edited. */
+.gate__phone {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.gate__phone:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.gate__cc {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink-muted);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.gate__phone input {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.gate__phone input:focus-visible {
+  outline: none;
 }
 
 .gate__field input:focus-visible {
@@ -1166,14 +1219,53 @@
 
 .gate__pinrow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+  min-width: 0;
 }
 
 .gate__pinrow input {
   font-size: 20px;
   letter-spacing: 0.25em;
   text-align: center;
+}
+
+.gate__code {
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gate__code code {
+  font: inherit;
+}
+
+.gate__resetnote {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.gate__resetnote p {
+  margin: 0;
+}
+
+.gate__resetnote code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .gate__note {
@@ -3219,7 +3311,7 @@
   }
 
   .gate__pinrow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .gate__title {
@@ -3474,6 +3566,49 @@
   font-size: 12px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.admin__reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin__reset-field {
+  display: grid;
+  flex: 1 1 180px;
+  gap: 3px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.admin__reset-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.admin__reset-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: 12px;
+}
+
+.admin__reset-note--error {
+  background: color-mix(in srgb, var(--red, #c0392b) 12%, transparent);
 }
 
 .admin__events {

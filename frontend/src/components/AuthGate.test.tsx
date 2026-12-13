@@ -50,6 +50,101 @@ describe("AuthGate", () => {
     expect(await screen.findByText("asha@example.com")).toBeInTheDocument();
   });
 
+  it("shows the recovery code once after sign-up", async () => {
+    const user = { id: "user-2", email: "new@example.com", created_at: "2026-12-08" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) =>
+        String(input).includes("/api/auth/me")
+          ? json(user)
+          : json({ token: "token-2", user, recovery_code: "ABCD-EFGH" }),
+      ),
+    );
+    render(
+      <AuthGate>
+        <div>APP CONTENT</div>
+      </AuthGate>,
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "New account" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "new@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "secret123" },
+    });
+    fireEvent.change(screen.getByLabelText("Password dobara"), {
+      target: { value: "secret123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Account banayein" }));
+
+    expect(await screen.findByText("ABCD-EFGH")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Recovery code sambhal/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Samajh gaya/ }));
+    expect(await screen.findByText("APP CONTENT")).toBeInTheDocument();
+  });
+
+  it("resets the password with a recovery code and gives a new code", async () => {
+    const user = { id: "user-1", email: "asha@example.com", created_at: "2026-12-08" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => json({ user, recovery_code: "WXYZ-2345" })),
+    );
+    render(
+      <AuthGate>
+        <div>APP CONTENT</div>
+      </AuthGate>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Password bhool gaye?" }));
+    expect(
+      screen.getByRole("heading", { name: "Password reset karein" }),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "asha@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Recovery code"), {
+      target: { value: "abcd-efgh" },
+    });
+    fireEvent.change(screen.getByLabelText("Naya password"), {
+      target: { value: "new-secret-1" },
+    });
+    fireEvent.change(screen.getByLabelText("Naya password dobara"), {
+      target: { value: "new-secret-1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Password badlein" }));
+
+    expect(await screen.findByText(/Password badal gaya/)).toBeInTheDocument();
+    expect(screen.getByText("WXYZ-2345")).toBeInTheDocument();
+    // The reset does not sign in by itself; the worker signs in with the new password.
+    expect(getToken()).toBeNull();
+    expect(screen.queryByText("APP CONTENT")).not.toBeInTheDocument();
+  });
+
+  it("shows the reset error for a wrong code", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => json({ detail: "bad code" }, 401)));
+    render(
+      <AuthGate>
+        <div>APP CONTENT</div>
+      </AuthGate>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Password bhool gaye?" }));
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "asha@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Recovery code"), {
+      target: { value: "AAAA-BBBB" },
+    });
+    fireEvent.change(screen.getByLabelText("Naya password"), {
+      target: { value: "new-secret-1" },
+    });
+    fireEvent.change(screen.getByLabelText("Naya password dobara"), {
+      target: { value: "new-secret-1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Password badlein" }));
+
+    expect(await screen.findByText(/Email ya recovery code galat hai/)).toBeInTheDocument();
+  });
+
   it("shows the server error without opening the app", async () => {
     vi.stubGlobal("fetch", vi.fn(() => json({ detail: "bad" }, 401)));
     render(
