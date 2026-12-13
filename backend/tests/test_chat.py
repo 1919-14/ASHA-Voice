@@ -125,6 +125,12 @@ class TestChatGuardrails:
         assert payload["engine"] == "guard"
         assert fake.calls == 0
 
+    def test_markdown_emphasis_is_removed(self, monkeypatch) -> None:
+        monkeypatch.setattr(
+            chat_api, "get_chat", lambda: FakeChat("Tap **Speak** on the #Visit screen.")
+        )
+        assert ask().json()["reply"] == "Tap Speak on the Visit screen."
+
     def test_a_fenced_reply_is_replaced_with_plain_refusal(self, monkeypatch) -> None:
         monkeypatch.setattr(
             chat_api, "get_chat", lambda: FakeChat("```python\nprint('hi')\n```")

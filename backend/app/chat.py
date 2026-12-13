@@ -419,9 +419,11 @@ def clean_reply(text: str, lang: str) -> str:
     """Plain text, bounded, and never a code block.
 
     A model can be talked into a fenced answer; that answer is replaced rather
-    than shown, because code has no place in a help window.
+    than shown, because code has no place in a help window. Emphasis markers are
+    removed too: the panel renders text as written, so `**Speak**` would appear
+    with its stars. The live Space returned exactly that on the first check.
     """
-    value = " ".join(text.replace("`", "").split())
+    value = " ".join(text.replace("`", "").replace("*", "").replace("#", "").split())
     if not value or _CODE_LIKE.search(text):
         return refusal(lang)
     if len(value) > MAX_REPLY_CHARS:
