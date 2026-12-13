@@ -233,6 +233,8 @@ export interface Copy {
   audioQueueFailed: string;
   engineRules: string;
   engineAi: string;
+  engineSemantic: string;
+  engineSemanticAi: string;
   aiAssistOff: string;
   summaryLabel: string;
   expandRecord: string;
@@ -497,6 +499,8 @@ const HINGLISH: Copy = {
   audioQueueFailed: "Recording text mein nahi badal payi. Ye phone par safe hai; dobara try karein ya delete karein.",
   engineRules: "Rules",
   engineAi: "Rules + AI",
+  engineSemantic: "Rules + Semantic",
+  engineSemanticAi: "Rules + AI + Semantic",
   aiAssistOff: "AI assist: key nahi hai",
   summaryLabel: "Summary",
   expandRecord: "Kholein",
@@ -761,6 +765,8 @@ const ENGLISH: Copy = {
   audioQueueFailed: "Could not turn this recording into text. It is safe on the phone; try again or delete it.",
   engineRules: "Rules",
   engineAi: "Rules + AI",
+  engineSemantic: "Rules + Semantic",
+  engineSemanticAi: "Rules + AI + Semantic",
   aiAssistOff: "AI assist: key not set",
   summaryLabel: "Summary",
   expandRecord: "Open",
@@ -828,6 +834,8 @@ const HINDI: Copy = {
   audioQueueFailed: "रिकॉर्डिंग टेक्स्ट में नहीं बदल पाई। यह फ़ोन पर सुरक्षित है; दोबारा try करें या delete करें।",
   engineRules: "नियम",
   engineAi: "नियम + AI",
+  engineSemantic: "नियम + अर्थ",
+  engineSemanticAi: "नियम + अर्थ + AI",
   aiAssistOff: "AI सहायता: कुंजी नहीं है",
   summaryLabel: "सारांश",
   expandRecord: "खोलें",

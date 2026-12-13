@@ -141,6 +141,18 @@ describe("Review next survey date", () => {
   });
 });
 
+describe("Review engine chip", () => {
+  it.each([
+    ["rules", "Rules"],
+    ["rules+llm", "Rules + AI"],
+    ["rules+gliner", "Rules + Semantic"],
+    ["rules+gliner+llm", "Rules + AI + Semantic"],
+  ])("labels %s as %s", (engine, label) => {
+    renderReview({ ...reviewState(), engine }, () => undefined);
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+});
+
 function renderNameCheck(
   nameCheck: NameCheck,
   onPickName: (value: string) => void = () => undefined,
